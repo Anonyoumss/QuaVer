@@ -111,7 +111,7 @@ fun SettingsScreen(app: GatAppState) {
                     Section.Ai -> "AI Features"
                     Section.Reminders -> "Reminders"
                     Section.Backup -> "Backup & Sync"
-                    Section.Sync -> "Cloud Sync"
+                    Section.Sync -> "GitHub Backup"
                     Section.About -> "About"
                     null -> ""
                 },
@@ -505,7 +505,7 @@ private fun SettingsMenu(onOpen: (Section) -> Unit) {
         item { SettingsRow("auto_awesome", "AI Features", "Gemini / OpenAI hints and plans") { onOpen(Section.Ai) } }
         item { SettingsRow("notifications", "Reminders", "Daily motivational study nudge") { onOpen(Section.Reminders) } }
         item { SettingsRow("download", "Backup & Sync", "Export or import your data") { onOpen(Section.Backup) } }
-        item { SettingsRow("sync", "Cloud Sync", "GitHub Gist backup") { onOpen(Section.Sync) } }
+        item { SettingsRow("sync", "GitHub Backup", "Sync via private GitHub Gist") { onOpen(Section.Sync) } }
         item { SettingsRow("info", "About", "Version and app info") { onOpen(Section.About) } }
     }
 }
