@@ -2,9 +2,12 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import type {
   AppSettings,
+  FsrsCard,
   ColorPalette,
+  GatModule,
   MistakeRecord,
   PausedQuizState,
+  Question,
   QuestionType,
   QuizAttempt,
   QuizSession,
@@ -14,16 +17,22 @@ import type {
   UserProfile,
 } from './types/gat';
 import {
+  buildDiagnosticQuiz,
+  buildFsrsQuiz,
+  buildLessonQuiz,
   buildMistakeQuiz,
-  buildMock48,
+  buildMock44,
   buildModuleQuiz,
-  buildPart24,
+  buildPart22,
   buildReviewQuiz,
   buildRetakeSession,
+  allQuestions,
   gatBank,
   questionsById,
   TYPE_LABELS,
 } from './utils/quizGenerator';
+import { FlashcardsView } from './components/FlashcardsView';
+import { reviewCard, gradeFromResult, type Grade } from './utils/fsrs';
 import {
   computeModuleAnalytics,
   computeModuleStats,
@@ -55,6 +64,8 @@ import {
   savePlan,
   saveProfile,
   saveSettings,
+  loadFsrsCards,
+  saveFsrsCards,
   upsertPausedQuiz,
   type ExportBundle,
 } from './utils/storage';
@@ -81,19 +92,23 @@ import { MaterialIcon } from './components/common/MaterialIcon';
 import { HistoryPanel } from './components/HistoryPanel';
 import { BarChart, DonutChart, HBars, TrendChart } from './components/StatsCharts';
 import { ProgressRing } from './components/ProgressRing';
-import { GEMINI_MODELS, OPENAI_MODELS, DEFAULT_GEMINI_MODEL, DEFAULT_OPENAI_MODEL, testAiConnection, generateMistakeStory } from './utils/ai';
+import { GEMINI_MODELS, OPENAI_MODELS, DEFAULT_GEMINI_MODEL, DEFAULT_OPENAI_MODEL, testAiConnection, generateMistakeStory, callAi } from './utils/ai';
+import { M3Select } from './components/common/M3Select';
+import { MathText } from './components/MathText';
 
-type TabId = 'modules' | 'parts' | 'mocks' | 'mistakes' | 'plan' | 'stats' | 'history' | 'settings' | 'reader';
+type TabId = 'home' | 'modules' | 'parts' | 'mocks' | 'flashcards' | 'diagnostic' | 'mistakes' | 'plan' | 'stats' | 'history' | 'settings' | 'reader';
 
 const NAV_ITEMS: { id: TabId; label: string; icon: string }[] = [
+  { id: 'home', label: 'Home', icon: 'home' },
   { id: 'modules', label: 'Modules', icon: 'menu_book' },
   { id: 'parts', label: 'GAT Sections', icon: 'list' },
   { id: 'mocks', label: 'Mock Tests', icon: 'sports_score' },
-  { id: 'mistakes', label: 'Mistakes', icon: 'error' },
+  { id: 'flashcards', label: 'Flashcards', icon: 'style' },
+  { id: 'diagnostic', label: 'Diagnostic', icon: 'biotech' },
   { id: 'plan', label: 'Study Plan', icon: 'checklist' },
-  { id: 'stats', label: 'Statistics', icon: 'bar_chart' },
+  { id: 'mistakes', label: 'Mistakes', icon: 'error' },
   { id: 'history', label: 'Previous Tests', icon: 'history_edu' },
-  { id: 'settings', label: 'Settings', icon: 'settings' },
+  { id: 'stats', label: 'Statistics', icon: 'bar_chart' },
 ];
 
 function TaskCheckbox({ checked, onToggle, label }: { checked: boolean; onToggle: () => void; label: string }) {
@@ -130,7 +145,7 @@ function TaskCheckbox({ checked, onToggle, label }: { checked: boolean; onToggle
 export function App() {
   const [loading, setLoading] = useState(true);
   const [profile, setProfile] = useState<UserProfile | null>(null);
-  const [tab, setTab] = useState<TabId>('modules');
+  const [tab, setTab] = useState<TabId>('home');
   const [selectedModuleId, setSelectedModuleId] = useState<string | null>(null);
   const [timedMode, setTimedMode] = useState(true);
   const [activeSession, setActiveSession] = useState<QuizSession | null>(null);
@@ -145,9 +160,11 @@ export function App() {
 
   const [examDateInput, setExamDateInput] = useState(() => {
     const d = new Date();
-    d.setDate(d.getDate() + 12);
+    d.setDate(d.getDate() + 45);
     return d.toISOString().slice(0, 10);
   });
+  const [startDateInput, setStartDateInput] = useState(() => new Date().toISOString().slice(0, 10));
+  const [fsrsCards, setFsrsCards] = useState<Record<string, FsrsCard>>(() => loadFsrsCards());
   const [dailyHoursInput, setDailyHoursInput] = useState(2);
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
@@ -160,6 +177,7 @@ export function App() {
   const [statsView, setStatsView] = useState<'trend' | 'bars' | 'donut'>('trend');
 
   const [showMoreSheet, setShowMoreSheet] = useState(false);
+  const [openPlanDay, setOpenPlanDay] = useState<number | null | undefined>(undefined);
   const [showStreakInfo, setShowStreakInfo] = useState(false);
   const [settingsSection, setSettingsSection] = useState<string | null>(null);
   const [readerCode, setReaderCode] = useState('');
@@ -167,6 +185,8 @@ export function App() {
   const [mistakeStory, setMistakeStory] = useState<string | null>(null);
   const [mistakeStoryLoading, setMistakeStoryLoading] = useState(false);
   const [mistakeStoryErr, setMistakeStoryErr] = useState<string | null>(null);
+  const [mistakeHints, setMistakeHints] = useState<Record<string, string>>({});
+  const [mistakeHintLoading, setMistakeHintLoading] = useState<string | null>(null);
   // Desktop (sidebar layout) shows every settings section on one page.
   const [isDesktop, setIsDesktop] = useState(
     () => typeof window !== 'undefined' && window.matchMedia('(min-width: 861px)').matches
@@ -217,6 +237,7 @@ export function App() {
     setProfile(next);
     setAttempts(loadAttempts());
     setMistakes(loadMistakes());
+    setFsrsCards(loadFsrsCards());
     setPlan(loadPlan());
     setPausedList(loadPausedQuizzes());
     const t = window.setTimeout(() => setLoading(false), 200);
@@ -225,7 +246,6 @@ export function App() {
 
   // PWA install prompt capture
   const [installEvt, setInstallEvt] = useState<{ prompt: () => Promise<void>; userChoice: Promise<unknown> } | null>(null);
-  const [installDismissed, setInstallDismissed] = useState(false);
   useEffect(() => {
     const onPrompt = (e: Event) => {
       e.preventDefault();
@@ -370,6 +390,27 @@ export function App() {
       syncProfile(settings, nextProf);
     }
 
+    // FSRS: every answered question updates its card (correct -> Good, wrong -> Again).
+    {
+      const nextCards = { ...fsrsCards };
+      let changed = false;
+      for (const [qid, chosen] of Object.entries(attempt.answers ?? {})) {
+        const q = questionsById[qid];
+        if (!q) continue;
+        const prev = nextCards[qid];
+        const correct = chosen === q.correctLabel;
+        const grade: Grade = gradeFromResult(correct, (prev?.reps ?? 0) > 0);
+        const next = reviewCard(prev ?? null, grade);
+        next.id = qid;
+        nextCards[qid] = next;
+        changed = true;
+      }
+      if (changed) {
+        setFsrsCards(nextCards);
+        saveFsrsCards(nextCards);
+      }
+    }
+
     const nextPlan = autoCheckPlanTasks(plan, attempt);
     if (nextPlan) {
       setPlan(nextPlan);
@@ -381,12 +422,17 @@ export function App() {
   function handleStartPlanTask(task: StudyTask) {
     if (task.kind === 'module') {
       setActiveSession(buildModuleQuiz(task.targetId, timedMode));
-    } else if (task.kind === 'part24') {
+    } else if (task.kind === 'part22') {
       const idx = Math.max(0, Number(task.targetId) - 1);
-      setActiveSession(buildPart24(idx, timedMode));
-    } else if (task.kind === 'mock48') {
+      setActiveSession(buildPart22(idx, timedMode));
+    } else if (task.kind === 'mock44') {
       const idx = Math.max(0, Number(task.targetId) - 1);
-      setActiveSession(buildMock48(idx, timedMode));
+      setActiveSession(buildMock44(idx, timedMode));
+    } else if (task.kind === 'lesson') {
+      const [modId, lessonId] = task.targetId.split(':');
+      setActiveSession(buildLessonQuiz(modId, lessonId, timedMode));
+    } else if (task.kind === 'flashcards') {
+      setTab('flashcards');
     } else if (task.kind === 'mistakes') {
       const ids = Object.keys(mistakes);
       if (ids.length > 0) {
@@ -423,7 +469,8 @@ export function App() {
         examDateInput,
         dailyHoursInput,
         attempts,
-        mistakes
+        mistakes,
+        startDateInput
       );
       setPlan(next);
       savePlan(next);
@@ -444,7 +491,7 @@ export function App() {
     setGistStatus('Syncing...');
     const payload = exportAllData();
     const files = {
-      'gatver-backup.json': {
+      'quaver-backup.json': {
         content: JSON.stringify(payload, null, 2),
       },
     };
@@ -460,7 +507,7 @@ export function App() {
           Authorization: `Bearer ${settings.githubToken.trim()}`,
         },
         body: JSON.stringify({
-          description: 'GATVer Backup',
+          description: 'QuaVer Backup',
           public: false,
           files,
         }),
@@ -499,7 +546,7 @@ export function App() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `gatver-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `quaver-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
     track(settings, 'export');
@@ -565,6 +612,80 @@ export function App() {
       setMistakeStoryErr(err instanceof Error ? err.message : 'Could not generate story.');
     } finally {
       setMistakeStoryLoading(false);
+    }
+  }
+
+  async function handleMistakeHint(questionId: string) {
+    const q = questionsById[questionId];
+    if (!q) return;
+    setMistakeHintLoading(questionId);
+    try {
+      const prompt = `You are tutoring a student preparing for the Saudi GAT Quantitative test. Explain this problem step by step, clearly and concisely, using plain text (LaTeX with $...$ is fine). Do not use markdown headers.\n\nQuestion: ${q.promptText}\nChoices: ${q.choices.map((c) => `${c.label}. ${c.text}`).join(' | ')}\nCorrect answer: ${q.correctLabel}`;
+      const out = await callAi(settings.aiProvider, settings.aiModel, settings.aiApiKey, prompt);
+      setMistakeHints((prev) => ({ ...prev, [questionId]: out }));
+    } catch (err) {
+      setMistakeHints((prev) => ({ ...prev, [questionId]: `Error: ${err instanceof Error ? err.message : 'AI hint failed'}` }));
+    } finally {
+      setMistakeHintLoading(null);
+    }
+  }
+
+  function exportMistakes(mode: 'html' | 'pdf') {
+    const items = mistakeList.map((m) => {
+      const q = questionsById[m.questionId];
+      if (!q) return null;
+      const mod = gatBank.modules.find((mm) => mm.id === q.moduleId);
+      return { m, q, mod };
+    }).filter(Boolean) as { m: MistakeRecord; q: Question; mod?: GatModule }[];
+
+    const esc = (s: string) =>
+      s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const body = items.map(({ m, q, mod }, i) => `
+      <section class="mistake">
+        <h3>${i + 1}. ${esc(mod ? `Module ${mod.number} — ${mod.title}` : q.moduleId)} <span class="tag">${TYPE_LABELS[q.type]}</span> <span class="tag warn">Missed ${m.missCount}x</span> <span class="tag">Last pick: ${esc(m.lastSelectedLabel)}</span></h3>
+        <div class="prompt">${q.promptHtml || esc(q.promptText)}</div>
+        ${q.imageUrl ? `<img src="${q.imageUrl}" alt="diagram" style="max-width:100%;margin:8px 0"/>` : ''}
+        <ul class="choices">
+          ${q.choices.map((c) => `<li class="${c.label === q.correctLabel ? 'correct' : ''}"><b>${c.label}.</b> ${esc(c.text)}</li>`).join('')}
+        </ul>
+        ${q.explanation ? `<div class="expl"><b>Explanation:</b> ${esc(q.explanation)}</div>` : ''}
+      </section>`).join('\n');
+
+    const html = `<!doctype html><html><head><meta charset="utf-8"/><title>QuaVer — Mistake Notebook</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"/>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\\\[',right:'\\\\]',display:true},{left:'$',right:'$',display:false},{left:'\\\\(',right:'\\\\)',display:false}]})"></script>
+<style>
+body{font-family:system-ui,sans-serif;max-width:820px;margin:24px auto;padding:0 16px;color:#1a1a1a;line-height:1.6}
+h1{font-size:1.4rem}.mistake{border:1px solid #ddd;border-radius:12px;padding:14px 18px;margin:14px 0;page-break-inside:avoid}
+h3{margin:0 0 8px;font-size:1rem}.tag{display:inline-block;background:#eee;border-radius:999px;padding:1px 10px;font-size:.75rem;margin-left:6px}
+.tag.warn{background:#fde8e8;color:#a33}.prompt{margin:6px 0}.choices{list-style:none;padding:0;margin:8px 0}
+.choices li{padding:4px 8px;border-radius:6px}.choices li.correct{background:#e6f4ea;font-weight:600}
+.expl{margin-top:8px;font-size:.9rem;color:#333}.footer{color:#888;font-size:.8rem;margin-top:24px}
+@media print{.mistake{border-color:#bbb}}
+</style></head><body>
+<h1>QuaVer — Mistake Notebook (${items.length} questions)</h1>
+<p class="footer">Exported ${new Date().toLocaleString()}</p>
+${body}
+<script>window.addEventListener('load',()=>{setTimeout(()=>window.print(),400)})</script>
+</body></html>`;
+
+    const blob = new Blob([html], { type: 'text/html' });
+    const url = URL.createObjectURL(blob);
+    if (mode === 'html') {
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'quaver-mistakes.html';
+      a.click();
+      URL.revokeObjectURL(url);
+    } else {
+      const w = window.open(url, '_blank');
+      if (!w) {
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'quaver-mistakes-print.html';
+        a.click();
+      }
     }
   }
 
@@ -651,13 +772,13 @@ export function App() {
     };
   }, [moduleStats]);
 
-  // Best/last scores per part24 and mock48 for card badges (attempts are newest-first).
+  // Best/last scores per part22 and mock44 for card badges (attempts are newest-first).
   const partMockScores = useMemo(() => {
     const parts = new Map<number, { best: number; last: number; count: number }>();
     const mocks = new Map<number, { best: number; last: number; count: number }>();
     for (const a of attempts) {
-      const target = a.kind === 'part24' ? parts : a.kind === 'mock48' ? mocks : null;
-      const idx = a.kind === 'part24' ? a.partIndex : a.mockIndex;
+      const target = a.kind === 'part22' ? parts : a.kind === 'mock44' ? mocks : null;
+      const idx = a.kind === 'part22' ? a.partIndex : a.mockIndex;
       if (!target || idx == null) continue;
       const cur = target.get(idx);
       if (!cur) target.set(idx, { best: a.accuracy, last: a.accuracy, count: 1 });
@@ -686,7 +807,7 @@ export function App() {
     };
   }, [activeSession, attempts]);
 
-  const PRIMARY_TABS: TabId[] = ['modules', 'parts', 'mocks', 'mistakes', 'plan'];
+  const PRIMARY_TABS: TabId[] = ['home', 'modules', 'mocks', 'plan', 'mistakes'];
   const moreIsActive = NAV_ITEMS.some((i) => !PRIMARY_TABS.includes(i.id) && i.id === tab);
   const navItems = useMemo(
     () =>
@@ -729,9 +850,18 @@ export function App() {
       <aside className="sidebar">
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-            <span className="display-font" style={{ fontWeight: 800, fontSize: '1.25rem' }}>
-              GATVer
-            </span>
+            <a
+              href="https://github.com/Anonyoumss/QuaVer"
+              target="_blank"
+              rel="noreferrer"
+              className="display-font"
+              style={{ fontWeight: 800, fontSize: '1.25rem', textDecoration: 'none', color: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 6 }}
+              data-tip="QuaVer on GitHub"
+            >
+              <span style={{ color: 'var(--md-sys-color-primary)' }}>Qua</span>
+              <span style={{ color: 'var(--md-sys-color-tertiary)' }}>Ver</span>
+              <MaterialIcon name="open_in_new" size={14} />
+            </a>
             <button
               className="chip chip-primary"
               onClick={() => setShowStreakInfo(true)}
@@ -739,17 +869,6 @@ export function App() {
               data-tip="View streak details"
             >
               <MaterialIcon name="local_fire_department" size={14} filled /> {profile.streakDays}d
-            </button>
-          </div>
-          <div style={{ fontSize: '0.85rem', color: 'var(--md-sys-color-on-surface-variant)' }}>
-            Streak: <strong>{profile.streakDays} days</strong>
-            {' · '}
-            <button
-              className="btn btn-ghost"
-              style={{ padding: 0, fontSize: 'inherit', color: 'var(--md-sys-color-primary)' }}
-              onClick={() => setShowStreakInfo(true)}
-            >
-              details
             </button>
           </div>
 
@@ -802,6 +921,14 @@ export function App() {
             </button>
           )}
           <button
+            className={`btn ${tab === 'settings' ? 'btn-tonal' : ''}`}
+            onClick={() => setTab('settings')}
+            style={{ width: '100%', justifyContent: 'flex-start' }}
+            data-tip="App settings, AI key, theme, sync"
+          >
+            <MaterialIcon name="settings" size={16} filled={tab === 'settings'} /> Settings
+          </button>
+          <button
             className="btn btn-ghost"
             onClick={() =>
               setSettings((s) => ({
@@ -830,68 +957,6 @@ export function App() {
 
       <div className="main-area">
       <main className="container">
-        {!activeSession && pausedList.length > 0 && (
-          <motion.div
-            initial={{ opacity: 0, y: -6 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="card"
-            style={{ marginBottom: 16 }}
-          >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, flexWrap: 'wrap', gap: 8 }}>
-              <h3 style={{ margin: 0 }}>Test Log — Paused Tests ({pausedList.length})</h3>
-              <button
-                className="btn"
-                onClick={() => {
-                  const blob = new Blob([JSON.stringify(pausedList, null, 2)], { type: 'application/json' });
-                  const url = URL.createObjectURL(blob);
-                  const a = document.createElement('a');
-                  a.href = url;
-                  a.download = `gatver-paused-tests-${new Date().toISOString().slice(0, 10)}.json`;
-                  a.click();
-                  URL.revokeObjectURL(url);
-                }}
-                data-tip="Download paused tests as JSON"
-              >
-                Export
-              </button>
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              {pausedList.map((p) => (
-                <div
-                  key={p.session.id}
-                  style={{
-                    display: 'flex',
-                    flexWrap: 'wrap',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    gap: 10,
-                    padding: '10px 14px',
-                    borderRadius: 14,
-                    backgroundColor: 'var(--md-sys-color-secondary-container)',
-                    color: 'var(--md-sys-color-on-secondary-container)',
-                  }}
-                >
-                  <div>
-                    <strong>{p.session.title}</strong>
-                    <div style={{ fontSize: '0.82rem' }}>
-                      Paused {new Date(p.pausedAt).toLocaleString()} · Question {p.currentIdx + 1} of{' '}
-                      {p.session.questions.length} · {Object.keys(p.answers).length} answered
-                    </div>
-                  </div>
-                  <div style={{ display: 'flex', gap: 8 }}>
-                    <button className="btn btn-primary" onClick={() => handleResumePaused(p)}>
-                      <MaterialIcon name="play_arrow" size={13} filled /> Resume
-                    </button>
-                    <button className="btn" onClick={() => handleDiscardPaused(p.session.id)}>
-                      Discard
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </motion.div>
-        )}
-
         {activeSession ? (
           <QuizRunner
             session={activeSession}
@@ -907,14 +972,188 @@ export function App() {
             }}
           />
         ) : (
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={tab}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.18 }}
-            >
+          <motion.div
+            key={tab}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.18 }}
+          >
+              {tab === 'home' && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                  {/* Big streak bar */}
+                  <motion.button
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="card"
+                    onClick={() => setShowStreakInfo(true)}
+                    style={{
+                      display: 'flex', alignItems: 'center', gap: 18, padding: '20px 22px',
+                      border: 'none', cursor: 'pointer', textAlign: 'left', width: '100%',
+                      background: 'linear-gradient(135deg, var(--md-sys-color-primary-container), var(--md-sys-color-tertiary-container))',
+                    }}
+                  >
+                    <MaterialIcon name="local_fire_department" size={56} filled style={{ color: 'var(--md-sys-color-primary)' } as React.CSSProperties} />
+                    <div style={{ flex: 1 }}>
+                      <div style={{ fontSize: '2.6rem', fontWeight: 800, lineHeight: 1, color: 'var(--md-sys-color-on-primary-container)' }}>
+                        {profile?.streakDays ?? 0}
+                      </div>
+                      <div style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--md-sys-color-on-primary-container)' }}>
+                        day streak{(profile?.streakDays ?? 0) === 1 ? '' : 's'}
+                      </div>
+                      <div style={{ fontSize: '0.78rem', color: 'var(--md-sys-color-on-primary-container)', opacity: 0.75, marginTop: 2 }}>
+                        Tap for streak details · longest {Math.max(profile?.longestStreak ?? 0, longestStreak(allActiveDates(profile, attempts)))}d
+                      </div>
+                    </div>
+                    <MaterialIcon name="chevron_right" size={26} />
+                  </motion.button>
+
+                  {/* Paused tests */}
+                  {pausedList.length > 0 && (
+                    <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="card">
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, flexWrap: 'wrap', gap: 8 }}>
+                        <h3 style={{ margin: 0 }}>Paused Tests ({pausedList.length})</h3>
+                        <button
+                          className="btn"
+                          onClick={() => {
+                            const blob = new Blob([JSON.stringify(pausedList, null, 2)], { type: 'application/json' });
+                            const url = URL.createObjectURL(blob);
+                            const a = document.createElement('a');
+                            a.href = url;
+                            a.download = `quaver-paused-tests-${new Date().toISOString().slice(0, 10)}.json`;
+                            a.click();
+                            URL.revokeObjectURL(url);
+                          }}
+                          data-tip="Download paused tests as JSON"
+                        >
+                          Export
+                        </button>
+                      </div>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                        {pausedList.map((p) => (
+                          <div
+                            key={p.session.id}
+                            style={{
+                              display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center',
+                              gap: 10, padding: '10px 14px', borderRadius: 14,
+                              backgroundColor: 'var(--md-sys-color-secondary-container)',
+                              color: 'var(--md-sys-color-on-secondary-container)',
+                            }}
+                          >
+                            <div>
+                              <strong>{p.session.title}</strong>
+                              <div style={{ fontSize: '0.82rem' }}>
+                                Paused {new Date(p.pausedAt).toLocaleString()} · Question {p.currentIdx + 1} of{' '}
+                                {p.session.questions.length} · {Object.keys(p.answers).length} answered
+                              </div>
+                            </div>
+                            <div style={{ display: 'flex', gap: 8 }}>
+                              <button className="btn btn-primary" onClick={() => handleResumePaused(p)}>
+                                <MaterialIcon name="play_arrow" size={13} filled /> Resume
+                              </button>
+                              <button className="btn" onClick={() => handleDiscardPaused(p.session.id)}>
+                                Discard
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </motion.div>
+                  )}
+
+                  {/* Today's plan tasks (missed first, then today) */}
+                  {plan && (() => {
+                    const todayISO = new Date().toISOString().slice(0, 10);
+                    const missed = plan.tasks.filter((t) => !t.completed && t.dateISO.slice(0, 10) < todayISO);
+                    const todayTasks = plan.tasks.filter((t) => t.dateISO.slice(0, 10) === todayISO);
+                    const due = [...missed, ...todayTasks.filter((t) => !t.completed)];
+                    const doneToday = todayTasks.filter((t) => t.completed).length;
+                    return (
+                      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="card" style={{ padding: '14px 16px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
+                          <MaterialIcon name="today" size={22} />
+                          <strong style={{ flex: 1 }}>Today's Tasks</strong>
+                          {missed.length > 0 && (
+                            <span className="chip chip-danger">{missed.length} missed</span>
+                          )}
+                          <span className="chip" style={{ color: 'var(--md-sys-color-primary)' }}>
+                            {doneToday}/{todayTasks.length}
+                          </span>
+                        </div>
+                        {due.length === 0 ? (
+                          <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--md-sys-color-on-surface-variant)' }}>
+                            {todayTasks.length === 0
+                              ? 'Nothing scheduled today — check the Study Plan.'
+                              : 'All caught up for today. Nice work.'}
+                          </p>
+                        ) : (
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                            {due.slice(0, 6).map((t) => (
+                              <div key={t.id} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                                <TaskCheckbox checked={t.completed} onToggle={() => handleToggleTask(t.id)} label={`Toggle ${t.title}`} />
+                                <span style={{ flex: 1, fontSize: '0.88rem', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', textDecoration: t.completed ? 'line-through' : 'none', color: t.completed ? 'var(--md-sys-color-on-surface-variant)' : 'inherit' }}>
+                                  {t.title}
+                                </span>
+                                <button className="btn btn-tonal" style={{ padding: '4px 10px', fontSize: '0.78rem' }} onClick={() => handleStartPlanTask(t)}>
+                                  <MaterialIcon name="play_arrow" size={13} filled /> Start
+                                </button>
+                              </div>
+                            ))}
+                            {due.length > 6 && (
+                              <button className="btn btn-ghost" style={{ alignSelf: 'flex-start', padding: '4px 8px', fontSize: '0.8rem' }} onClick={() => setTab('plan')}>
+                                …and {due.length - 6} more in Study Plan
+                              </button>
+                            )}
+                          </div>
+                        )}
+                      </motion.div>
+                    );
+                  })()}
+
+                  {/* Modules to revisit (weak spots) */}
+                  {(() => {
+                    const weak = gatBank.modules
+                      .map((m) => ({ mod: m, stat: moduleStats.find((s) => s.moduleId === m.id) }))
+                      .filter((x) => x.stat && (x.stat.status === 'needs-review' || x.stat.status === 'retake'));
+                    if (weak.length === 0) return null;
+                    return (
+                      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="card">
+                        <h3 style={{ margin: '0 0 10px' }}>Modules to Revisit</h3>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                          {weak.slice(0, 5).map(({ mod, stat }) => (
+                            <div key={mod.id} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                              <MaterialIcon name="error" size={18} />
+                              <span style={{ flex: 1, fontSize: '0.9rem', minWidth: 0 }}>
+                                <strong>Module {mod.number}: {mod.title}</strong>
+                                <span style={{ marginLeft: 8, fontSize: '0.78rem', color: 'var(--md-sys-color-on-surface-variant)' }}>
+                                  {stat!.lastAccuracy ?? stat!.bestAccuracy ?? 0}% accuracy
+                                </span>
+                              </span>
+                              <button className="btn btn-tonal" style={{ padding: '4px 12px', fontSize: '0.8rem' }} onClick={() => setActiveSession(buildModuleQuiz(mod.id, timedMode))}>
+                                <MaterialIcon name="play_arrow" size={13} filled /> Take it
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      </motion.div>
+                    );
+                  })()}
+
+                  {/* Quick actions */}
+                  <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="grid-2">
+                    <button className="card" style={{ border: 'none', cursor: 'pointer', textAlign: 'left', padding: '16px' }} onClick={() => setTab('flashcards')}>
+                      <MaterialIcon name="style" size={28} />
+                      <div style={{ fontWeight: 700, marginTop: 6 }}>Formula Flashcards</div>
+                      <div style={{ fontSize: '0.8rem', color: 'var(--md-sys-color-on-surface-variant)' }}>FSRS-spaced formula recall</div>
+                    </button>
+                    <button className="card" style={{ border: 'none', cursor: 'pointer', textAlign: 'left', padding: '16px' }} onClick={() => setTab('diagnostic')}>
+                      <MaterialIcon name="biotech" size={28} />
+                      <div style={{ fontWeight: 700, marginTop: 6 }}>Diagnostic Test</div>
+                      <div style={{ fontSize: '0.8rem', color: 'var(--md-sys-color-on-surface-variant)' }}>Find weak lessons fast</div>
+                    </button>
+                  </motion.div>
+                </div>
+              )}
+
               {tab === 'modules' ? (
                 selectedModuleId ? (
                   (() => {
@@ -929,91 +1168,17 @@ export function App() {
                         onStart={(typeFilter) =>
                           setActiveSession(buildModuleQuiz(mod.id, timedMode, typeFilter))
                         }
+                        onLesson={(modId, lessonId) =>
+                          setActiveSession(buildLessonQuiz(modId, lessonId, timedMode))
+                        }
+                        onDiagnostic={(modId) =>
+                          setActiveSession(buildDiagnosticQuiz(modId, 5))
+                        }
                       />
                     );
                   })()
                 ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-                  {installEvt && !installDismissed && (
-                    <motion.div
-                      initial={{ opacity: 0, y: -6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="card"
-                      style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px' }}
-                    >
-                      <MaterialIcon name="download" size={26} />
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <strong>Install GATVer</strong>
-                        <div style={{ fontSize: '0.82rem', color: 'var(--md-sys-color-on-surface-variant)' }}>
-                          Add it to your home screen for one-tap access — works offline.
-                        </div>
-                      </div>
-                      <button
-                        className="btn btn-primary"
-                        onClick={async () => {
-                          await installEvt.prompt();
-                          setInstallEvt(null);
-                        }}
-                      >
-                        Install
-                      </button>
-                      <button
-                        className="btn"
-                        aria-label="Dismiss install prompt"
-                        onClick={() => setInstallDismissed(true)}
-                      >
-                        <MaterialIcon name="close" size={16} />
-                      </button>
-                    </motion.div>
-                  )}
-                  {plan && (() => {
-                    const todayISO = new Date().toISOString().slice(0, 10);
-                    const todayTasks = plan.tasks.filter((t) => t.dateISO.slice(0, 10) === todayISO);
-                    const due = plan.tasks.filter((t) => !t.completed && t.dateISO.slice(0, 10) <= todayISO);
-                    const doneToday = todayTasks.filter((t) => t.completed).length;
-                    return (
-                      <motion.div
-                        initial={{ opacity: 0, y: 8 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="card"
-                        style={{ padding: '14px 16px' }}
-                      >
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-                          <MaterialIcon name="today" size={22} />
-                          <strong style={{ flex: 1 }}>Today's Tasks</strong>
-                          <span className="chip" style={{ color: 'var(--md-sys-color-primary)' }}>
-                            {doneToday}/{todayTasks.length}
-                          </span>
-                        </div>
-                        {due.length === 0 ? (
-                          <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--md-sys-color-on-surface-variant)' }}>
-                            {todayTasks.length === 0
-                              ? 'Nothing scheduled today — check the Study Plan.'
-                              : 'All caught up for today. Nice work.'}
-                          </p>
-                        ) : (
-                          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                            {due.slice(0, 4).map((t) => (
-                              <div key={t.id} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                                <TaskCheckbox checked={t.completed} onToggle={() => handleToggleTask(t.id)} label={`Toggle ${t.title}`} />
-                                <span style={{ flex: 1, fontSize: '0.88rem', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', textDecoration: t.completed ? 'line-through' : 'none', color: t.completed ? 'var(--md-sys-color-on-surface-variant)' : 'inherit' }}>
-                                  {t.title}
-                                </span>
-                                <button className="btn btn-tonal" style={{ padding: '4px 10px', fontSize: '0.78rem' }} onClick={() => handleStartPlanTask(t)}>
-                                  <MaterialIcon name="play_arrow" size={13} filled /> Start
-                                </button>
-                              </div>
-                            ))}
-                            {due.length > 4 && (
-                              <button className="btn btn-ghost" style={{ alignSelf: 'flex-start', padding: '4px 8px', fontSize: '0.8rem' }} onClick={() => setTab('plan')}>
-                                …and {due.length - 4} more in Study Plan
-                              </button>
-                            )}
-                          </div>
-                        )}
-                      </motion.div>
-                    );
-                  })()}
                   <motion.div
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -1023,7 +1188,7 @@ export function App() {
                     <div>
                       <h2 style={{ margin: 0 }}>Module Mastery</h2>
                       <p style={{ margin: '4px 0 0', color: 'var(--md-sys-color-on-surface-variant)', fontSize: '0.88rem' }}>
-                        {masterySummary.mastered}/14 mastered · {masterySummary.review} need retakes · {masterySummary.unseen} not started — retake anything under 70%.
+                        {masterySummary.mastered}/{gatBank.modules.length} mastered · {masterySummary.review} need retakes · {masterySummary.unseen} not started — retake anything under 70%.
                       </p>
                     </div>
                     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -1084,10 +1249,8 @@ export function App() {
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                           {(
                             [
-                              'analogy',
-                              'sentence_completion',
-                              'contextual_error',
-                              'reading',
+                              'mcq',
+                              'comparison',
                             ] as QuestionType[]
                           ).map((qt) => {
                             const count = mod.questions.filter((q) => q.type === qt).length;
@@ -1119,10 +1282,10 @@ export function App() {
                   {Array.from({ length: 14 }, (_, i) => (
                     <div key={i} className="card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <div>
-                        <span className="chip">Official ETEC Format</span>
-                        <h3 style={{ margin: '8px 0 4px' }}>GAT Verbal Section {i + 1}</h3>
+                        <span className="chip">Official GAT Format</span>
+                        <h3 style={{ margin: '8px 0 4px' }}>GAT Quantitative Section {i + 1}</h3>
                         <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--md-sys-color-on-surface-variant)' }}>
-                          24 questions · Grouped passages · {timedMode ? '24 min' : 'Untimed'}
+                          22 questions · MCQ + Quantitative Comparison · {timedMode ? '25 min' : 'Untimed'}
                           {partMockScores.parts.get(i) && (
                             <span style={{ color: 'var(--md-sys-color-primary)', fontWeight: 600 }}>
                               {' '}· Best {partMockScores.parts.get(i)!.best}% · Last {partMockScores.parts.get(i)!.last}%
@@ -1132,7 +1295,7 @@ export function App() {
                       </div>
                       <button
                         className="btn btn-primary"
-                        onClick={() => setActiveSession(buildPart24(i, timedMode))}
+                        onClick={() => setActiveSession(buildPart22(i, timedMode))}
                       >
                         <MaterialIcon name="play_arrow" size={14} filled /> Start
                       </button>
@@ -1143,13 +1306,13 @@ export function App() {
 
               {tab === 'mocks' && (
                 <div className="grid-2">
-                  {Array.from({ length: 17 }, (_, i) => (
+                  {Array.from({ length: 8 }, (_, i) => (
                     <div key={i} className="card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <div>
-                        <span className="chip">Full Verbal Mock</span>
+                        <span className="chip">Full Quantitative Mock</span>
                         <h3 style={{ margin: '8px 0 4px' }}>Mock Exam {i + 1}</h3>
                         <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--md-sys-color-on-surface-variant)' }}>
-                          48 questions · Grouped passages · {timedMode ? '48 min' : 'Untimed'}
+                          44 questions · {timedMode ? '50 min' : 'Untimed'}
                           {partMockScores.mocks.get(i) && (
                             <span style={{ color: 'var(--md-sys-color-primary)', fontWeight: 600 }}>
                               {' '}· Best {partMockScores.mocks.get(i)!.best}% · Last {partMockScores.mocks.get(i)!.last}%
@@ -1159,12 +1322,75 @@ export function App() {
                       </div>
                       <button
                         className="btn btn-primary"
-                        onClick={() => setActiveSession(buildMock48(i, timedMode))}
+                        onClick={() => setActiveSession(buildMock44(i, timedMode))}
                       >
                         <MaterialIcon name="play_arrow" size={14} filled /> Start
                       </button>
                     </div>
                   ))}
+                </div>
+              )}
+
+              {tab === 'flashcards' && (
+                <FlashcardsView
+                  fsrsCards={fsrsCards}
+                  onFsrsChange={(cards) => {
+                    setFsrsCards(cards);
+                    saveFsrsCards(cards);
+                  }}
+                  onPracticeDue={(ids) => setActiveSession(buildFsrsQuiz(ids, timedMode))}
+                />
+              )}
+
+              {tab === 'diagnostic' && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                  <div className="card">
+                    <h2 style={{ margin: 0 }}>Diagnostic Test</h2>
+                    <p style={{ margin: '4px 0 0', color: 'var(--md-sys-color-on-surface-variant)', fontSize: '0.88rem' }}>
+                      5 questions per lesson so every topic is tested fairly. Run the full test once, or target a single chapter or lesson.
+                    </p>
+                  </div>
+                  <div className="grid-2">
+                    <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                      <span className="chip">Full Coverage</span>
+                      <h3 style={{ margin: 0 }}>All Chapters</h3>
+                      <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--md-sys-color-on-surface-variant)' }}>
+                        {allQuestions.length ? Math.ceil(allQuestions.length / 5) : 0}+ questions across every lesson in the bank.
+                      </p>
+                      <button className="btn btn-primary" style={{ alignSelf: 'flex-start' }} onClick={() => setActiveSession(buildDiagnosticQuiz('all', 5))}>
+                        <MaterialIcon name="play_arrow" size={14} filled /> Start Full Diagnostic
+                      </button>
+                    </div>
+                    {gatBank.modules.map((m) => (
+                      <div key={m.id} className="card" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                          <div>
+                            <span className="chip">Chapter {m.number}</span>
+                            <h3 style={{ margin: '6px 0 2px' }}>{m.title}</h3>
+                            <span style={{ fontSize: '0.8rem', color: 'var(--md-sys-color-on-surface-variant)' }}>
+                              {m.lessons?.length ?? 0} lessons · {m.questions.length} questions
+                            </span>
+                          </div>
+                          <button className="btn btn-tonal" onClick={() => setActiveSession(buildDiagnosticQuiz(m.id, 5))}>
+                            Diagnostic
+                          </button>
+                        </div>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                          {(m.lessons ?? []).map((l) => (
+                            <button
+                              key={l.id}
+                              className="btn"
+                              style={{ fontSize: '0.74rem', padding: '4px 8px' }}
+                              onClick={() => setActiveSession(buildDiagnosticQuiz(`${m.id}:${l.id}`, 5))}
+                              data-tip={`Diagnostic: ${l.title}`}
+                            >
+                              {l.title}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
 
@@ -1178,29 +1404,46 @@ export function App() {
                       </p>
                     </div>
                     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-                      <select
+                      <M3Select
                         value={mistakeModuleFilter}
-                        onChange={(e) => setMistakeModuleFilter(e.target.value)}
-                        style={{ padding: '8px 10px', borderRadius: 8, border: '1px solid var(--md-sys-color-outline)', background: 'var(--md-sys-color-background)', color: 'var(--md-sys-color-on-surface)' }}
-                      >
-                        <option value="all">All Modules</option>
-                        {gatBank.modules.map((m) => (
-                          <option key={m.id} value={m.id}>
-                            Module {m.number}: {m.title}
-                          </option>
-                        ))}
-                      </select>
-                      <select
+                        onChange={(v) => setMistakeModuleFilter(v)}
+                        icon="menu_book"
+                        ariaLabel="Filter by module"
+                        options={[
+                          { value: 'all', label: 'All Modules' },
+                          ...gatBank.modules.map((m) => ({
+                            value: m.id,
+                            label: `Module ${m.number}: ${m.title}`,
+                          })),
+                        ]}
+                      />
+                      <M3Select
                         value={mistakeCountFilter}
-                        onChange={(e) =>
-                          setMistakeCountFilter(e.target.value as 'all' | 'once' | 'repeat')
-                        }
-                        style={{ padding: '8px 10px', borderRadius: 8, border: '1px solid var(--md-sys-color-outline)', background: 'var(--md-sys-color-background)', color: 'var(--md-sys-color-on-surface)' }}
+                        onChange={(v) => setMistakeCountFilter(v as 'all' | 'once' | 'repeat')}
+                        icon="filter_list"
+                        ariaLabel="Filter by mistake count"
+                        options={[
+                          { value: 'all', label: 'All Mistakes' },
+                          { value: 'once', label: 'Missed Once (1x)' },
+                          { value: 'repeat', label: 'Repeat Mistakes (2+)' },
+                        ]}
+                      />
+                      <button
+                        className="btn"
+                        disabled={mistakeList.length === 0}
+                        onClick={() => exportMistakes('html')}
+                        data-tip="Download mistakes as an HTML file"
                       >
-                        <option value="all">All Mistakes</option>
-                        <option value="once">Missed Once (1x)</option>
-                        <option value="repeat">Repeat Mistakes (2+)</option>
-                      </select>
+                        <MaterialIcon name="download" size={14} /> HTML
+                      </button>
+                      <button
+                        className="btn"
+                        disabled={mistakeList.length === 0}
+                        onClick={() => exportMistakes('pdf')}
+                        data-tip="Open a print-ready page — use your browser's Print → Save as PDF"
+                      >
+                        <MaterialIcon name="picture_as_pdf" size={14} /> PDF
+                      </button>
                       <button
                         className="btn btn-tonal"
                         disabled={attempts.length === 0}
@@ -1299,14 +1542,20 @@ export function App() {
                                   </span>
                                 )}
                               </div>
-                              <span style={{ fontSize: '0.82rem', color: 'var(--md-sys-color-on-surface-variant)' }}>
-                                Last pick: {m.lastSelectedLabel}
-                              </span>
+                              <button
+                                className="btn"
+                                style={{ marginLeft: 'auto', flexShrink: 0 }}
+                                disabled={mistakeHintLoading === m.questionId}
+                                onClick={() => handleMistakeHint(m.questionId)}
+                                data-tip="Ask the AI to explain this question step by step"
+                              >
+                                <MaterialIcon name="lightbulb" size={14} />
+                                {mistakeHintLoading === m.questionId ? ' Thinking…' : 'AI Hint'}
+                              </button>
                             </div>
-                            <div
-                              className="q-prompt"
-                              dangerouslySetInnerHTML={{ __html: q.promptHtml || q.promptText }}
-                            />
+                            <div className="q-prompt">
+                              <MathText text={q.promptHtml || q.promptText} />
+                            </div>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 10 }}>
                               {q.choices.map((ch) => {
                                 const isCorrect = ch.label === q.correctLabel;
@@ -1357,11 +1606,30 @@ export function App() {
                                     >
                                       {ch.label}
                                     </span>
-                                    <span>{ch.text}</span>
+                                    <span style={{ flex: 1 }}><MathText text={ch.text} /></span>
                                   </button>
                                 );
                               })}
                             </div>
+                            {mistakeHints[m.questionId] && (
+                              <div
+                                style={{
+                                  marginTop: 10,
+                                  padding: '10px 12px',
+                                  borderRadius: 12,
+                                  background: 'var(--md-sys-color-tertiary-container)',
+                                  color: 'var(--md-sys-color-on-tertiary-container)',
+                                  fontSize: '0.88rem',
+                                  lineHeight: 1.6,
+                                  whiteSpace: 'pre-wrap',
+                                }}
+                              >
+                                <strong style={{ display: 'block', marginBottom: 4 }}>
+                                  <MaterialIcon name="lightbulb" size={14} /> AI Hint
+                                </strong>
+                                <MathText text={mistakeHints[m.questionId]} />
+                              </div>
+                            )}
                             {pick === undefined && (
                               <p style={{ margin: '8px 0 0', fontSize: '0.78rem', color: 'var(--md-sys-color-on-surface-variant)' }}>
                                 Answer it yourself first — the correct choice is revealed after you pick.
@@ -1381,10 +1649,19 @@ export function App() {
                     <div>
                       <h2 style={{ margin: 0 }}>Adaptive Spaced-Repetition Plan</h2>
                       <p style={{ margin: '4px 0 0', color: 'var(--md-sys-color-on-surface-variant)' }}>
-                        Spaces 3 passes of every module across your timeline, interleaves sections, mocks, and mistake reviews.
+                        Spaces 3 passes of every chapter across your timeline, interleaves official sections, mocks, flashcard reviews, and mistake reviews.
                       </p>
                     </div>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
+                      <label style={{ fontSize: '0.85rem' }}>
+                        Start Date:{' '}
+                        <input
+                          type="date"
+                          value={startDateInput}
+                          onChange={(e) => setStartDateInput(e.target.value)}
+                          style={{ padding: '6px 8px', borderRadius: 8, border: '1px solid var(--md-sys-color-outline)', background: 'var(--md-sys-color-background)', color: 'var(--md-sys-color-on-surface)' }}
+                        />
+                      </label>
                       <label style={{ fontSize: '0.85rem' }}>
                         Exam Date:{' '}
                         <input
@@ -1412,7 +1689,8 @@ export function App() {
                             examDateInput,
                             dailyHoursInput,
                             attempts,
-                            mistakes
+                            mistakes,
+                            startDateInput
                           );
                           setPlan(next);
                           savePlan(next);
@@ -1443,7 +1721,7 @@ export function App() {
                           Plan Progress ({plan.generatedBy === 'ai' ? 'AI Tailored' : 'Spaced Repetition'})
                         </h3>
                         <p style={{ margin: '4px 0 0', color: 'var(--md-sys-color-on-surface-variant)' }}>
-                          {plan.tasks.filter((t) => t.completed).length} of {plan.tasks.length} tasks completed · Exam: {plan.examDate}
+                          {plan.tasks.filter((t) => t.completed).length} of {plan.tasks.length} tasks completed · {plan.startDate ?? 'Today'} → Exam: {plan.examDate}
                         </p>
                       </div>
                       <ProgressRing
@@ -1456,75 +1734,169 @@ export function App() {
                     </div>
                   )}
 
-                  {plan && (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                      {Array.from(
-                        plan.tasks.reduce((map, task) => {
-                          const list = map.get(task.dayIndex) ?? [];
-                          list.push(task);
-                          map.set(task.dayIndex, list);
-                          return map;
-                        }, new Map<number, StudyTask[]>())
-                      ).map(([dayIdx, dayTasks]) => {
-                        const label =
-                          dayIdx === 1
-                            ? `Today (Day 1 · ${dayTasks[0]?.dateISO ?? ''})`
-                            : dayIdx === 2
-                            ? `Tomorrow (Day 2 · ${dayTasks[0]?.dateISO ?? ''})`
-                            : `Day ${dayIdx} · ${dayTasks[0]?.dateISO ?? ''}`;
-                        return (
-                          <div key={dayIdx} className="card">
-                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-                              <h3 style={{ margin: 0, fontSize: '1.02rem' }}>{label}</h3>
-                              <span className="chip">
-                                {dayTasks.filter((t) => t.completed).length}/{dayTasks.length} done
-                              </span>
+                  {plan && (() => {
+                    const todayISO = new Date().toISOString().slice(0, 10);
+                    const missedTasks = plan.tasks
+                      .filter((t) => !t.completed && t.dateISO.slice(0, 10) < todayISO)
+                      .sort((a, b) => a.dateISO.localeCompare(b.dateISO));
+                    const dayGroups = Array.from(
+                      plan.tasks.reduce((map, task) => {
+                        const list = map.get(task.dayIndex) ?? [];
+                        list.push(task);
+                        map.set(task.dayIndex, list);
+                        return map;
+                      }, new Map<number, StudyTask[]>())
+                    ).sort((a, b) => a[0] - b[0]);
+                    // Expand only the day matching today's date (fallback: first day with incomplete tasks).
+                    const todayGroupIdx = dayGroups.findIndex(([, ts]) => ts.some((t) => t.dateISO.slice(0, 10) === todayISO));
+                    const fallbackIdx = dayGroups.findIndex(([, ts]) => ts.some((t) => !t.completed && t.dateISO.slice(0, 10) >= todayISO));
+                    const defaultOpen = todayGroupIdx >= 0 ? todayGroupIdx : fallbackIdx >= 0 ? fallbackIdx : 0;
+                    const effectiveOpen = openPlanDay === undefined ? defaultOpen : openPlanDay;
+                    const missedByDate = missedTasks.reduce((map, t) => {
+                      const list = map.get(t.dateISO.slice(0, 10)) ?? [];
+                      list.push(t);
+                      map.set(t.dateISO.slice(0, 10), list);
+                      return map;
+                    }, new Map<string, StudyTask[]>());
+                    return (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                        {missedTasks.length > 0 && (
+                          <motion.div
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            className="card"
+                            style={{ border: '1px solid var(--md-sys-color-error)' }}
+                          >
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
+                              <MaterialIcon name="event_busy" size={22} />
+                              <h3 style={{ margin: 0, flex: 1 }}>Missed Parts ({missedTasks.length})</h3>
+                              <span className="chip chip-danger">Do these first</span>
                             </div>
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                              {dayTasks.map((t) => (
-                                <div
-                                  key={t.id}
-                                  style={{
-                                    display: 'flex',
-                                    justifyContent: 'space-between',
-                                    alignItems: 'center',
-                                    flexWrap: 'wrap',
-                                    gap: 10,
-                                    padding: '10px 12px',
-                                    borderRadius: 10,
-                                    border: '1px solid var(--md-sys-color-outline)',
-                                    backgroundColor: t.completed
-                                      ? 'var(--md-sys-color-success-container)'
-                                      : 'var(--md-sys-color-surface)',
-                                  }}
-                                >
-                                  <label style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', flex: 1, minWidth: 0 }}>
-                                    <TaskCheckbox checked={t.completed} onToggle={() => handleToggleTask(t.id)} label={`Toggle ${t.title}`} />
-                                    <span
-                                      onClick={() => handleToggleTask(t.id)}
-                                      style={{ textDecoration: t.completed ? 'line-through' : 'none', fontWeight: 500, color: t.completed ? 'var(--md-sys-color-on-surface-variant)' : 'inherit' }}
-                                    >
-                                      {t.title}
-                                    </span>
-                                  </label>
-                                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                    <span className="chip">{t.estimatedMinutes}m</span>
-                                    <button
-                                      className="btn btn-primary"
-                                      style={{ padding: '6px 12px', fontSize: '0.82rem' }}
-                                      onClick={() => handleStartPlanTask(t)}
-                                    >
-                                      <MaterialIcon name="play_arrow" size={13} filled /> Start
-                                    </button>
+                            <p style={{ margin: '0 0 10px', fontSize: '0.82rem', color: 'var(--md-sys-color-on-surface-variant)' }}>
+                              Tasks from previous days you haven't completed — clear them before today's work.
+                            </p>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                              {Array.from(missedByDate.entries()).map(([date, ts]) => (
+                                <div key={date}>
+                                  <div style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--md-sys-color-error)', marginBottom: 6 }}>
+                                    {new Date(date + 'T00:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}
+                                  </div>
+                                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                                    {ts.map((t) => (
+                                      <div key={t.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 10px', borderRadius: 10, border: '1px solid var(--md-sys-color-outline-variant)' }}>
+                                        <TaskCheckbox checked={t.completed} onToggle={() => handleToggleTask(t.id)} label={`Toggle ${t.title}`} />
+                                        <span style={{ flex: 1, fontSize: '0.88rem', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', textDecoration: t.completed ? 'line-through' : 'none', color: t.completed ? 'var(--md-sys-color-on-surface-variant)' : 'inherit' }}>
+                                          {t.title}
+                                        </span>
+                                        <span className="chip">{t.estimatedMinutes}m</span>
+                                        <button className="btn btn-primary" style={{ padding: '5px 11px', fontSize: '0.78rem' }} onClick={() => handleStartPlanTask(t)}>
+                                          <MaterialIcon name="play_arrow" size={13} filled /> Start
+                                        </button>
+                                      </div>
+                                    ))}
                                   </div>
                                 </div>
                               ))}
                             </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
+                          </motion.div>
+                        )}
+
+                        {dayGroups.map(([dayIdx, dayTasks], gi) => {
+                          const dayDate = dayTasks[0]?.dateISO ?? '';
+                          const isToday = dayDate.slice(0, 10) === todayISO;
+                          const isPast = dayDate.slice(0, 10) < todayISO;
+                          const label = isToday
+                            ? `Today (Day ${dayIdx} · ${dayDate})`
+                            : dayIdx === 2 && !isPast
+                              ? `Tomorrow (Day ${dayIdx} · ${dayDate})`
+                              : `Day ${dayIdx} · ${dayDate}`;
+                          const open = effectiveOpen === dayIdx;
+                          const incomplete = dayTasks.filter((t) => !t.completed).length;
+                          return (
+                            <motion.div
+                              key={dayIdx}
+                              initial={{ opacity: 0, y: 14 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              transition={{ delay: Math.min(gi, 12) * 0.04, duration: 0.25 }}
+                              className="card"
+                              style={{ padding: 0, overflow: 'hidden' }}
+                            >
+                              <button
+                                onClick={() => setOpenPlanDay(open ? null : dayIdx)}
+                                style={{
+                                  display: 'flex', width: '100%', alignItems: 'center', gap: 10,
+                                  padding: '14px 16px', border: 'none', background: 'transparent',
+                                  cursor: 'pointer', textAlign: 'left', color: 'var(--md-sys-color-on-surface)',
+                                }}
+                              >
+                                <MaterialIcon name={open ? 'expand_less' : 'expand_more'} size={22} />
+                                <span style={{ flex: 1, fontWeight: 700, fontSize: '0.98rem' }}>
+                                  {label}
+                                  {isToday && <span className="chip chip-primary" style={{ marginLeft: 8 }}>TODAY</span>}
+                                  {isPast && incomplete > 0 && <span className="chip chip-danger" style={{ marginLeft: 8 }}>{incomplete} missed</span>}
+                                </span>
+                                <span className="chip">
+                                  {dayTasks.filter((t) => t.completed).length}/{dayTasks.length} done
+                                </span>
+                              </button>
+                              <AnimatePresence initial={false}>
+                                {open && (
+                                  <motion.div
+                                    initial={{ height: 0, opacity: 0 }}
+                                    animate={{ height: 'auto', opacity: 1 }}
+                                    exit={{ height: 0, opacity: 0 }}
+                                    transition={{ duration: 0.22, ease: 'easeInOut' }}
+                                    style={{ overflow: 'hidden' }}
+                                  >
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: '0 16px 14px' }}>
+                                      {dayTasks.map((t) => (
+                                        <div
+                                          key={t.id}
+                                          style={{
+                                            display: 'flex',
+                                            justifyContent: 'space-between',
+                                            alignItems: 'center',
+                                            flexWrap: 'wrap',
+                                            gap: 10,
+                                            padding: '10px 12px',
+                                            borderRadius: 10,
+                                            border: '1px solid var(--md-sys-color-outline)',
+                                            backgroundColor: t.completed
+                                              ? 'var(--md-sys-color-success-container)'
+                                              : 'var(--md-sys-color-surface)',
+                                          }}
+                                        >
+                                          <label style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', flex: 1, minWidth: 0 }}>
+                                            <TaskCheckbox checked={t.completed} onToggle={() => handleToggleTask(t.id)} label={`Toggle ${t.title}`} />
+                                            <span
+                                              onClick={() => handleToggleTask(t.id)}
+                                              style={{ textDecoration: t.completed ? 'line-through' : 'none', fontWeight: 500, color: t.completed ? 'var(--md-sys-color-on-surface-variant)' : 'inherit' }}
+                                            >
+                                              {t.title}
+                                            </span>
+                                          </label>
+                                          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                            <span className="chip">{t.estimatedMinutes}m</span>
+                                            <button
+                                              className="btn btn-primary"
+                                              style={{ padding: '6px 12px', fontSize: '0.82rem' }}
+                                              onClick={() => handleStartPlanTask(t)}
+                                            >
+                                              <MaterialIcon name="play_arrow" size={13} filled /> Start
+                                            </button>
+                                          </div>
+                                        </div>
+                                      ))}
+                                    </div>
+                                  </motion.div>
+                                )}
+                              </AnimatePresence>
+                            </motion.div>
+                          );
+                        })}
+                      </div>
+                    );
+                  })()}
                 </div>
               )}
 
@@ -1619,8 +1991,8 @@ export function App() {
                       </div>
                     </div>
                     <div style={{ fontSize: '0.82rem', color: 'var(--md-sys-color-on-surface-variant)', display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <span className={`pulse-dot`} style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: backendEnabled(settings) ? 'var(--md-sys-color-success)' : 'var(--md-sys-color-outline)' }} />
-                      {backendEnabled(settings) ? 'Cloud sync + analytics ON' : 'Local only — add Supabase keys in Settings to sync across devices'}
+                      <span className="pulse-dot" style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: 'var(--md-sys-color-success)' }} />
+                      Saved locally on this device
                       <button
                         className="btn"
                         style={{ padding: '4px 10px', fontSize: '0.75rem' }}
@@ -1798,6 +2170,14 @@ export function App() {
                 <HistoryPanel
                   attempts={attempts}
                   mistakes={mistakes}
+                  pausedList={pausedList}
+                  onResumePaused={handleResumePaused}
+                  onDiscardPaused={handleDiscardPaused}
+                  onDeleteAttempt={(id) => {
+                    const next = attempts.filter((a) => a.id !== id);
+                    setAttempts(next);
+                    saveAttempts(next);
+                  }}
                   onRetake={(att) => {
                     try {
                       setActiveSession(buildRetakeSession(att, timedMode));
@@ -1828,7 +2208,6 @@ export function App() {
                           ['ai', 'auto_awesome', 'AI Features', 'Gemini / OpenAI hints and plans'],
                           ['reminders', 'notifications', 'Reminders', 'Daily motivational study nudge'],
                           ['backup', 'download', 'Backup & Sync', 'Export, import, GitHub Gist'],
-                          ['sync', 'sync', 'Cloud Sync', 'Supabase cross-device sync'],
                           ['reader', 'lock', 'Reader Access', 'Code-locked interactive question reader'],
                           ['about', 'info', 'About', 'Version and app info'],
                         ] as [string, string, string, string][]
@@ -1866,7 +2245,6 @@ export function App() {
                           {settingsSection === 'ai' && 'AI Features'}
                           {settingsSection === 'reminders' && 'Reminders'}
                           {settingsSection === 'backup' && 'Backup & Sync'}
-                          {settingsSection === 'sync' && 'Cloud Sync'}
                           {settingsSection === 'reader' && 'Reader Access'}
                           {settingsSection === 'about' && 'About'}
                         </h2>
@@ -1919,6 +2297,26 @@ export function App() {
                                 </button>
                               ))}
                             </div>
+                          </div>
+                          <div>
+                            <strong style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                              <MaterialIcon name="install_mobile" size={16} />Install App
+                            </strong>
+                            {installEvt ? (
+                              <button
+                                className="btn btn-tonal"
+                                onClick={async () => {
+                                  await installEvt.prompt();
+                                  setInstallEvt(null);
+                                }}
+                              >
+                                <MaterialIcon name="download" size={14} /> Install QuaVer
+                              </button>
+                            ) : (
+                              <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--md-sys-color-on-surface-variant)' }}>
+                                Use your browser's install option (address bar icon → "Install app" / "Add to Home Screen") to install QuaVer as an app.
+                              </p>
+                            )}
                           </div>
                         </>
                       )}
@@ -1974,35 +2372,33 @@ export function App() {
                             <MaterialIcon name="auto_awesome" size={16} />AI Study Plan &amp; Hint Key (Saved Locally Only)
                           </strong>
                           <div style={{ display: 'flex', gap: 8, marginBottom: 8, flexWrap: 'wrap' }}>
-                            <select
+                            <M3Select
                               value={settings.aiProvider}
-                              onChange={(e) => {
-                                const prov = e.target.value as 'gemini' | 'openai';
+                              onChange={(v) => {
+                                const prov = v as 'gemini' | 'openai';
                                 setSettings((s) => ({
                                   ...s,
                                   aiProvider: prov,
                                   aiModel: prov === 'gemini' ? DEFAULT_GEMINI_MODEL : DEFAULT_OPENAI_MODEL,
                                 }));
                               }}
-                              style={{ padding: '8px', borderRadius: 8, border: '1px solid var(--md-sys-color-outline)', background: 'var(--md-sys-color-background)', color: 'var(--md-sys-color-on-surface)' }}
-                            >
-                              <option value="gemini">Gemini</option>
-                              <option value="openai">OpenAI</option>
-                            </select>
-                            <select
+                              options={[
+                                { value: 'gemini', label: 'Gemini' },
+                                { value: 'openai', label: 'OpenAI' },
+                              ]}
+                              ariaLabel="AI provider"
+                            />
+                            <M3Select
                               value={settings.aiModel}
-                              onChange={(e) =>
-                                setSettings((s) => ({ ...s, aiModel: e.target.value }))
-                              }
-                              style={{ padding: '8px', borderRadius: 8, border: '1px solid var(--md-sys-color-outline)', background: 'var(--md-sys-color-background)', color: 'var(--md-sys-color-on-surface)' }}
-                            >
-                              {(settings.aiProvider === 'gemini' ? GEMINI_MODELS : OPENAI_MODELS).map((m) => (
-                                <option key={m.id} value={m.id}>{m.label}</option>
-                              ))}
-                              {!GEMINI_MODELS.concat(OPENAI_MODELS).some((m) => m.id === settings.aiModel) && (
-                                <option value={settings.aiModel}>{settings.aiModel}</option>
-                              )}
-                            </select>
+                              onChange={(v) => setSettings((s) => ({ ...s, aiModel: v }))}
+                              options={[
+                                ...(settings.aiProvider === 'gemini' ? GEMINI_MODELS : OPENAI_MODELS).map((m) => ({ value: m.id, label: m.label })),
+                                ...(!(GEMINI_MODELS.concat(OPENAI_MODELS).some((m) => m.id === settings.aiModel))
+                                  ? [{ value: settings.aiModel, label: settings.aiModel }]
+                                  : []),
+                              ]}
+                              ariaLabel="AI model"
+                            />
                             <input
                               type="password"
                               placeholder="Paste API key (localStorage only)"
@@ -2073,7 +2469,7 @@ export function App() {
                             </button>
                           </div>
                           <p style={{ margin: '10px 0 0', fontSize: '0.8rem', color: 'var(--md-sys-color-on-surface-variant)' }}>
-                            Browsers only allow notifications from an installed app or open tab — the reminder fires while GATVer is open, and the Android app delivers a real system notification daily at 7 PM.
+                            Browsers only allow notifications from an installed app or open tab — the reminder fires while QuaVer is open, and the Android app delivers a real system notification daily at 7 PM.
                           </p>
                         </div>
                       )}
@@ -2121,39 +2517,6 @@ export function App() {
                         </div>
                       )}
 
-                      {settingsAll && <h3 style={{ margin: '14px 0 0', paddingTop: 14, borderTop: '1px solid var(--md-sys-color-outline-variant)' }}>Cloud Sync</h3>}
-                      {(settingsSection === 'sync' || settingsAll) && (
-                        <div>
-                          <strong style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-                            <MaterialIcon name="sync" size={16} />Cloud Sync &amp; Analytics (Supabase — Optional)
-                          </strong>
-                          <p style={{ margin: '0 0 8px', color: 'var(--md-sys-color-on-surface-variant)', fontSize: '0.88rem' }}>
-                            Paste your Supabase project URL and <strong>anon</strong> key (safe to expose — row security protects your data) to sync progress across devices and anonymously track visits/questions. Run <code>backend/schema.sql</code> once in the Supabase SQL editor. Leave empty for local-only.
-                          </p>
-                          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                            <input
-                              type="text"
-                              placeholder="https://xxxx.supabase.co"
-                              value={settings.supabaseUrl ?? ''}
-                              onChange={(e) => setSettings((s) => ({ ...s, supabaseUrl: e.target.value }))}
-                              style={{ flex: 1, minWidth: 200, padding: '8px 10px', borderRadius: 8, border: '1px solid var(--md-sys-color-outline)', background: 'var(--md-sys-color-background)', color: 'var(--md-sys-color-on-surface)' }}
-                            />
-                            <input
-                              type="password"
-                              placeholder="anon public key"
-                              value={settings.supabaseAnonKey ?? ''}
-                              onChange={(e) => setSettings((s) => ({ ...s, supabaseAnonKey: e.target.value }))}
-                              style={{ flex: 1, minWidth: 200, padding: '8px 10px', borderRadius: 8, border: '1px solid var(--md-sys-color-outline)', background: 'var(--md-sys-color-background)', color: 'var(--md-sys-color-on-surface)' }}
-                            />
-                          </div>
-                          {backendEnabled(settings) && (
-                            <div style={{ fontSize: '0.82rem', marginTop: 6, color: 'var(--md-sys-color-success)', display: 'flex', alignItems: 'center', gap: 6 }}>
-                              <MaterialIcon name="sync" size={13} /> Sync + analytics active for device {deviceUid().slice(0, 8)}…
-                            </div>
-                          )}
-                        </div>
-                      )}
-
                       {settingsAll && <h3 style={{ margin: '14px 0 0', paddingTop: 14, borderTop: '1px solid var(--md-sys-color-outline-variant)' }}>Reader Access</h3>}
                       {(settingsSection === 'reader' || settingsAll) && (
                         <div>
@@ -2177,7 +2540,7 @@ export function App() {
                                   onChange={(e) => setReaderCode(e.target.value)}
                                   onKeyDown={(e) => {
                                     if (e.key === 'Enter') {
-                                      const ok = readerCode.trim().toLowerCase() === 'gatver is the king of verbal';
+                                      const ok = readerCode.trim().toLowerCase() === 'quaver is the king of quant';
                                       setReaderMsg(ok ? '' : 'Incorrect code.');
                                       if (ok) {
                                         setSettings((s) => ({ ...s, readerUnlocked: true }));
@@ -2190,7 +2553,7 @@ export function App() {
                                 <button
                                   className="btn btn-tonal"
                                   onClick={() => {
-                                    const ok = readerCode.trim().toLowerCase() === 'gatver is the king of verbal';
+                                    const ok = readerCode.trim().toLowerCase() === 'quaver is the king of quant';
                                     setReaderMsg(ok ? '' : 'Incorrect code.');
                                     if (ok) {
                                       setSettings((s) => ({ ...s, readerUnlocked: true }));
@@ -2212,8 +2575,8 @@ export function App() {
                       {settingsAll && <h3 style={{ margin: '14px 0 0', paddingTop: 14, borderTop: '1px solid var(--md-sys-color-outline-variant)' }}>About</h3>}
                       {(settingsSection === 'about' || settingsAll) && (
                         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, padding: '12px 0', width: '100%' }}>
-                          <span className="display-font" style={{ fontWeight: 800, fontSize: '2rem' }}>GATVer</span>
-                          <span style={{ color: 'var(--md-sys-color-on-surface-variant)' }}>v2.0.0 · GAT Verbal Studio</span>
+                          <span className="display-font" style={{ fontWeight: 800, fontSize: '2rem' }}>QuaVer</span>
+                          <span style={{ color: 'var(--md-sys-color-on-surface-variant)' }}>v2.0.1 · GAT Quantitative Studio</span>
                           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10, width: '100%', marginTop: 12 }}>
                             <div className="card" style={{ textAlign: 'center', padding: 14 }}>
                               <div style={{ fontSize: '1.4rem', fontWeight: 800 }}>{gatBank.modules.length} modules</div>
@@ -2237,14 +2600,13 @@ export function App() {
                   )}
                 </div>
               )}
-            </motion.div>
-          </AnimatePresence>
+          </motion.div>
         )}
       </main>
 
       <footer className="footer">
         <div className="footer-inner">
-          <span>GATVer · GAT Verbal Studio · 14 Modules · 799 Questions</span>
+          <span>QuaVer · GAT Quantitative Studio · 5 Chapters · 682 Questions</span>
           <div style={{ display: 'flex', gap: 12 }}>
             <button
               className="btn"
@@ -2346,11 +2708,11 @@ export function App() {
           <nav className="bottom-nav">
             {(
               [
+                ['home', 'Home', 'home'],
                 ['modules', 'Practice', 'menu_book'],
-                ['parts', 'Sections', 'list'],
                 ['mocks', 'Mocks', 'sports_score'],
-                ['mistakes', 'Mistakes', 'error'],
                 ['plan', 'Plan', 'checklist'],
+                ['mistakes', 'Mistakes', 'error'],
               ] as [TabId, string, string][]
             ).map(([id, label, icon]) => {
               const active = tab === id;
@@ -2479,6 +2841,17 @@ export function App() {
                     />
                   </span>
                 </button>
+                <div className="bottom-sheet-divider" />
+                <button
+                  className={`bottom-sheet-item ${tab === 'settings' ? 'active' : ''}`}
+                  onClick={() => {
+                    setTab('settings');
+                    setShowMoreSheet(false);
+                  }}
+                >
+                  <MaterialIcon name="settings" size={22} filled={tab === 'settings'} />
+                  <span>Settings</span>
+                </button>
               </motion.div>
             </div>
           )}
@@ -2509,7 +2882,7 @@ export function App() {
             </h3>
             <p style={{ color: 'var(--md-sys-color-on-surface-variant)' }}>
               {legalModal === 'tos'
-                ? 'GATVer is an educational practice tool. All quiz content is provided for personal study and exam preparation.'
+                ? 'QuaVer is an educational practice tool. All quiz content is provided for personal study and exam preparation.'
                 : 'All progress — streak, quiz attempts, mistake logs, study plans, and settings — is stored locally in your browser localStorage as a single exportable file. No data is transmitted to any external server unless you explicitly trigger AI features or GitHub Gist sync.'}
             </p>
             <button className="btn btn-primary" onClick={() => setLegalModal(null)}>

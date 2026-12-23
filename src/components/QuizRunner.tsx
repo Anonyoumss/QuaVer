@@ -6,6 +6,9 @@ import { getRandomMotivation } from '../data/motivation';
 import { getQuestionHint, callAi, generateMistakeStory } from '../utils/ai';
 import { ProgressRing } from './ProgressRing';
 import { MaterialIcon } from './common/MaterialIcon';
+import { MathText } from './MathText';
+import { Whiteboard } from './Whiteboard';
+import { ExplanationPanel } from './ExplanationPanel';
 
 interface QuizRunnerProps {
   session: QuizSession;
@@ -58,6 +61,8 @@ export function QuizRunner({
   const [storyText, setStoryText] = useState<string | null>(null);
   const [storyLoading, setStoryLoading] = useState(false);
   const [storyError, setStoryError] = useState<string | null>(null);
+  const [whiteboardOpen, setWhiteboardOpen] = useState(false);
+  const [zoomedImage, setZoomedImage] = useState<string | null>(null);
 
   const lastActivityRef = useRef<number>(Date.now());
   const liveStateRef = useRef({ currentIdx, answers, flagged, elapsedSeconds });
@@ -172,7 +177,7 @@ export function QuizRunner({
     if (!currentQ) return;
     setExplainLoading(true);
     try {
-      const prompt = `You are a GAT Verbal tutor. Explain in 2-4 short sentences WHY "${currentQ.correctLabel}) ${currentQ.choices.find(c=>c.label===currentQ.correctLabel)?.text ?? ''}" is the correct answer to this question. Question: ${currentQ.promptText}\nChoices:\n${currentQ.choices.map((c) => `${c.label}) ${c.text}`).join('\n')}`;
+      const prompt = `You are a GAT Quantitative tutor. Give a short 2-4 sentence explanation of WHY "${currentQ.correctLabel}) ${currentQ.choices.find(c=>c.label===currentQ.correctLabel)?.text ?? ''}" is correct. Show the key formula or calculation step. Question: ${currentQ.promptText}\nChoices:\n${currentQ.choices.map((c) => `${c.label}) ${c.text}`).join('\n')}`;
       const text = await callAi(settings.aiProvider, settings.aiModel, settings.aiApiKey, prompt);
       setExplainText(text);
     } catch (err) {
@@ -303,6 +308,7 @@ export function QuizRunner({
       kind: session.kind,
       moduleId: session.moduleId,
       typeFilter: session.typeFilter,
+      lessonId: session.lessonId,
       partIndex: session.partIndex,
       mockIndex: session.mockIndex,
       timed: session.timed,
@@ -421,6 +427,10 @@ export function QuizRunner({
           )}
         </div>
 
+        {session.kind === 'diagnostic' && (
+          <DiagnosticBreakdown session={session} answers={submittedAttempt.answers} />
+        )}
+
         <div className="card">
           <h3 style={{ marginTop: 0 }}>Question Review</h3>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -457,8 +467,9 @@ export function QuizRunner({
                   <div
                     className="q-prompt"
                     style={{ marginBottom: 8 }}
-                    dangerouslySetInnerHTML={{ __html: q.promptHtml || q.promptText }}
-                  />
+                  >
+                    <MathText text={q.promptHtml || q.promptText} />
+                  </div>
                   <div style={{ fontSize: '0.9rem' }}>
                     Your answer: <strong>{userAns ?? 'Unanswered'}</strong> · Correct answer:{' '}
                     <strong>{q.correctLabel}</strong>
@@ -626,7 +637,6 @@ export function QuizRunner({
           className="card"
           initial={{ opacity: 0, x: 28 }}
           animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: -28 }}
           transition={{ type: 'spring', stiffness: 320, damping: 30 }}
         >
           <div
@@ -660,6 +670,9 @@ export function QuizRunner({
               )}
             </div>
             <div style={{ display: 'flex', gap: 8 }}>
+              <button className="btn" onClick={() => setWhiteboardOpen(true)} data-tip="Open whiteboard overlay">
+                <MaterialIcon name="draw" size={15} /> Whiteboard
+              </button>
               <button className="btn btn-tonal" onClick={handleGetHint} disabled={hintLoading}>
                 <MaterialIcon name="lightbulb" size={15} />{hintLoading ? ' Thinking…' : ' AI Hint'}
               </button>
@@ -692,8 +705,26 @@ export function QuizRunner({
           <div
             className="q-prompt"
             style={{ fontSize: '1.08rem', fontWeight: 500, marginBottom: 16 }}
-            dangerouslySetInnerHTML={{ __html: currentQ.promptHtml || currentQ.promptText }}
-          />
+          >
+            <MathText text={currentQ.promptHtml || currentQ.promptText} />
+          </div>
+
+          {currentQ.imageUrl && (
+            <div style={{ marginBottom: 14 }}>
+              <img
+                src={currentQ.imageUrl}
+                alt="Question diagram"
+                onClick={() => setZoomedImage(currentQ.imageUrl!)}
+                style={{
+                  maxWidth: '100%', maxHeight: 320, borderRadius: 10, cursor: 'zoom-in',
+                  border: '1px solid var(--md-sys-color-outline-variant)', background: '#fff',
+                }}
+              />
+              <div style={{ fontSize: '0.72rem', color: 'var(--md-sys-color-on-surface-variant)', marginTop: 4 }}>
+                Tap image to zoom
+              </div>
+            </div>
+          )}
 
           {isRevealed && (
             <motion.div
@@ -710,7 +741,7 @@ export function QuizRunner({
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                 <strong>
                   Answer revealed: {currentQ.correctLabel}){' '}
-                  {currentQ.choices.find((c) => c.label === currentQ.correctLabel)?.text}
+                  <MathText text={currentQ.choices.find((c) => c.label === currentQ.correctLabel)?.text ?? ''} />
                 </strong>
                 <button className="btn btn-tonal" onClick={handleExplain} disabled={explainLoading} data-tip="Ask AI why this is correct">
                   <MaterialIcon name="psychology" size={15} />{explainLoading ? ' Thinking…' : ' AI Explain'}
@@ -786,7 +817,7 @@ export function QuizRunner({
                   >
                     {ch.label}
                   </span>
-                  <span>{ch.text}</span>
+                  <span><MathText text={ch.text} /></span>
                   {showCorrect && (
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" style={{ marginLeft: 'auto' }}>
                       <polyline points="20 6 9 17 4 12" />
@@ -796,6 +827,8 @@ export function QuizRunner({
               );
             })}
           </div>
+
+          <ExplanationPanel question={currentQ} settings={settings} />
 
           <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 20, gap: 8, flexWrap: 'wrap' }}>
             <button
@@ -829,6 +862,17 @@ export function QuizRunner({
         </motion.div>
         </AnimatePresence>
       </div>
+
+      <Whiteboard open={whiteboardOpen} onClose={() => setWhiteboardOpen(false)} />
+
+      {zoomedImage && (
+        <div
+          style={{ position: 'fixed', inset: 0, zIndex: 90, background: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, cursor: 'zoom-out' }}
+          onClick={() => setZoomedImage(null)}
+        >
+          <img src={zoomedImage} alt="Zoomed diagram" style={{ maxWidth: '100%', maxHeight: '100%', borderRadius: 10, background: '#fff' }} />
+        </div>
+      )}
 
       <div className="card">
         <div style={{ fontSize: '0.85rem', fontWeight: 600, marginBottom: 10 }}>
@@ -869,5 +913,53 @@ export function QuizRunner({
       </div>
 
     </motion.div>
+  );
+}
+
+/** Per-lesson accuracy breakdown shown after a diagnostic session. */
+function DiagnosticBreakdown({ session, answers }: { session: QuizSession; answers: Record<string, string> }) {
+  const rows = useMemo(() => {
+    const map = new Map<string, { title: string; moduleTitle: string; total: number; correct: number }>();
+    for (const q of session.questions) {
+      const key = `${q.moduleId}::${q.lesson ?? 'general'}`;
+      const e = map.get(key) ?? {
+        title: q.lessonTitle ?? 'General',
+        moduleTitle: `Ch ${q.moduleNumber}: ${q.moduleTitle}`,
+        total: 0, correct: 0,
+      };
+      e.total += 1;
+      if (answers[q.id] === q.correctLabel) e.correct += 1;
+      map.set(key, e);
+    }
+    return [...map.values()].sort((a, b) => a.correct / a.total - b.correct / b.total);
+  }, [session.questions, answers]);
+
+  if (rows.length === 0) return null;
+  const overall = Math.round((rows.reduce((s, r) => s + r.correct, 0) / Math.max(1, rows.reduce((s, r) => s + r.total, 0))) * 100);
+
+  return (
+    <div className="card">
+      <h3 style={{ marginTop: 0 }}>Diagnostic Results — {overall}% overall</h3>
+      <p style={{ margin: '0 0 12px', fontSize: '0.82rem', color: 'var(--md-sys-color-on-surface-variant)' }}>
+        Weakest lessons first. Focus your study plan on the red rows.
+      </p>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        {rows.map((r) => {
+          const acc = Math.round((r.correct / r.total) * 100);
+          const color = acc >= 80 ? 'var(--md-sys-color-success)' : acc >= 50 ? '#d9930d' : 'var(--md-sys-color-error)';
+          return (
+            <div key={r.title + r.moduleTitle} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <span style={{ width: 210, fontSize: '0.82rem', flexShrink: 0 }}>
+                {r.moduleTitle} · {r.title}
+              </span>
+              <div style={{ flex: 1, height: 10, borderRadius: 5, background: 'var(--md-sys-color-surface-container-highest)', overflow: 'hidden' }}>
+                <div style={{ width: `${acc}%`, height: '100%', background: color, borderRadius: 5 }} />
+              </div>
+              <span style={{ fontSize: '0.8rem', width: 80, textAlign: 'right' }}>{acc}% ({r.correct}/{r.total})</span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
   );
 }

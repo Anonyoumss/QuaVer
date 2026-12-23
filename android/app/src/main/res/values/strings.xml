@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">GATVer</string>
-    <string name="title_activity_main">GATVer</string>
-    <string name="package_name">com.anonyoumss.gatver</string>
-    <string name="custom_url_scheme">com.anonyoumss.gatver</string>
+    <string name="app_name">QuaVer</string>
+    <string name="title_activity_main">QuaVer</string>
+    <string name="package_name">com.anonyoumss.quaver</string>
+    <string name="custom_url_scheme">com.anonyoumss.quaver</string>
 </resources>

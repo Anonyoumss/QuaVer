@@ -1,7 +1,7 @@
 {
-  "name": "GATVer — GAT Verbal Studio",
-  "short_name": "GATVer",
-  "description": "Offline GAT Verbal quizzes, mistake notebook, and study planner.",
+  "name": "QuaVer \u2014 GAT Quantitative Studio",
+  "short_name": "QuaVer",
+  "description": "Offline GAT Quantitative quizzes, formula flashcards, FSRS review, whiteboard, and study planner.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

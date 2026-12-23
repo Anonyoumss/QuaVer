@@ -13,6 +13,8 @@ private fun passageMapForQuestions(questions: List<Question>): Map<String, Passa
     return Bank.allPassagesById.filterKeys { it in ids }
 }
 
+private val allPassagesForSession: Map<String, Passage> get() = Bank.allPassagesById
+
 fun buildModuleQuiz(moduleId: String, timed: Boolean, typeFilter: QuestionType? = null): QuizSession {
     val mod = Bank.moduleById(moduleId)
         ?: throw IllegalArgumentException("Module not found: $moduleId")
@@ -20,9 +22,9 @@ fun buildModuleQuiz(moduleId: String, timed: Boolean, typeFilter: QuestionType? 
     return QuizSession(
         id = "mod-${mod.number}-${typeFilter ?: "all"}-${System.currentTimeMillis()}",
         title = if (typeFilter != null)
-            "Module ${mod.number}: ${Bank.typeLabel(typeFilter)}"
-        else "Module ${mod.number}: ${mod.title}",
-        subtitle = "${questions.size} questions · ${if (timed) "Timed (1 min/Q)" else "Untimed"}",
+            "Chapter ${mod.number}: ${Bank.typeLabel(typeFilter)}"
+        else "Chapter ${mod.number}: ${mod.title}",
+        subtitle = "${questions.size} questions · ${if (timed) "Timed" else "Untimed"}",
         kind = if (typeFilter != null) QuizModeKind.module_type else QuizModeKind.module,
         moduleId = mod.id,
         typeFilter = typeFilter,
@@ -33,93 +35,129 @@ fun buildModuleQuiz(moduleId: String, timed: Boolean, typeFilter: QuestionType? 
     )
 }
 
-/** Pick reading questions grouped by passage so no passage is read for 1 question. */
-private fun pickGroupedReading(
-    readings: List<Question>,
-    startIdx: Int,
-    targetCount: Int,
-): List<Question> {
-    val poolByPassage = LinkedHashMap<String, MutableList<Question>>()
-    val passageIds = mutableListOf<String>()
-    for (q in readings) {
-        val pid = q.passageId ?: "none"
-        if (!poolByPassage.containsKey(pid)) {
-            poolByPassage[pid] = mutableListOf()
-            passageIds.add(pid)
-        }
-        poolByPassage[pid]!!.add(q)
-    }
-    val picked = mutableListOf<Question>()
-    var cursor = if (passageIds.isEmpty()) 0 else startIdx % passageIds.size
-    var visited = 0
-    while (picked.size < targetCount && visited < passageIds.size) {
-        val pQuestions = poolByPassage[passageIds[cursor]] ?: emptyList()
-        if (pQuestions.isNotEmpty()) {
-            val remaining = targetCount - picked.size
-            when {
-                pQuestions.size <= remaining + 1 -> picked.addAll(pQuestions)
-                picked.isEmpty() -> picked.addAll(pQuestions.take(remaining))
-            }
-        }
-        cursor = (cursor + 1) % passageIds.size
-        visited++
-    }
-    return picked.take(targetCount)
-}
-
-private fun takeSlice(arr: List<Question>, count: Int, offset: Int): List<Question> {
-    val out = mutableListOf<Question>()
-    for (i in 0 until count) out.add(arr[(offset + i) % arr.size])
-    return out
-}
-
-fun buildPart24(partIndex: Int, timed: Boolean): QuizSession {
-    val all = Bank.allQuestions
-    val analogies = all.filter { it.type == QuestionType.analogy }
-    val completions = all.filter { it.type == QuestionType.sentence_completion }
-    val errors = all.filter { it.type == QuestionType.contextual_error }
-    val readings = all.filter { it.type == QuestionType.reading }
-
-    val questions = takeSlice(analogies, 8, partIndex * 8) +
-        takeSlice(completions, 3, partIndex * 3) +
-        takeSlice(errors, 4, partIndex * 4) +
-        pickGroupedReading(readings, partIndex * 2, 9)
-
+/** Practice a single lesson (sub-topic) inside a chapter. */
+fun buildLessonQuiz(moduleId: String, lessonId: String, timed: Boolean): QuizSession {
+    val mod = Bank.moduleById(moduleId)
+    val lessonTitle = mod?.lessons?.firstOrNull { it.id == lessonId }?.title ?: lessonId
+    val questions = (mod?.questions ?: emptyList()).filter { it.lesson == lessonId }
     return QuizSession(
-        id = "part24-${partIndex + 1}-${System.currentTimeMillis()}",
-        title = "GAT Verbal Part ${partIndex + 1}",
-        subtitle = "24 questions · Official ETEC distribution · ${if (timed) "24 min" else "Untimed"}",
-        kind = QuizModeKind.part24,
-        partIndex = partIndex + 1,
+        id = "lesson-$moduleId-$lessonId-${System.currentTimeMillis()}",
+        title = "${mod?.let { "Ch ${it.number} · " } ?: ""}$lessonTitle",
+        subtitle = "${questions.size} questions · ${if (timed) "Timed" else "Untimed"}",
+        kind = QuizModeKind.lesson,
+        moduleId = moduleId,
+        lessonId = lessonId,
         timed = timed,
         secondsPerQuestion = 60,
         questions = questions,
-        passages = passageMapForQuestions(questions),
+        passages = emptyMap(),
     )
 }
 
-fun buildMock48(mockIndex: Int, timed: Boolean): QuizSession {
-    val all = Bank.allQuestions
-    val analogies = all.filter { it.type == QuestionType.analogy }
-    val completions = all.filter { it.type == QuestionType.sentence_completion }
-    val errors = all.filter { it.type == QuestionType.contextual_error }
-    val readings = all.filter { it.type == QuestionType.reading }
+private fun seededShuffle(arr: List<Question>, seed: Long): List<Question> {
+    val out = arr.toMutableList()
+    var s = (seed % 233280).toInt().let { if (it <= 0) it + 233279 else it }
+    for (i in out.size - 1 downTo 1) {
+        s = (s * 9301 + 49297) % 233280
+        val j = (s / 233280.0 * (i + 1)).toInt().coerceIn(0, i)
+        val tmp = out[i]; out[i] = out[j]; out[j] = tmp
+    }
+    return out
+}
 
-    val questions = takeSlice(analogies, 16, mockIndex * 16) +
-        takeSlice(completions, 6, mockIndex * 6) +
-        takeSlice(errors, 8, mockIndex * 8) +
-        pickGroupedReading(readings, mockIndex * 4, 18)
+private fun takeSpread(arr: List<Question>, count: Int, offset: Int): List<Question> {
+    val out = mutableListOf<Question>()
+    if (arr.isEmpty()) return out
+    for (i in 0 until count) out.add(arr[(offset + i * 7) % arr.size])
+    return out
+}
+
+/**
+ * Official GAT Quantitative section: 22 questions in 25 minutes,
+ * mixing MCQ and quantitative comparison items.
+ */
+fun buildPart22(partIndex: Int, timed: Boolean): QuizSession {
+    val all = Bank.allQuestions
+    val mcqs = all.filter { it.type == QuestionType.mcq }
+    val comps = all.filter { it.type == QuestionType.comparison }
+
+    // Official mix: mostly MCQ with a handful of comparison items.
+    val questions = takeSpread(mcqs, 18, partIndex * 18) +
+        takeSpread(comps, 4, partIndex * 4)
 
     return QuizSession(
-        id = "mock48-${mockIndex + 1}-${System.currentTimeMillis()}",
-        title = "Full Verbal Mock Test ${mockIndex + 1}",
-        subtitle = "48 questions · ${if (timed) "48 min" else "Untimed"}",
-        kind = QuizModeKind.mock48,
+        id = "part22-${partIndex + 1}-${System.currentTimeMillis()}",
+        title = "GAT Quantitative Section ${partIndex + 1}",
+        subtitle = "22 questions · Official format · ${if (timed) "25 min" else "Untimed"}",
+        kind = QuizModeKind.part22,
+        partIndex = partIndex + 1,
+        timed = timed,
+        secondsPerQuestion = Math.round(1500.0 / 22).toInt(), // ~68s per question over 25 min
+        questions = questions,
+        passages = allPassagesForSession,
+    )
+}
+
+/** Full Quantitative mock: two official sections worth (44 questions). */
+fun buildMock44(mockIndex: Int, timed: Boolean): QuizSession {
+    val partA = buildPart22(mockIndex * 2, timed)
+    val partB = buildPart22(mockIndex * 2 + 1, timed)
+    val seen = mutableSetOf<String>()
+    val questions = (partA.questions + partB.questions).filter { seen.add(it.id) }
+    return QuizSession(
+        id = "mock44-${mockIndex + 1}-${System.currentTimeMillis()}",
+        title = "Full Quantitative Mock ${mockIndex + 1}",
+        subtitle = "${questions.size} questions · ${if (timed) "50 min" else "Untimed"}",
+        kind = QuizModeKind.mock44,
         mockIndex = mockIndex + 1,
         timed = timed,
-        secondsPerQuestion = 60,
+        secondsPerQuestion = Math.round(3000.0 / maxOf(1, questions.size)).toInt(),
         questions = questions,
-        passages = passageMapForQuestions(questions),
+        passages = allPassagesForSession,
+    )
+}
+
+/**
+ * Diagnostic test: up to `perLesson` questions from EVERY lesson in scope.
+ * scope: "all" | chapter moduleId | "$moduleId:$lessonId"
+ */
+fun buildDiagnosticQuiz(scope: String, perLesson: Int = 5, seed: Long = System.currentTimeMillis()): QuizSession {
+    var pool = Bank.allQuestions
+    var scopeLabel = "Full Diagnostic"
+    if (scope.contains(':')) {
+        val parts = scope.split(':', limit = 2)
+        val modId = parts[0]; val lessonId = parts[1]
+        pool = Bank.allQuestions.filter { it.moduleId == modId && it.lesson == lessonId }
+        val mod = Bank.moduleById(modId)
+        val les = mod?.lessons?.firstOrNull { it.id == lessonId }
+        scopeLabel = "${mod?.let { "Ch ${it.number} · " } ?: ""}${les?.title ?: lessonId}"
+    } else if (scope != "all") {
+        pool = Bank.allQuestions.filter { it.moduleId == scope }
+        val mod = Bank.moduleById(scope)
+        scopeLabel = "Diagnostic: ${mod?.let { "Chapter ${it.number} ${it.title}" } ?: scope}"
+    }
+
+    // Group by lesson, sample up to perLesson each.
+    val byLesson = LinkedHashMap<String, MutableList<Question>>()
+    for (q in pool) {
+        val key = "${q.moduleId}::${q.lesson ?: "general"}"
+        byLesson.getOrPut(key) { mutableListOf() }.add(q)
+    }
+    val questions = mutableListOf<Question>()
+    for (group in byLesson.values) {
+        questions.addAll(seededShuffle(group, seed).take(perLesson))
+    }
+    val ordered = seededShuffle(questions, seed + 1)
+
+    return QuizSession(
+        id = "diagnostic-$scope-${System.currentTimeMillis()}",
+        title = scopeLabel,
+        subtitle = "${ordered.size} questions · $perLesson per lesson · Untimed",
+        kind = QuizModeKind.diagnostic,
+        timed = false,
+        secondsPerQuestion = 60,
+        questions = ordered,
+        passages = allPassagesForSession,
     )
 }
 
@@ -128,8 +166,23 @@ fun buildMistakeQuiz(questionIds: List<String>, timed: Boolean, repeatOnly: Bool
     return QuizSession(
         id = "mistakes-${if (repeatOnly) "repeat" else "all"}-${System.currentTimeMillis()}",
         title = if (repeatOnly) "Repeat Mistakes Review" else "Mistake Notebook Quiz",
-        subtitle = "${questions.size} questions · ${if (timed) "Timed (1 min/Q)" else "Untimed"}",
+        subtitle = "${questions.size} questions · ${if (timed) "Timed" else "Untimed"}",
         kind = QuizModeKind.mistakes,
+        timed = timed,
+        secondsPerQuestion = 60,
+        questions = questions,
+        passages = passageMapForQuestions(questions),
+    )
+}
+
+/** FSRS review session: questions whose cards are currently due. */
+fun buildFsrsQuiz(questionIds: List<String>, timed: Boolean): QuizSession {
+    val questions = questionIds.mapNotNull { Bank.questionsById[it] }
+    return QuizSession(
+        id = "fsrs-${System.currentTimeMillis()}",
+        title = "FSRS Review — Due Cards",
+        subtitle = "${questions.size} questions due for review · ${if (timed) "Timed" else "Untimed"}",
+        kind = QuizModeKind.review,
         timed = timed,
         secondsPerQuestion = 60,
         questions = questions,
@@ -140,8 +193,10 @@ fun buildMistakeQuiz(questionIds: List<String>, timed: Boolean, repeatOnly: Bool
 fun buildRetakeSession(attempt: QuizAttempt, timed: Boolean): QuizSession = when (attempt.kind) {
     QuizModeKind.module -> buildModuleQuiz(attempt.moduleId ?: "", timed)
     QuizModeKind.module_type -> buildModuleQuiz(attempt.moduleId ?: "", timed, attempt.typeFilter)
-    QuizModeKind.part24 -> buildPart24(maxOf(0, (attempt.partIndex ?: 1) - 1), timed)
-    QuizModeKind.mock48 -> buildMock48(maxOf(0, (attempt.mockIndex ?: 1) - 1), timed)
+    QuizModeKind.lesson -> buildLessonQuiz(attempt.moduleId ?: "", attempt.lessonId ?: "", timed)
+    QuizModeKind.part22 -> buildPart22(maxOf(0, (attempt.partIndex ?: 1) - 1), timed)
+    QuizModeKind.mock44 -> buildMock44(maxOf(0, (attempt.mockIndex ?: 1) - 1), timed)
+    QuizModeKind.diagnostic -> buildDiagnosticQuiz("all", 5)
     QuizModeKind.mistakes, QuizModeKind.review -> buildMistakeQuiz(attempt.answers.keys.toList(), timed, false)
 }
 
@@ -173,7 +228,7 @@ fun buildReviewQuiz(
     return QuizSession(
         id = "review-${System.currentTimeMillis()}",
         title = "Test Night Review",
-        subtitle = "${picked.size} questions · weakest + least practiced · ${if (timed) "Timed (1 min/Q)" else "Untimed"}",
+        subtitle = "${picked.size} questions · weakest + least practiced · ${if (timed) "Timed" else "Untimed"}",
         kind = QuizModeKind.review,
         timed = timed,
         secondsPerQuestion = 60,

@@ -11,6 +11,8 @@ interface ModuleDetailProps {
   timedMode: boolean;
   onBack: () => void;
   onStart: (typeFilter?: QuestionType) => void;
+  onLesson?: (moduleId: string, lessonId: string) => void;
+  onDiagnostic?: (moduleId: string) => void;
 }
 
 function StatTile({ label, value, sub }: { label: string; value: string; sub?: string }) {
@@ -28,7 +30,7 @@ function StatTile({ label, value, sub }: { label: string; value: string; sub?: s
   );
 }
 
-export function ModuleDetail({ module: mod, analytics: a, timedMode, onBack, onStart }: ModuleDetailProps) {
+export function ModuleDetail({ module: mod, analytics: a, timedMode, onBack, onStart, onLesson, onDiagnostic }: ModuleDetailProps) {
   const displayTitle = mod.nickname ? `${mod.nickname} (${mod.title})` : mod.title;
   const typeAcc = a.byType.filter((t) => t.answered > 0);
 
@@ -50,7 +52,7 @@ export function ModuleDetail({ module: mod, analytics: a, timedMode, onBack, onS
           {mod.score && <span className="chip chip-primary">Score {mod.score}</span>}
           {mod.flaggedCount ? <span className="chip chip-danger">⚑ {mod.flaggedCount} flagged</span> : null}
           <span className="chip">{mod.questions.length} questions</span>
-          <span className="chip">{mod.passages.length} passages</span>
+          <span className="chip">{mod.questions.filter((q) => q.imageUrl).length} diagrams</span>
         </div>
         <div>
           {mod.nickname && (
@@ -87,7 +89,7 @@ export function ModuleDetail({ module: mod, analytics: a, timedMode, onBack, onS
           <button className="btn btn-primary" onClick={() => onStart()}>
             <MaterialIcon name="play_arrow" size={15} filled /> Start Full Module
           </button>
-          {(['analogy', 'sentence_completion', 'contextual_error', 'reading'] as QuestionType[])
+          {(['mcq', 'comparison'] as QuestionType[])
             .filter((qt) => mod.questions.some((q) => q.type === qt))
             .map((qt) => (
               <button key={qt} className="btn btn-tonal" onClick={() => onStart(qt)}>
@@ -96,9 +98,36 @@ export function ModuleDetail({ module: mod, analytics: a, timedMode, onBack, onS
             ))}
         </div>
         <span style={{ fontSize: '0.8rem', color: 'var(--md-sys-color-on-surface-variant)' }}>
-          {timedMode ? 'Timed mode: 1 minute per question' : 'Untimed practice'}
+          {timedMode ? 'Timed mode: ~1 minute per question' : 'Untimed practice'}
         </span>
       </div>
+
+      {/* Lessons */}
+      {mod.lessons && mod.lessons.length > 0 && (
+        <div className="card" style={{ padding: '16px 18px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, flexWrap: 'wrap', gap: 8 }}>
+            <h3 style={{ margin: 0 }}>Lessons ({mod.lessons.length})</h3>
+            {onDiagnostic && (
+              <button className="btn btn-tonal" style={{ fontSize: '0.82rem' }} onClick={() => onDiagnostic(mod.id)}>
+                <MaterialIcon name="biotech" size={15} /> Chapter Diagnostic (5/lesson)
+              </button>
+            )}
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 8 }}>
+            {mod.lessons.map((l) => (
+              <button
+                key={l.id}
+                className="btn"
+                style={{ justifyContent: 'flex-start', fontSize: '0.84rem' }}
+                onClick={() => onLesson?.(mod.id, l.id)}
+              >
+                <MaterialIcon name="school" size={15} /> {l.title}
+                <span style={{ marginLeft: 'auto', opacity: 0.6 }}>{l.count}Q</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Analytics */}
       <div className="card" style={{ padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: 12 }}>

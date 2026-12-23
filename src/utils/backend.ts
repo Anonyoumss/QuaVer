@@ -37,7 +37,7 @@ export function backendEnabled(settings?: AppSettings): boolean {
 
 /* ---------------- device id ---------------- */
 
-const LS_DEVICE = 'gatver_device_uid_v1';
+const LS_DEVICE = 'quaver_device_uid_v1';
 
 export function deviceUid(): string {
   if (typeof window === 'undefined') return 'ssr';
@@ -88,7 +88,7 @@ export type AnalyticsEvent =
   | 'export'
   | 'import';
 
-const LS_QUEUE = 'gatver_event_queue_v1';
+const LS_QUEUE = 'quaver_event_queue_v1';
 
 function queueEvent(e: Record<string, unknown>): void {
   try {

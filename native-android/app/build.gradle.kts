@@ -15,8 +15,8 @@ android {
         applicationId = "com.anonyoumss.gatver"
         minSdk = 26
         targetSdk = 36
-        versionCode = 4
-        versionName = "2.0.0"
+        versionCode = 5
+        versionName = "2.0.1"
     }
 
     buildTypes {
@@ -48,6 +48,8 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+    // Offline LaTeX rendering for quant questions
+    implementation("ru.noties:jlatexmath-android:0.2.0")
 
     testImplementation("junit:junit:4.13.2")
 }

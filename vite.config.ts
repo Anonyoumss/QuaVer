@@ -17,7 +17,7 @@ function offlineServiceWorker(): Plugin {
         ...assets,
       ];
       const source = `
-const CACHE_NAME = 'gatver-offline-v1';
+const CACHE_NAME = 'quaver-offline-v1';
 const PRECACHE_URLS = ${JSON.stringify(precacheUrls)};
 const APP_SCOPE = new URL('./', self.registration.scope);
 
@@ -33,7 +33,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(keys
-        .filter((key) => key.startsWith('gatver-offline-') && key !== CACHE_NAME)
+        .filter((key) => key.startsWith('quaver-offline-') && key !== CACHE_NAME)
         .map((key) => caches.delete(key))))
       .then(() => self.clients.claim())
   );

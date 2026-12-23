@@ -54,8 +54,9 @@ fun HistoryScreen(app: GatAppState) {
                     FilterChip(selected = kindFilter == k, onClick = { kindFilter = k },
                         label = { Text(when (k) {
                             QuizModeKind.module -> "Modules"; QuizModeKind.module_type -> "Sections"
-                            QuizModeKind.part24 -> "Parts"; QuizModeKind.mock48 -> "Mocks"
+                            QuizModeKind.part22 -> "Sections"; QuizModeKind.mock44 -> "Mocks"
                             QuizModeKind.mistakes -> "Mistakes"; QuizModeKind.review -> "Night Review"
+                            QuizModeKind.diagnostic -> "Diagnostic"; QuizModeKind.lesson -> "Lessons"
                         }) })
                 }
             }

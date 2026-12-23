@@ -1,4 +1,4 @@
-package com.anonyoumss.gatver;
+package com.anonyoumss.quaver;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

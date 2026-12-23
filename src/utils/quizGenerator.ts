@@ -1,5 +1,7 @@
-import bankRaw from '../data/gatBank.json';
+import bankRaw from '../data/quantBank.json';
+import flashcardsRaw from '../data/flashcards.json';
 import type {
+  FlashcardDeck,
   GatBank,
   GatModule,
   Passage,
@@ -9,7 +11,8 @@ import type {
   QuizSession,
 } from '../types/gat';
 
-export const gatBank = bankRaw as GatBank;
+export const gatBank = bankRaw as unknown as GatBank;
+export const flashcardDeck = flashcardsRaw as unknown as FlashcardDeck;
 
 export const allPassagesById: Record<string, Passage> = {};
 export const allQuestions: Question[] = [];
@@ -26,10 +29,8 @@ for (const mod of gatBank.modules) {
 }
 
 export const TYPE_LABELS: Record<QuestionType, string> = {
-  analogy: 'Verbal Analogies',
-  sentence_completion: 'Sentence Completion',
-  contextual_error: 'Contextual Error',
-  reading: 'Reading Comprehension',
+  mcq: 'Multiple Choice',
+  comparison: 'Quantitative Comparison',
 };
 
 export function getModuleById(moduleId: string): GatModule | undefined {
@@ -57,9 +58,9 @@ export function buildModuleQuiz(
   return {
     id: `mod-${mod.number}-${typeFilter ?? 'all'}-${Date.now()}`,
     title: typeFilter
-      ? `Module ${mod.number}: ${TYPE_LABELS[typeFilter]}`
-      : `Module ${mod.number}: ${mod.title}`,
-    subtitle: `${questions.length} questions · ${timed ? 'Timed (1 min/Q)' : 'Untimed'}`,
+      ? `Chapter ${mod.number}: ${TYPE_LABELS[typeFilter]}`
+      : `Chapter ${mod.number}: ${mod.title}`,
+    subtitle: `${questions.length} questions · ${timed ? 'Timed' : 'Untimed'}`,
     kind: typeFilter ? 'module_type' : 'module',
     moduleId: mod.id,
     typeFilter,
@@ -70,152 +71,143 @@ export function buildModuleQuiz(
   };
 }
 
-/**
- * Pick `targetCount` reading comprehension questions grouped by passage
- * so the test-taker never has to read an entire passage for 1 isolated question.
- */
-function pickGroupedReadingQuestions(
-  poolByPassage: Map<string, Question[]>,
-  passageIds: string[],
-  startIdx: number,
-  targetCount: number
-): Question[] {
-  const picked: Question[] = [];
-  let cursor = startIdx % passageIds.length;
-  let visited = 0;
+/** Practice a single lesson (sub-topic) inside a chapter. */
+export function buildLessonQuiz(
+  moduleId: string,
+  lessonId: string,
+  timed: boolean
+): QuizSession {
+  const mod = getModuleById(moduleId);
+  const lessonTitle =
+    mod?.lessons?.find((l) => l.id === lessonId)?.title ?? lessonId;
+  const questions = (mod?.questions ?? []).filter((q) => q.lesson === lessonId);
+  return {
+    id: `lesson-${moduleId}-${lessonId}-${Date.now()}`,
+    title: `${mod ? `Ch ${mod.number} · ` : ''}${lessonTitle}`,
+    subtitle: `${questions.length} questions · ${timed ? 'Timed' : 'Untimed'}`,
+    kind: 'lesson',
+    moduleId,
+    lessonId,
+    timed,
+    secondsPerQuestion: 60,
+    questions,
+    passagesById: {},
+  };
+}
 
-  while (picked.length < targetCount && visited < passageIds.length) {
-    const pid = passageIds[cursor];
-    const pQuestions = poolByPassage.get(pid) ?? [];
-    if (pQuestions.length > 0) {
-      const remaining = targetCount - picked.length;
-      if (pQuestions.length <= remaining + 1) {
-        picked.push(...pQuestions);
-      } else if (picked.length === 0) {
-        picked.push(...pQuestions.slice(0, remaining));
-      }
-    }
-    cursor = (cursor + 1) % passageIds.length;
-    visited++;
+function seededShuffle<T>(arr: T[], seed: number): T[] {
+  const out = arr.slice();
+  let s = seed || 1;
+  for (let i = out.length - 1; i > 0; i--) {
+    s = (s * 9301 + 49297) % 233280;
+    const j = Math.floor((s / 233280) * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
   }
-
-  return picked.slice(0, targetCount);
+  return out;
 }
 
 /**
- * Official ETEC GAT Verbal 24-question section:
- * ~8 Analogies, 3 Sentence Completions, 4 Contextual Errors, 9 Reading Comprehension (grouped by passage).
+ * Official GAT Quantitative section: 22 questions in 25 minutes
+ * (trial test items 75-96), mixing MCQ and quantitative comparison.
  */
-export function buildPart24(partIndex: number, timed: boolean): QuizSession {
-  const analogies = allQuestions.filter((q) => q.type === 'analogy');
-  const completions = allQuestions.filter((q) => q.type === 'sentence_completion');
-  const errors = allQuestions.filter((q) => q.type === 'contextual_error');
-  const readings = allQuestions.filter((q) => q.type === 'reading');
+export function buildPart22(partIndex: number, timed: boolean): QuizSession {
+  const mcqs = allQuestions.filter((q) => q.type === 'mcq');
+  const comps = allQuestions.filter((q) => q.type === 'comparison');
 
-  const poolByPassage = new Map<string, Question[]>();
-  const passageIds: string[] = [];
-  for (const q of readings) {
-    const pid = q.passageId ?? 'none';
-    if (!poolByPassage.has(pid)) {
-      poolByPassage.set(pid, []);
-      passageIds.push(pid);
-    }
-    poolByPassage.get(pid)!.push(q);
-  }
-
-  const takeSlice = (arr: Question[], count: number, offset: number): Question[] => {
+  const takeSpread = (arr: Question[], count: number, offset: number): Question[] => {
     const out: Question[] = [];
-    for (let i = 0; i < count; i++) {
-      out.push(arr[(offset + i) % arr.length]);
+    for (let i = 0; i < count && arr.length > 0; i++) {
+      out.push(arr[(offset + i * 7) % arr.length]);
     }
     return out;
   };
 
-  const pickedAnalogies = takeSlice(analogies, 8, partIndex * 8);
-  const pickedCompletions = takeSlice(completions, 3, partIndex * 3);
-  const pickedErrors = takeSlice(errors, 4, partIndex * 4);
-  const pickedReadings = pickGroupedReadingQuestions(
-    poolByPassage,
-    passageIds,
-    partIndex * 2,
-    9
-  );
-
+  // Official mix: mostly MCQ with a handful of comparison items.
   const questions = [
-    ...pickedAnalogies,
-    ...pickedCompletions,
-    ...pickedErrors,
-    ...pickedReadings,
+    ...takeSpread(mcqs, 18, partIndex * 18),
+    ...takeSpread(comps, 4, partIndex * 4),
   ];
 
   return {
-    id: `part24-${partIndex + 1}-${Date.now()}`,
-    title: `GAT Verbal Part ${partIndex + 1}`,
-    subtitle: `24 questions · Official ETEC distribution · ${timed ? '24 min' : 'Untimed'}`,
-    kind: 'part24',
+    id: `part22-${partIndex + 1}-${Date.now()}`,
+    title: `GAT Quantitative Section ${partIndex + 1}`,
+    subtitle: `22 questions · Official format · ${timed ? '25 min' : 'Untimed'}`,
+    kind: 'part22',
     partIndex: partIndex + 1,
     timed,
-    secondsPerQuestion: 60,
+    secondsPerQuestion: Math.round(1500 / 22), // ~68s per question over 25 min
+    questions,
+    passagesById: allPassagesById,
+  };
+}
+
+/** Full Quantitative mock: two official sections worth (44 questions). */
+export function buildMock44(mockIndex: number, timed: boolean): QuizSession {
+  const partA = buildPart22(mockIndex * 2, timed);
+  const partB = buildPart22(mockIndex * 2 + 1, timed);
+  const seen = new Set<string>();
+  const questions = [...partA.questions, ...partB.questions].filter((q) => {
+    if (seen.has(q.id)) return false;
+    seen.add(q.id);
+    return true;
+  });
+  return {
+    id: `mock44-${mockIndex + 1}-${Date.now()}`,
+    title: `Full Quantitative Mock ${mockIndex + 1}`,
+    subtitle: `${questions.length} questions · ${timed ? '50 min' : 'Untimed'}`,
+    kind: 'mock44',
+    mockIndex: mockIndex + 1,
+    timed,
+    secondsPerQuestion: Math.round(3000 / Math.max(1, questions.length)),
     questions,
     passagesById: allPassagesById,
   };
 }
 
 /**
- * 48-Question Full Verbal Mock Test:
- * ~16 Analogies, 6 Sentence Completions, 8 Contextual Errors, 18 Reading Comprehension (grouped by passage).
+ * Diagnostic test: up to `perLesson` questions from EVERY lesson in scope.
+ * scope: 'all' | chapter moduleId | `${moduleId}:${lessonId}`
  */
-export function buildMock48(mockIndex: number, timed: boolean): QuizSession {
-  const analogies = allQuestions.filter((q) => q.type === 'analogy');
-  const completions = allQuestions.filter((q) => q.type === 'sentence_completion');
-  const errors = allQuestions.filter((q) => q.type === 'contextual_error');
-  const readings = allQuestions.filter((q) => q.type === 'reading');
-
-  const poolByPassage = new Map<string, Question[]>();
-  const passageIds: string[] = [];
-  for (const q of readings) {
-    const pid = q.passageId ?? 'none';
-    if (!poolByPassage.has(pid)) {
-      poolByPassage.set(pid, []);
-      passageIds.push(pid);
-    }
-    poolByPassage.get(pid)!.push(q);
+export function buildDiagnosticQuiz(
+  scope: string,
+  perLesson = 5,
+  seed = Date.now()
+): QuizSession {
+  let pool = allQuestions;
+  let scopeLabel = 'Full Diagnostic';
+  if (scope.includes(':')) {
+    const [modId, lessonId] = scope.split(':');
+    pool = allQuestions.filter((q) => q.moduleId === modId && q.lesson === lessonId);
+    const mod = getModuleById(modId);
+    const les = mod?.lessons?.find((l) => l.id === lessonId);
+    scopeLabel = `${mod ? `Ch ${mod.number} · ` : ''}${les?.title ?? lessonId}`;
+  } else if (scope !== 'all') {
+    pool = allQuestions.filter((q) => q.moduleId === scope);
+    const mod = getModuleById(scope);
+    scopeLabel = `Diagnostic: ${mod ? `Chapter ${mod.number} ${mod.title}` : scope}`;
   }
 
-  const takeSlice = (arr: Question[], count: number, offset: number): Question[] => {
-    const out: Question[] = [];
-    for (let i = 0; i < count; i++) {
-      out.push(arr[(offset + i) % arr.length]);
-    }
-    return out;
-  };
-
-  const pickedAnalogies = takeSlice(analogies, 16, mockIndex * 16);
-  const pickedCompletions = takeSlice(completions, 6, mockIndex * 6);
-  const pickedErrors = takeSlice(errors, 8, mockIndex * 8);
-  const pickedReadings = pickGroupedReadingQuestions(
-    poolByPassage,
-    passageIds,
-    mockIndex * 4,
-    18
-  );
-
-  const questions = [
-    ...pickedAnalogies,
-    ...pickedCompletions,
-    ...pickedErrors,
-    ...pickedReadings,
-  ];
+  // Group by lesson, sample up to perLesson each.
+  const byLesson = new Map<string, Question[]>();
+  for (const q of pool) {
+    const key = `${q.moduleId}::${q.lesson ?? 'general'}`;
+    if (!byLesson.has(key)) byLesson.set(key, []);
+    byLesson.get(key)!.push(q);
+  }
+  const questions: Question[] = [];
+  for (const group of byLesson.values()) {
+    questions.push(...seededShuffle(group, seed).slice(0, perLesson));
+  }
+  const ordered = seededShuffle(questions, seed + 1);
 
   return {
-    id: `mock48-${mockIndex + 1}-${Date.now()}`,
-    title: `Full Verbal Mock Test ${mockIndex + 1}`,
-    subtitle: `48 questions · ${timed ? '48 min' : 'Untimed'}`,
-    kind: 'mock48',
-    mockIndex: mockIndex + 1,
-    timed,
+    id: `diagnostic-${scope}-${Date.now()}`,
+    title: scopeLabel,
+    subtitle: `${ordered.length} questions · ${perLesson} per lesson · Untimed`,
+    kind: 'diagnostic',
+    timed: false,
     secondsPerQuestion: 60,
-    questions,
+    questions: ordered,
     passagesById: allPassagesById,
   };
 }
@@ -227,10 +219,14 @@ export function buildRetakeSession(attempt: QuizAttempt, timed: boolean): QuizSe
       return buildModuleQuiz(attempt.moduleId ?? '', timed);
     case 'module_type':
       return buildModuleQuiz(attempt.moduleId ?? '', timed, attempt.typeFilter);
-    case 'part24':
-      return buildPart24(Math.max(0, (attempt.partIndex ?? 1) - 1), timed);
-    case 'mock48':
-      return buildMock48(Math.max(0, (attempt.mockIndex ?? 1) - 1), timed);
+    case 'lesson':
+      return buildLessonQuiz(attempt.moduleId ?? '', attempt.lessonId ?? '', timed);
+    case 'part22':
+      return buildPart22(Math.max(0, (attempt.partIndex ?? 1) - 1), timed);
+    case 'mock44':
+      return buildMock44(Math.max(0, (attempt.mockIndex ?? 1) - 1), timed);
+    case 'diagnostic':
+      return buildDiagnosticQuiz('all', 5);
     case 'mistakes':
     case 'review':
       return buildMistakeQuiz(Object.keys(attempt.answers ?? {}), timed, false);
@@ -249,8 +245,28 @@ export function buildMistakeQuiz(
   return {
     id: `mistakes-${repeatOnly ? 'repeat' : 'all'}-${Date.now()}`,
     title: repeatOnly ? 'Repeat Mistakes Review' : 'Mistake Notebook Quiz',
-    subtitle: `${questions.length} questions · ${timed ? 'Timed (1 min/Q)' : 'Untimed'}`,
+    subtitle: `${questions.length} questions · ${timed ? 'Timed' : 'Untimed'}`,
     kind: 'mistakes',
+    timed,
+    secondsPerQuestion: 60,
+    questions,
+    passagesById: allPassagesById,
+  };
+}
+
+/** FSRS review session: questions whose cards are currently due. */
+export function buildFsrsQuiz(
+  questionIds: string[],
+  timed: boolean
+): QuizSession {
+  const questions = questionIds
+    .map((id) => questionsById[id])
+    .filter((q): q is Question => Boolean(q));
+  return {
+    id: `fsrs-${Date.now()}`,
+    title: 'FSRS Review — Due Cards',
+    subtitle: `${questions.length} questions due for review · ${timed ? 'Timed' : 'Untimed'}`,
+    kind: 'review',
     timed,
     secondsPerQuestion: 60,
     questions,
@@ -298,7 +314,7 @@ export function buildReviewQuiz(
   return {
     id: `review-${Date.now()}`,
     title: 'Test Night Review',
-    subtitle: `${picked.length} questions · weakest + least practiced · ${timed ? 'Timed (1 min/Q)' : 'Untimed'}`,
+    subtitle: `${picked.length} questions · weakest + least practiced · ${timed ? 'Timed' : 'Untimed'}`,
     kind: 'review',
     timed,
     secondsPerQuestion: 60,

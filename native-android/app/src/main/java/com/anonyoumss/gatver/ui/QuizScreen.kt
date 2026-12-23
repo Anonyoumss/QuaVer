@@ -31,6 +31,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -58,6 +62,7 @@ fun QuizScreen(app: GatAppState, qs: QuizRuntimeState) {
     var lastInteraction by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var perQuestionLeft by remember { mutableIntStateOf(session.secondsPerQuestion) }
     var confirmFinish by remember { mutableStateOf(false) }
+    var whiteboardOpen by remember { mutableStateOf(false) }
     val questionStats = remember(app.attempts) { computeQuestionStats(app.attempts) }
 
     // lifecycle auto-pause
@@ -152,6 +157,9 @@ fun QuizScreen(app: GatAppState, qs: QuizRuntimeState) {
                         MaterialIcon(Icons.byName("check_circle") ?: 0,
                             tint = MaterialTheme.colorScheme.primary)
                     }
+                    IconButton(onClick = { whiteboardOpen = true }) {
+                        MaterialIcon(Icons.byName("draw") ?: 0)
+                    }
                     IconButton(onClick = { app.pauseQuiz(qs) }) {
                         MaterialIcon(Icons.byName("pause") ?: 0)
                     }
@@ -230,6 +238,11 @@ fun QuizScreen(app: GatAppState, qs: QuizRuntimeState) {
         // pause overlay
         if (qs.paused && !qs.finished) {
             PauseOverlay(app, qs)
+        }
+
+        // transparent drawing whiteboard over the quiz
+        if (whiteboardOpen) {
+            WhiteboardOverlay(onClose = { whiteboardOpen = false })
         }
 
         if (confirmFinish && !qs.finished) {
@@ -389,10 +402,35 @@ private fun QuestionBody(app: GatAppState, qs: QuizRuntimeState, q: Question, to
                         }
                     }
                     Spacer(Modifier.height(6.dp))
-                    androidx.compose.material3.Text(
-                        htmlToAnnotated(q.promptHtml.ifBlank { q.promptText }),
+                    MathText(
+                        q.promptHtml.ifBlank { q.promptText },
                         style = MaterialTheme.typography.bodyLarge,
                     )
+                }
+            }
+            // diagram image (tap to zoom)
+            q.imageUrl?.let { img ->
+                Spacer(Modifier.height(8.dp))
+                var zoomed by remember { mutableStateOf(false) }
+                Card(
+                    modifier = Modifier.fillMaxWidth().clickable { zoomed = true },
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                ) {
+                    Column(Modifier.padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        QuestionImage(img, Modifier.fillMaxWidth().heightIn(max = 320.dp))
+                        Text("Tap image to zoom", style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                if (zoomed) {
+                    Dialog(onDismissRequest = { zoomed = false }) {
+                        Box(
+                            Modifier.fillMaxSize().clickable { zoomed = false },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            QuestionImage(img, Modifier.fillMaxWidth().padding(16.dp))
+                        }
+                    }
                 }
             }
             Spacer(Modifier.height(10.dp))
@@ -443,7 +481,7 @@ private fun QuestionBody(app: GatAppState, qs: QuizRuntimeState, q: Question, to
                         Text(label, fontWeight = FontWeight.Bold, color = borderColor)
                     }
                     Spacer(Modifier.width(12.dp))
-                    androidx.compose.material3.Text(
+                    MathText(
                         choice.text,
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.weight(1f),
@@ -473,7 +511,12 @@ private fun QuestionBody(app: GatAppState, qs: QuizRuntimeState, q: Question, to
                 } else {
                     AssistChip(
                         onClick = {},
-                        label = { Text("Answer: ${q.correctLabel}) ${q.choices.firstOrNull { it.label == q.correctLabel }?.text ?: ""}") },
+                        label = {
+                            MathText(
+                                "Answer: ${q.correctLabel}) ${q.choices.firstOrNull { it.label == q.correctLabel }?.text ?: ""}",
+                                style = MaterialTheme.typography.labelSmall,
+                            )
+                        },
                         leadingIcon = { MaterialIcon(Icons.byName("check_circle") ?: 0, sizeSp = 16, tint = MaterialTheme.colorScheme.primary) },
                     )
                 }
@@ -511,7 +554,7 @@ private fun QuestionBody(app: GatAppState, qs: QuizRuntimeState, q: Question, to
 
             if (qs.revealed && !q.note.isNullOrBlank()) {
                 Spacer(Modifier.height(6.dp))
-                Text("Note: ${q.note}", style = MaterialTheme.typography.labelSmall,
+                MathText("Note: ${q.note}", style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
 
@@ -537,8 +580,179 @@ private fun QuestionBody(app: GatAppState, qs: QuizRuntimeState, q: Question, to
                     }
                 }
             }
+
+            // Step-by-step solution from the bank (works without AI key)
+            val steps = q.explanationSteps.ifEmpty {
+                listOfNotNull(q.explanation?.takeIf { it.isNotBlank() })
+            }
+            var visualHtml by remember(q.id) { mutableStateOf<String?>(null) }
+            var visualLoading by remember(q.id) { mutableStateOf(false) }
+            var visualErr by remember(q.id) { mutableStateOf<String?>(null) }
+            var visualOpen by remember(q.id) { mutableStateOf(false) }
+            if (steps.isNotEmpty()) {
+                var stepsOpen by remember(q.id) { mutableStateOf(false) }
+                var stepIdx by remember(q.id) { mutableIntStateOf(0) }
+                Spacer(Modifier.height(8.dp))
+                OutlinedButton(onClick = { stepsOpen = !stepsOpen }) {
+                    MaterialIcon(Icons.byName("auto_stories") ?: 0, sizeSp = 18)
+                    Spacer(Modifier.width(6.dp))
+                    Text(if (stepsOpen) "Hide Steps" else "Step-by-Step")
+                }
+                if (stepsOpen) {
+                    Spacer(Modifier.height(8.dp))
+                    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+                        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("Solution Steps", fontWeight = FontWeight.Bold,
+                                style = MaterialTheme.typography.titleSmall)
+                            if (steps.size > 1) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    steps.indices.forEach { i ->
+                                        Box(
+                                            Modifier.size(10.dp).clip(CircleShape)
+                                                .background(
+                                                    if (i <= stepIdx) MaterialTheme.colorScheme.primary
+                                                    else MaterialTheme.colorScheme.outlineVariant)
+                                                .clickable { stepIdx = i },
+                                        )
+                                    }
+                                }
+                            }
+                            steps.take(stepIdx + 1).forEachIndexed { i, s ->
+                                Card(
+                                    colors = CardDefaults.cardColors(
+                                        containerColor = if (i == stepIdx) MaterialTheme.colorScheme.primaryContainer
+                                        else MaterialTheme.colorScheme.surfaceContainerHigh,
+                                    ),
+                                ) {
+                                    Column(Modifier.padding(10.dp)) {
+                                        Text("STEP ${i + 1}", style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                                        MathText(s, style = MaterialTheme.typography.bodyMedium)
+                                    }
+                                }
+                            }
+                            if (steps.size > 1) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    TextButton(onClick = { stepIdx = (stepIdx - 1).coerceAtLeast(0) },
+                                        enabled = stepIdx > 0) { Text("Back") }
+                                    Button(onClick = { stepIdx = (stepIdx + 1).coerceAtMost(steps.size - 1) },
+                                        enabled = stepIdx < steps.size - 1) { Text("Next") }
+                                    if (stepIdx < steps.size - 1) {
+                                        TextButton(onClick = { stepIdx = steps.size - 1 }) { Text("Show all") }
+                                    }
+                                }
+                            }
+
+                            // AI-generated animated visual (HTML/SVG in a WebView)
+                            OutlinedButton(
+                                onClick = {
+                                    if (visualHtml != null) { visualOpen = true; return@OutlinedButton }
+                                    visualLoading = true; visualErr = null
+                                    scope.launch {
+                                        try {
+                                            val prompt = "You are a math visualization engine. Create a SINGLE self-contained HTML snippet that visually explains this problem step by step using inline SVG, CSS and/or JavaScript animation. Requirements:\n" +
+                                                "- Output ONLY the HTML code (starting with <div or <svg). No markdown fences, no explanation text.\n" +
+                                                "- Must be fully self-contained (inline styles/scripts only, no external resources).\n" +
+                                                "- Transparent or white background, max-width 100%.\n" +
+                                                "- Animate the key steps using CSS/JS animation.\n" +
+                                                "- Keep it under 400 lines.\n\n" +
+                                                "Problem: ${q.promptText}\n" +
+                                                "Correct answer: ${q.correctLabel}) ${q.choices.firstOrNull { it.label == q.correctLabel }?.text ?: ""}\n" +
+                                                "Explanation: ${q.explanation ?: ""}"
+                                            var html = com.anonyoumss.gatver.ai.callAi(
+                                                app.settings, prompt)
+                                            html = html.replace(Regex("```(?:html)?"), "").replace("```", "").trim()
+                                            val start = html.indexOf('<')
+                                            val end = html.lastIndexOf('>')
+                                            if (start >= 0 && end > start) html = html.substring(start, end + 1)
+                                            visualHtml = html
+                                            visualOpen = true
+                                        } catch (e: Exception) {
+                                            visualErr = e.message ?: "AI visual failed."
+                                        } finally { visualLoading = false }
+                                    }
+                                },
+                                enabled = !visualLoading && app.settings.aiApiKey.isNotBlank(),
+                            ) {
+                                if (visualLoading) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                                else MaterialIcon(Icons.byName("animation") ?: 0, sizeSp = 18)
+                                Spacer(Modifier.width(6.dp))
+                                Text(if (visualLoading) "Generating visual…" else if (visualHtml != null) "View AI visual" else "Ask AI for animated visual")
+                            }
+                            if (app.settings.aiApiKey.isBlank()) {
+                                Text("Add an AI key in Settings", style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            visualErr?.let {
+                                Text(it, style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.error)
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (visualOpen && visualHtml != null) {
+                var showVisual by remember { mutableStateOf(true) }
+                if (showVisual) {
+                    AlertDialog(
+                        onDismissRequest = { showVisual = false },
+                        confirmButton = { TextButton(onClick = { showVisual = false }) { Text("Close") } },
+                        title = { Text("AI-GENERATED VISUAL") },
+                        text = {
+                            AndroidViewWeb(
+                                html = visualHtml!!,
+                                modifier = Modifier.fillMaxWidth().height(360.dp),
+                            )
+                        },
+                    )
+                }
+            }
             Spacer(Modifier.height(24.dp))
             }
+        }
+    }
+}
+
+/** Renders self-contained HTML (AI visuals) in a sandboxed WebView. */
+@Composable
+private fun AndroidViewWeb(html: String, modifier: Modifier = Modifier) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    AndroidView(
+        factory = { ctx ->
+            android.webkit.WebView(ctx).apply {
+                settings.javaScriptEnabled = true
+                settings.domStorageEnabled = false
+                setBackgroundColor(android.graphics.Color.TRANSPARENT)
+                loadDataWithBaseURL(null, html, "text/html", "utf-8", null)
+            }
+        },
+        modifier = modifier,
+        update = { /* html captured at factory */ },
+    )
+}
+
+/** Loads a question diagram from app assets and displays it. */
+@Composable
+fun QuestionImage(imageUrl: String, modifier: Modifier = Modifier) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val bitmap = remember(imageUrl) {
+        val path = Bank.imageAssetPath(imageUrl) ?: return@remember null
+        try {
+            context.assets.open(path).use { android.graphics.BitmapFactory.decodeStream(it) }
+        } catch (_: Exception) { null }
+    }
+    if (bitmap != null) {
+        Image(
+            bitmap = bitmap.asImageBitmap(),
+            contentDescription = "Question diagram",
+            modifier = modifier,
+            contentScale = androidx.compose.ui.layout.ContentScale.Fit,
+        )
+    } else {
+        Box(modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh), contentAlignment = Alignment.Center) {
+            Text("Diagram unavailable", style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

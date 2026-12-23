@@ -26,6 +26,7 @@ import com.anonyoumss.gatver.ai.testAiConnection
 import com.anonyoumss.gatver.data.*
 import com.anonyoumss.gatver.reminder.Reminder
 import kotlinx.coroutines.launch
+import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
 
 private val GEMINI_MODELS = listOf(
@@ -324,7 +325,7 @@ fun SettingsScreen(app: GatAppState) {
                             }
                             if (notifDenied) {
                                 Text(
-                                    "Notifications are blocked for GATVer. Enable them in system Settings → Apps → GATVer → Notifications.",
+                                    "Notifications are blocked for QuaVer. Enable them in system Settings → Apps → QuaVer → Notifications.",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.error,
                                     modifier = Modifier.padding(top = 8.dp),
@@ -356,7 +357,7 @@ fun SettingsScreen(app: GatAppState) {
                                     modifier = Modifier.padding(top = 6.dp))
                             }
                             Spacer(Modifier.height(8.dp))
-                            Text("Data stays on this device. Export creates a single gatver-backup.json with profile, streak, history, mistakes, and plan.",
+                            Text("Data stays on this device. Export creates a single quaver-backup.json with profile, streak, history, mistakes, and plan.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
@@ -462,15 +463,15 @@ fun SettingsScreen(app: GatAppState) {
                                     tint = MaterialTheme.colorScheme.onPrimaryContainer)
                             }
                             Spacer(Modifier.height(16.dp))
-                            Text("GATVer", style = MaterialTheme.typography.headlineMedium,
+                            Text("QuaVer", style = MaterialTheme.typography.headlineMedium,
                                 fontWeight = FontWeight.Bold)
-                            Text("v${appVersion(context)} · GAT Verbal Studio",
+                            Text("v${appVersion(context)} · GAT Quantitative Studio",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Spacer(Modifier.height(20.dp))
                             DetailCard(Modifier.fillMaxWidth()) {
                                 AboutRow("Questions", "${Bank.allQuestions.size} across ${Bank.modules.size} modules")
-                                AboutRow("Format", "24-question sections · 48-question mocks")
+                                AboutRow("Format", "22-question sections · 44-question mocks")
                                 AboutRow("Storage", "100% offline — data stays on this device")
                                 AboutRow("Device ID", app.store.deviceId())
                                 AboutRow("Streak", "${app.profile?.streakDays ?: 0} days")
@@ -610,10 +611,18 @@ fun importBackup(context: Context, app: GatAppState, text: String) {
             kotlinx.serialization.builtins.ListSerializer(QuizAttempt.serializer()), it)
         app.store.attempts = app.attempts
     }
-    obj["mistakes"]?.let {
-        val list = json.decodeFromJsonElement(
-            kotlinx.serialization.builtins.ListSerializer(MistakeRecord.serializer()), it)
-        app.mistakes = list.associateBy { m -> m.questionId }
+    obj["mistakes"]?.let { el ->
+        // Web backups store mistakes as {questionId: record}; older native
+        // backups used a plain array.
+        app.mistakes = when (el) {
+            is kotlinx.serialization.json.JsonObject ->
+                json.decodeFromString<Map<String, MistakeRecord>>(el.toString())
+                    .map { (k, v) -> k to v.copy(questionId = k) }
+                    .toMap()
+            else -> json.decodeFromJsonElement(
+                kotlinx.serialization.builtins.ListSerializer(MistakeRecord.serializer()), el)
+                .associateBy { it.questionId }
+        }
         app.store.mistakes = app.mistakes
     }
     obj["plan"]?.let {
@@ -624,4 +633,18 @@ fun importBackup(context: Context, app: GatAppState, text: String) {
             app.store.plan = app.plan
         }
     }
+    obj["pausedQuizzes"]?.let {
+        runCatching {
+            app.pausedQuizzes = json.decodeFromJsonElement(
+                kotlinx.serialization.builtins.ListSerializer(PausedQuizState.serializer()), it)
+            app.store.pausedQuizzes = app.pausedQuizzes
+        }
+    }
+    obj["fsrsCards"]?.let {
+        runCatching {
+            app.fsrsCards = json.decodeFromString<Map<String, FsrsCard>>(it.toString())
+            app.store.fsrsCards = app.fsrsCards
+        }
+    }
+    app.refresh()
 }

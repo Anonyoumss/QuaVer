@@ -1,8 +1,6 @@
 export type QuestionType =
-  | 'analogy'
-  | 'sentence_completion'
-  | 'contextual_error'
-  | 'reading';
+  | 'mcq'
+  | 'comparison';
 
 export interface Choice {
   label: string;
@@ -32,6 +30,19 @@ export interface Question {
   relationship?: string;
   /** Option texts that were AI-generated distractors in the source. */
   generatedOptions?: string[];
+  /** Raw LaTeX explanation (may contain $...$ / $$...$$ blocks). */
+  explanation?: string;
+  /** Explanation pre-split into display steps for the step player. */
+  explanationSteps?: string[];
+  /** Local path to a diagram image (e.g. /quant-images/xyz.png). */
+  imageUrl?: string | null;
+  /** Quant chapter key (arithmetic|algebra|geometry|data|logic). */
+  topic?: string;
+  /** Sub-topic id used by the diagnostic test. */
+  lesson?: string;
+  lessonTitle?: string;
+  difficulty?: 'easy' | 'medium' | 'hard' | string;
+  timeLimitSeconds?: number;
 }
 
 export interface Passage {
@@ -49,6 +60,12 @@ export interface Takeaway {
   text: string;
 }
 
+export interface LessonInfo {
+  id: string;
+  title: string;
+  count: number;
+}
+
 export interface GatModule {
   id: string;
   number: number;
@@ -57,12 +74,14 @@ export interface GatModule {
   nickname?: string;
   /** Mnemonic story that encodes this module's answers. */
   memoryStory?: string;
-  /** Verbal-section score reported for this module's source test. */
+  /** Source-test score reported for this module's source test. */
   score?: string;
   flaggedCount?: number;
   passages: Passage[];
   questions: Question[];
   takeaways: Takeaway[];
+  /** Quant sub-topics for chapter-scoped practice and diagnostics. */
+  lessons?: LessonInfo[];
 }
 
 /** Per-question exposure stats: how often seen and how often answered right. */
@@ -78,10 +97,12 @@ export interface GatBank {
 export type QuizModeKind =
   | 'module'
   | 'module_type'
-  | 'part24'
-  | 'mock48'
+  | 'part22'
+  | 'mock44'
   | 'mistakes'
-  | 'review';
+  | 'review'
+  | 'diagnostic'
+  | 'lesson';
 
 export interface QuizSession {
   id: string;
@@ -90,6 +111,7 @@ export interface QuizSession {
   kind: QuizModeKind;
   moduleId?: string;
   typeFilter?: QuestionType;
+  lessonId?: string;
   partIndex?: number;
   mockIndex?: number;
   timed: boolean;
@@ -114,6 +136,7 @@ export interface QuizAttempt {
   kind: QuizModeKind;
   moduleId?: string;
   typeFilter?: QuestionType;
+  lessonId?: string;
   partIndex?: number;
   mockIndex?: number;
   timed: boolean;
@@ -138,7 +161,7 @@ export interface StudyTask {
   dayIndex: number;
   dateISO: string;
   title: string;
-  kind: 'module' | 'part24' | 'mock48' | 'mistakes';
+  kind: 'module' | 'part22' | 'mock44' | 'mistakes' | 'flashcards' | 'lesson';
   targetId: string;
   passNumber?: number;
   estimatedMinutes: number;
@@ -147,6 +170,8 @@ export interface StudyTask {
 
 export interface StudyPlan {
   examDate: string;
+  /** Day the plan starts distributing tasks (YYYY-MM-DD). Defaults to today. */
+  startDate?: string;
   dailyHours: number;
   createdAt: string;
   generatedBy?: 'spaced' | 'ai';
@@ -161,6 +186,42 @@ export interface UserProfile {
   /** Every calendar day (YYYY-MM-DD) the user completed at least one question. */
   activeDates?: string[];
   longestStreak?: number;
+}
+
+/** FSRS flashcard state for a single question or formula card. */
+export interface FsrsCard {
+  /** Question id or flashcard id this state belongs to. */
+  id: string;
+  /** 1-10, lower = harder. */
+  difficulty: number;
+  /** Days-scale memory stability. */
+  stability: number;
+  /** Scheduled reviews count. */
+  reps: number;
+  /** Times forgotten after being learned. */
+  lapses: number;
+  /** ISO timestamp when the card is next due. */
+  due: string;
+  /** ISO timestamp of last review. */
+  lastReview: string | null;
+}
+
+export interface FormulaCard {
+  id: string;
+  chapter: string;
+  /** Sub-topic within the chapter (e.g. "Number Skills", "Speed Tricks"). */
+  topic?: string;
+  title: string;
+  prompt: string;
+  formula: string;
+  example: string;
+  choices: string[];
+  correctIndex: number;
+  explanation: string;
+}
+
+export interface FlashcardDeck {
+  cards: FormulaCard[];
 }
 
 export type ThemeMode = 'system' | 'light' | 'dark';

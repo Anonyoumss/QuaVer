@@ -1,6 +1,7 @@
 package com.anonyoumss.gatver.plan
 
 import com.anonyoumss.gatver.data.*
+import com.anonyoumss.gatver.data.Bank
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.UUID
@@ -12,8 +13,9 @@ fun generateStudyPlan(
     dailyHours: Int,
     attempts: List<QuizAttempt> = emptyList(),
     mistakes: Map<String, MistakeRecord> = emptyMap(),
+    startDateISO: String? = null,
 ): StudyPlan {
-    val today = LocalDate.now()
+    val today = startDateISO?.let { runCatching { LocalDate.parse(it, DATE_FMT) }.getOrNull() } ?: LocalDate.now()
     val exam = LocalDate.parse(examDateISO, DATE_FMT)
     val totalDays = maxOf(3, java.time.temporal.ChronoUnit.DAYS.between(today, exam).toInt() + 1)
 
@@ -40,7 +42,7 @@ fun generateStudyPlan(
             assignDay(bandStart + dayOffset, StudyTask(
                 id = "plan-mod-${mod.number}-p$pass",
                 dayIndex = 0,
-                title = "Module ${mod.number}: ${mod.title} (Pass $pass/3)",
+                title = "Chapter ${mod.number}: ${mod.title} (Pass $pass/3)",
                 kind = "module",
                 targetId = mod.id,
                 passNumber = pass,
@@ -54,17 +56,27 @@ fun generateStudyPlan(
         val dayIdx = ((i - 1) * totalDays) / 14
         assignDay(dayIdx, StudyTask(
             id = "plan-part-$i", dayIndex = 0,
-            title = "Official GAT Section $i (24 Questions)",
-            kind = "part24", targetId = i.toString(), estimatedMinutes = 25,
+            title = "Official GAT Quant Section $i (22 Questions)",
+            kind = "part22", targetId = i.toString(), estimatedMinutes = 25,
         ))
     }
 
-    for (i in 1..17) {
-        val dayIdx = ((i - 1) * totalDays) / 17
+    for (i in 1..8) {
+        val dayIdx = ((i - 1) * totalDays) / 8
         assignDay(dayIdx, StudyTask(
             id = "plan-mock-$i", dayIndex = 0,
-            title = "Full Verbal Mock Test $i (48 Questions)",
-            kind = "mock48", targetId = i.toString(), estimatedMinutes = 50,
+            title = "Full Quantitative Mock $i (44 Questions)",
+            kind = "mock44", targetId = i.toString(), estimatedMinutes = 50,
+        ))
+    }
+
+    val flashSlots = maxOf(1, totalDays / 7)
+    for (f in 1..flashSlots) {
+        val dayIdx = ((f - 1) * totalDays) / flashSlots
+        assignDay(dayIdx, StudyTask(
+            id = "plan-flash-$f", dayIndex = 0,
+            title = "Formula Flashcard Review (FSRS)",
+            kind = "flashcards", targetId = "all", estimatedMinutes = 15,
         ))
     }
 
@@ -83,11 +95,41 @@ fun generateStudyPlan(
 
     return StudyPlan(
         examDate = examDateISO,
+        startDate = today.format(DATE_FMT),
         dailyHours = dailyHours,
         createdAt = java.time.Instant.now().toString(),
         generatedBy = "spaced",
         tasks = tasks.sortedBy { it.dayIndex },
     )
+}
+
+private val AI_TASK_KINDS = setOf("module", "part22", "mock44", "mistakes", "flashcards", "lesson", "diagnostic")
+
+/** Extracts a JSON array from an LLM response, tolerating prose and truncation. */
+fun extractJsonArray(raw: String): String? {
+    val text = raw.replace(Regex("```(?:json)?"), "").trim()
+    try {
+        kotlinx.serialization.json.Json.parseToJsonElement(text)
+        return text
+    } catch (_: Exception) { }
+    val start = text.indexOf('[')
+    val end = text.lastIndexOf(']')
+    if (start != -1 && end > start) {
+        val slice = text.substring(start, end + 1)
+        try {
+            kotlinx.serialization.json.Json.parseToJsonElement(slice)
+            return slice
+        } catch (_: Exception) { }
+        val lastBrace = slice.lastIndexOf('}')
+        if (lastBrace > start) {
+            val repaired = slice.substring(0, lastBrace + 1) + "]"
+            try {
+                kotlinx.serialization.json.Json.parseToJsonElement(repaired)
+                return repaired
+            } catch (_: Exception) { }
+        }
+    }
+    return null
 }
 
 fun autoCheckPlanTasks(plan: StudyPlan?, attempt: QuizAttempt): StudyPlan? {
@@ -97,10 +139,12 @@ fun autoCheckPlanTasks(plan: StudyPlan?, attempt: QuizAttempt): StudyPlan? {
         if (t.completed || updated) return@map t
         val match = when (attempt.kind) {
             QuizModeKind.module -> t.kind == "module" && t.targetId == attempt.moduleId
-            QuizModeKind.part24 -> t.kind == "part24" && t.targetId == (attempt.partIndex?.toString() ?: "")
-            QuizModeKind.mock48 -> t.kind == "mock48" && t.targetId == (attempt.mockIndex?.toString() ?: "")
+            QuizModeKind.part22 -> t.kind == "part22" && t.targetId == (attempt.partIndex?.toString() ?: "")
+            QuizModeKind.mock44 -> t.kind == "mock44" && t.targetId == (attempt.mockIndex?.toString() ?: "")
             QuizModeKind.mistakes -> t.kind == "mistakes"
-            QuizModeKind.module_type, QuizModeKind.review -> false
+            QuizModeKind.lesson -> t.kind == "lesson" &&
+                t.targetId == "${attempt.moduleId}:${attempt.lessonId}"
+            QuizModeKind.module_type, QuizModeKind.review, QuizModeKind.diagnostic -> false
         }
         if (match) {
             updated = true

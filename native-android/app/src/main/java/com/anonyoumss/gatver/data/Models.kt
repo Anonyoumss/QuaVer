@@ -3,7 +3,7 @@ package com.anonyoumss.gatver.data
 import kotlinx.serialization.Serializable
 
 @Serializable
-enum class QuestionType { analogy, sentence_completion, contextual_error, reading }
+enum class QuestionType { mcq, comparison }
 
 @Serializable
 data class Choice(val label: String, val text: String)
@@ -24,10 +24,24 @@ data class Question(
     val answerSource: String? = null,
     val note: String? = null,
     val confidence: String? = null,
+    /** True when the source material itself was uncertain about this item. */
     val flagged: Boolean = false,
     val flagLevel: Int = 0,
     val relationship: String? = null,
     val generatedOptions: List<String> = emptyList(),
+    /** Raw LaTeX explanation (may contain $...$ / $$...$$ blocks). */
+    val explanation: String? = null,
+    /** Explanation pre-split into display steps for the step player. */
+    val explanationSteps: List<String> = emptyList(),
+    /** Local path to a diagram image (e.g. /quant-images/xyz.png). */
+    val imageUrl: String? = null,
+    /** Quant chapter key (arithmetic|algebra|geometry|data|logic). */
+    val topic: String? = null,
+    /** Sub-topic id used by the diagnostic test. */
+    val lesson: String? = null,
+    val lessonTitle: String? = null,
+    val difficulty: String? = null,
+    val timeLimitSeconds: Int? = null,
 )
 
 @Serializable
@@ -44,6 +58,9 @@ data class Passage(
 data class Takeaway(val title: String = "", val text: String = "")
 
 @Serializable
+data class LessonInfo(val id: String, val title: String = "", val count: Int = 0)
+
+@Serializable
 data class GatModule(
     val id: String,
     val number: Int,
@@ -55,13 +72,15 @@ data class GatModule(
     val passages: List<Passage> = emptyList(),
     val questions: List<Question> = emptyList(),
     val takeaways: List<Takeaway> = emptyList(),
+    /** Quant sub-topics for chapter-scoped practice and diagnostics. */
+    val lessons: List<LessonInfo> = emptyList(),
 )
 
 @Serializable
 data class GatBank(val modules: List<GatModule>)
 
 @Serializable
-enum class QuizModeKind { module, module_type, part24, mock48, mistakes, review }
+enum class QuizModeKind { module, module_type, part22, mock44, mistakes, review, diagnostic, lesson }
 
 @Serializable
 data class QuizSession(
@@ -71,6 +90,7 @@ data class QuizSession(
     val kind: QuizModeKind,
     val moduleId: String? = null,
     val typeFilter: QuestionType? = null,
+    val lessonId: String? = null,
     val partIndex: Int? = null,
     val mockIndex: Int? = null,
     val timed: Boolean = false,
@@ -98,6 +118,7 @@ data class QuizAttempt(
     val kind: QuizModeKind,
     val moduleId: String? = null,
     val typeFilter: QuestionType? = null,
+    val lessonId: String? = null,
     val partIndex: Int? = null,
     val mockIndex: Int? = null,
     val timed: Boolean = false,
@@ -124,7 +145,7 @@ data class StudyTask(
     val dayIndex: Int,
     val dateISO: String = "",
     val title: String,
-    val kind: String, // "module" | "part24" | "mock48" | "mistakes"
+    val kind: String, // "module" | "part22" | "mock44" | "mistakes" | "flashcards" | "lesson"
     val targetId: String,
     val passNumber: Int? = null,
     val estimatedMinutes: Int = 30,
@@ -134,6 +155,8 @@ data class StudyTask(
 @Serializable
 data class StudyPlan(
     val examDate: String,
+    /** Day the plan starts distributing tasks (YYYY-MM-DD). Defaults to today. */
+    val startDate: String = "",
     val dailyHours: Int = 2,
     val createdAt: String = "",
     val generatedBy: String? = null,
@@ -153,6 +176,40 @@ data class UserProfile(
     val activeDates: List<String> = emptyList(),
     val longestStreak: Int = 0,
 )
+
+/** FSRS flashcard state for a single question or formula card. */
+@Serializable
+data class FsrsCard(
+    val id: String = "",
+    /** 1-10, lower = harder. */
+    val difficulty: Float = 5f,
+    /** Days-scale memory stability. */
+    val stability: Float = 0.4f,
+    /** Scheduled reviews count. */
+    val reps: Int = 0,
+    /** Times forgotten after being learned. */
+    val lapses: Int = 0,
+    /** ISO timestamp when the card is next due. */
+    val due: String = "",
+    /** ISO timestamp of last review. */
+    val lastReview: String? = null,
+)
+
+@Serializable
+data class FormulaCard(
+    val id: String,
+    val chapter: String = "",
+    val title: String = "",
+    val prompt: String = "",
+    val formula: String = "",
+    val example: String = "",
+    val choices: List<String> = emptyList(),
+    val correctIndex: Int = 0,
+    val explanation: String = "",
+)
+
+@Serializable
+data class FlashcardDeck(val cards: List<FormulaCard> = emptyList())
 
 @Serializable
 enum class ThemeMode { system, light, dark }

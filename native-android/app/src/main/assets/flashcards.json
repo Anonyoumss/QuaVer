@@ -1,0 +1,4708 @@
+{
+ "cards": [
+  {
+   "id": "M01",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Sum of consecutive numbers from 1 up to x =",
+   "prompt": "Al-Muaser Law: Sum of consecutive numbers from 1 up to x =",
+   "formula": "x(x + 1) ÷ 2",
+   "example": "1 + 2 + ... + 100 = 100 × 101 ÷ 2 = 5050",
+   "choices": [
+    "x(x − 1) ÷ 2",
+    "x(x + 1) ÷ 2",
+    "x(x + 2) ÷ 4",
+    "x²"
+   ],
+   "correctIndex": 1,
+   "explanation": "x(x + 1) ÷ 2 — Example: 1 + 2 + ... + 100 = 100 × 101 ÷ 2 = 5050"
+  },
+  {
+   "id": "M02",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Sum of EVEN numbers from 2 up to an even number x =",
+   "prompt": "Al-Muaser Law: Sum of EVEN numbers from 2 up to an even number x =",
+   "formula": "x(x + 2) ÷ 4",
+   "example": "2 + 4 + ... + 32 = (32 × 34) ÷ 4 = 272",
+   "choices": [
+    "x(x + 1) ÷ 2",
+    "x(x + 2) ÷ 4",
+    "x² ÷ 2",
+    "(x ÷ 2)²"
+   ],
+   "correctIndex": 1,
+   "explanation": "x(x + 2) ÷ 4 — Example: 2 + 4 + ... + 32 = (32 × 34) ÷ 4 = 272"
+  },
+  {
+   "id": "M03",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Sum of the first n ODD numbers starting from 1 =",
+   "prompt": "Al-Muaser Law: Sum of the first n ODD numbers starting from 1 =",
+   "formula": "n²",
+   "example": "1 + 3 + ... + 33 → n = (33 + 1) ÷ 2 = 17 → Sum = 17² = 289",
+   "choices": [
+    "n(n + 1)",
+    "n² (where n = (last + 1) ÷ 2)",
+    "2n − 1",
+    "n² ÷ 2"
+   ],
+   "correctIndex": 1,
+   "explanation": "n² — Example: 1 + 3 + ... + 33 → n = (33 + 1) ÷ 2 = 17 → Sum = 17² = 289"
+  },
+  {
+   "id": "M04",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Trap Note: In consecutive integers starting from 1, if the LAST number is ODD, which sum is larger?",
+   "prompt": "Al-Muaser Trap Note: In consecutive integers starting from 1, if the LAST number is ODD, which sum is larger?",
+   "formula": "Sum of odd numbers is greater (if last number is EVEN, sum of even numbers is greater)",
+   "example": "",
+   "choices": [
+    "Sum of even numbers",
+    "Sum of odd numbers is greater",
+    "They are equal",
+    "Insufficient information"
+   ],
+   "correctIndex": 1,
+   "explanation": "Sum of odd numbers is greater (if last number is EVEN, sum of even numbers is greater)"
+  },
+  {
+   "id": "M05",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Speed Trick: Which product is larger — Value 1: 112 × 97  vs.  Value 2: 111 × 98?",
+   "prompt": "Al-Muaser Speed Trick: Which product is larger — Value 1: 112 × 97  vs.  Value 2: 111 × 98?",
+   "formula": "Value 2 is greater! Extra in Value 1 = 1 × 97 = 97; Extra in Value 2 = 1 × 111 = 111",
+   "example": "",
+   "choices": [
+    "Value 1 (112 × 97)",
+    "Value 2 (111 × 98) — compare extra parts: 1×111 > 1×97",
+    "Equal",
+    "Insufficient"
+   ],
+   "correctIndex": 1,
+   "explanation": "Value 2 is greater! Extra in Value 1 = 1 × 97 = 97; Extra in Value 2 = 1 × 111 = 111"
+  },
+  {
+   "id": "M06",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Counting Law: Number of integers BETWEEN x and y (exclusive) vs. FROM x TO y (inclusive):",
+   "prompt": "Al-Muaser Counting Law: Number of integers BETWEEN x and y (exclusive) vs. FROM x TO y (inclusive):",
+   "formula": "Between x and y = y − x − 1; From x to y = y − x + 1",
+   "example": "",
+   "choices": [
+    "Between = y − x + 1; From = y − x − 1",
+    "Between = y − x − 1; From = y − x + 1",
+    "Both equal y − x",
+    "Between = y − x; From = y − x + 2"
+   ],
+   "correctIndex": 1,
+   "explanation": "Between x and y = y − x − 1; From x to y = y − x + 1"
+  },
+  {
+   "id": "M07",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Counting Law: Number of EVEN (or ODD) integers in a range =",
+   "prompt": "Al-Muaser Counting Law: Number of EVEN (or ODD) integers in a range =",
+   "formula": "(last − first) ÷ 2 + 1",
+   "example": "Evens between 13 and 67 → (66 − 14) ÷ 2 + 1 = 27",
+   "choices": [
+    "(last − first) ÷ 2",
+    "(last − first) ÷ 2 + 1",
+    "(last + first) ÷ 2",
+    "last − first + 1"
+   ],
+   "correctIndex": 1,
+   "explanation": "(last − first) ÷ 2 + 1 — Example: Evens between 13 and 67 → (66 − 14) ÷ 2 + 1 = 27"
+  },
+  {
+   "id": "M08",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Combinatorics: Number of GIFTS exchanged among x students (everyone gives to everyone) vs. HANDSHAKES:",
+   "prompt": "Al-Muaser Combinatorics: Number of GIFTS exchanged among x students (everyone gives to everyone) vs. HANDSHAKES:",
+   "formula": "Gifts = x(x − 1) [10×9 = 90]; Handshakes / Single Matches = x(x − 1) ÷ 2 [6×5÷2 = 15]",
+   "example": "",
+   "choices": [
+    "Gifts = x(x − 1) ÷ 2; Handshakes = x(x − 1)",
+    "Gifts = x(x − 1); Handshakes = x(x − 1) ÷ 2",
+    "Both equal x²",
+    "Both equal x(x − 1) ÷ 2"
+   ],
+   "correctIndex": 1,
+   "explanation": "Gifts = x(x − 1) [10×9 = 90]; Handshakes / Single Matches = x(x − 1) ÷ 2 [6×5÷2 = 15]"
+  },
+  {
+   "id": "M09",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Counting Law: Number of machine cuts to divide a beam into n pieces =",
+   "prompt": "Al-Muaser Counting Law: Number of machine cuts to divide a beam into n pieces =",
+   "formula": "Number of cuts = pieces − 1 (10 m wood into 1 m pieces = 10 − 1 = 9 cuts)",
+   "example": "",
+   "choices": [
+    "n",
+    "n − 1",
+    "n + 1",
+    "n ÷ 2"
+   ],
+   "correctIndex": 1,
+   "explanation": "Number of cuts = pieces − 1 (10 m wood into 1 m pieces = 10 − 1 = 9 cuts)"
+  },
+  {
+   "id": "M10",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Shape Counting: How many SQUARES in an n × n grid vs. RECTANGLES in an m × n grid?",
+   "prompt": "Al-Muaser Shape Counting: How many SQUARES in an n × n grid vs. RECTANGLES in an m × n grid?",
+   "formula": "3×3 grid squares = 1²+2²+3² = 14; 3×2 grid rectangles = (1+2+3)×(1+2) = 6×3 = 18",
+   "example": "",
+   "choices": [
+    "Squares = 1² + 2² + ... + n²; Rectangles = (sum cols) × (sum rows)",
+    "Squares = n²; Rectangles = m × n",
+    "Squares = 2n; Rectangles = 2(m + n)",
+    "Both equal m × n"
+   ],
+   "correctIndex": 0,
+   "explanation": "3×3 grid squares = 1²+2²+3² = 14; 3×2 grid rectangles = (1+2+3)×(1+2) = 6×3 = 18"
+  },
+  {
+   "id": "M11",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Shape Counting: How many TRIANGLES are formed by n lines meeting at a single vertex?",
+   "prompt": "Al-Muaser Shape Counting: How many TRIANGLES are formed by n lines meeting at a single vertex?",
+   "formula": "n(n − 1) ÷ 2",
+   "example": "5 rays from one vertex = 5 × 4 ÷ 2 = 10 triangles",
+   "choices": [
+    "n × (n + 1) ÷ 2",
+    "n × (n − 1) ÷ 2",
+    "2n − 1",
+    "n²"
+   ],
+   "correctIndex": 1,
+   "explanation": "n(n − 1) ÷ 2 — Example: 5 rays from one vertex = 5 × 4 ÷ 2 = 10 triangles"
+  },
+  {
+   "id": "M12",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Poles & Trees Law: Number of poles/signs along a road of length D spaced by d (when one is at the start):",
+   "prompt": "Al-Muaser Poles & Trees Law: Number of poles/signs along a road of length D spaced by d (when one is at the start):",
+   "formula": "(D ÷ d) + 1 if a mark is placed at the start! (Note: 12 streets in a row have 12 − 1 = 11 gaps)",
+   "example": "",
+   "choices": [
+    "D ÷ d",
+    "(D ÷ d) + 1 (gaps = marks − 1)",
+    "(D ÷ d) − 1",
+    "D × d"
+   ],
+   "correctIndex": 1,
+   "explanation": "(D ÷ d) + 1 if a mark is placed at the start! (Note: 12 streets in a row have 12 − 1 = 11 gaps)"
+  },
+  {
+   "id": "M13",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Clock Law: Angle moved by the HOUR hand per hour vs. MINUTE hand per minute:",
+   "prompt": "Al-Muaser Clock Law: Angle moved by the HOUR hand per hour vs. MINUTE hand per minute:",
+   "formula": "Hour hand = 30° per hour; Minute hand = 6° per minute (5 min = 30°)",
+   "example": "",
+   "choices": [
+    "Hour hand = 6°/hr; Minute hand = 30°/min",
+    "Hour hand = 30°/hr; Minute hand = 6°/min",
+    "Both move 15°",
+    "Hour hand = 12°/hr; Minute hand = 60°/min"
+   ],
+   "correctIndex": 1,
+   "explanation": "Hour hand = 30° per hour; Minute hand = 6° per minute (5 min = 30°)"
+  },
+  {
+   "id": "M14",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Clock Law: Exact angle between hour (H) and minute (M) hands at time H:M =",
+   "prompt": "Al-Muaser Clock Law: Exact angle between hour (H) and minute (M) hands at time H:M =",
+   "formula": "|30 × H − 5.5 × M|",
+   "example": "9:20 → |270 − 110| = 160°",
+   "choices": [
+    "|30H − 6M|",
+    "|30H − (11 ÷ 2)M|",
+    "|60H − 11M|",
+    "|30H + 5.5M|"
+   ],
+   "correctIndex": 1,
+   "explanation": "|30 × H − 5.5 × M| — Example: 9:20 → |270 − 110| = 160°"
+  },
+  {
+   "id": "M15",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Catch-Up Time: Car 1 leaves at speed v₁, and Δt hours later Car 2 leaves at v₂. Catch-up time =",
+   "prompt": "Al-Muaser Catch-Up Time: Car 1 leaves at speed v₁, and Δt hours later Car 2 leaves at v₂. Catch-up time =",
+   "formula": "Catch-up time = (v₁ × Δt) ÷ (v₂ − v₁). Trap: that gives Car 2's travel time; add Δt if asked from Car 1's start!",
+   "example": "",
+   "choices": [
+    "(v₁ × Δt) ÷ (v₂ + v₁)",
+    "(v₁ × Δt) ÷ (v₂ − v₁) [and Total time from start = catch-up + Δt]",
+    "(v₂ − v₁) ÷ Δt",
+    "(v₁ + v₂) ÷ 2"
+   ],
+   "correctIndex": 1,
+   "explanation": "Catch-up time = (v₁ × Δt) ÷ (v₂ − v₁). Trap: that gives Car 2's travel time; add Δt if asked from Car 1's start!"
+  },
+  {
+   "id": "M16",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Equal-Wage / Savings Time: Ahmed has 200 SR (+5/day), Khalid has 60 SR (+12/day). When do they have equal money?",
+   "prompt": "Al-Muaser Equal-Wage / Savings Time: Ahmed has 200 SR (+5/day), Khalid has 60 SR (+12/day). When do they have equal money?",
+   "formula": "Difference in initial amounts ÷ Difference in rates = 140 ÷ 7 = 20 days",
+   "example": "",
+   "choices": [
+    "Sum of amounts ÷ Sum of increases",
+    "Difference in amounts ÷ Difference in daily increases = (200 − 60) ÷ (12 − 5) = 20 days",
+    "200 ÷ 12",
+    "140 ÷ 17"
+   ],
+   "correctIndex": 1,
+   "explanation": "Difference in initial amounts ÷ Difference in rates = 140 ÷ 7 = 20 days"
+  },
+  {
+   "id": "M17",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Zakat Law: Zakat rate is 2.5%. How do you convert between Total Money and Zakat?",
+   "prompt": "Al-Muaser Zakat Law: Zakat rate is 2.5%. How do you convert between Total Money and Zakat?",
+   "formula": "Zakat = Total ÷ 40; Total Money = Zakat × 40",
+   "example": "",
+   "choices": [
+    "Zakat = Money ÷ 40; Total Money = Zakat × 40",
+    "Zakat = Money ÷ 25; Total Money = Zakat × 25",
+    "Zakat = Money ÷ 4; Total Money = Zakat × 4",
+    "Zakat = Money × 0.25"
+   ],
+   "correctIndex": 0,
+   "explanation": "Zakat = Total ÷ 40; Total Money = Zakat × 40"
+  },
+  {
+   "id": "M18",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Cycle of Days Trap: Today is Wednesday. What day is it AFTER 80 days? (80 ÷ 7 = 11 rem 3)",
+   "prompt": "Al-Muaser Cycle of Days Trap: Today is Wednesday. What day is it AFTER 80 days? (80 ÷ 7 = 11 rem 3)",
+   "formula": "Saturday! 'After' → start counting from the NEXT day (Thu=1, Fri=2, Sat=3). 'Starting from' → start on Wednesday.",
+   "example": "",
+   "choices": [
+    "Friday (start counting on Wednesday)",
+    "Saturday (with 'after', start counting from Thursday: Thu, Fri, Sat)",
+    "Sunday",
+    "Thursday"
+   ],
+   "correctIndex": 1,
+   "explanation": "Saturday! 'After' → start counting from the NEXT day (Thu=1, Fri=2, Sat=3). 'Starting from' → start on Wednesday."
+  },
+  {
+   "id": "M19",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Qiyas Calendar Rule: Unless specified otherwise, a year in Qiyas equals:",
+   "prompt": "Al-Muaser Qiyas Calendar Rule: Unless specified otherwise, a year in Qiyas equals:",
+   "formula": "Hijri year = 355 days and 50 weeks (Qiyas assumes Hijri unless 'Gregorian' is stated)",
+   "example": "",
+   "choices": [
+    "365 days / 52 weeks",
+    "355 days / 50 weeks (Hijri year is the Qiyas default!)",
+    "360 days / 48 weeks",
+    "366 days / 52 weeks"
+   ],
+   "correctIndex": 1,
+   "explanation": "Hijri year = 355 days and 50 weeks (Qiyas assumes Hijri unless 'Gregorian' is stated)"
+  },
+  {
+   "id": "M20",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Divisibility by 7 & 11 Rules:",
+   "prompt": "Al-Muaser Divisibility by 7 & 11 Rules:",
+   "formula": "÷7: (number without units) − 2×(units) is divisible by 7; ÷11: alternating digit sum difference is 0 or 11",
+   "example": "",
+   "choices": [
+    "÷7: (rest − 2×units) ÷ 7;  ÷11: |(sum even-place digits) − (sum odd-place digits)| = 0 or 11",
+    "÷7: sum of digits ÷ 7;  ÷11: last 2 digits ÷ 11",
+    "÷7: ends in 7;  ÷11: ends in 1",
+    "÷7: rest + units ÷ 7;  ÷11: sum of digits ÷ 11"
+   ],
+   "correctIndex": 0,
+   "explanation": "÷7: (number without units) − 2×(units) is divisible by 7; ÷11: alternating digit sum difference is 0 or 11"
+  },
+  {
+   "id": "M21",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Prime Trap Numbers: Which of these famous Qiyas look-alikes IS actually prime: 51, 91, 101, 111?",
+   "prompt": "Al-Muaser Prime Trap Numbers: Which of these famous Qiyas look-alikes IS actually prime: 51, 91, 101, 111?",
+   "formula": "101 is prime! (51 = 3×17, 91 = 7×13, 111 = 3×37, 1101 = 3×367 are classic non-prime traps)",
+   "example": "",
+   "choices": [
+    "51 (3 × 17)",
+    "91 (7 × 13)",
+    "101 (Prime!)",
+    "111 (3 × 37)"
+   ],
+   "correctIndex": 2,
+   "explanation": "101 is prime! (51 = 3×17, 91 = 7×13, 111 = 3×37, 1101 = 3×367 are classic non-prime traps)"
+  },
+  {
+   "id": "M22",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser 'Number Inside a Number': How many tens are in 173,975?",
+   "prompt": "Al-Muaser 'Number Inside a Number': How many tens are in 173,975?",
+   "formula": "17,397 — Divide 173,975 ÷ 10 = 17,397.5 and take the integer part only!",
+   "example": "",
+   "choices": [
+    "7",
+    "70",
+    "17,397 (divide by 10 and drop the decimal)",
+    "1,739"
+   ],
+   "correctIndex": 2,
+   "explanation": "17,397 — Divide 173,975 ÷ 10 = 17,397.5 and take the integer part only!"
+  },
+  {
+   "id": "M23",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Unit Conversions Trap: 1 m² = ? cm²  and  1 m³ = ? liters = ? cm³",
+   "prompt": "Al-Muaser Unit Conversions Trap: 1 m² = ? cm²  and  1 m³ = ? liters = ? cm³",
+   "formula": "1 m² = 100×100 = 10,000 cm²; 1 m³ = 1,000 liters = 1,000,000 cm³ (1 ml = 1 cm³)",
+   "example": "",
+   "choices": [
+    "1 m² = 100 cm²; 1 m³ = 100 liters",
+    "1 m² = 10,000 cm² (100×100); 1 m³ = 1,000 liters = 1,000,000 cm³",
+    "1 m² = 1,000 cm²; 1 m³ = 10,000 cm³",
+    "1 m² = 10 cm²; 1 m³ = 100 cm³"
+   ],
+   "correctIndex": 1,
+   "explanation": "1 m² = 100×100 = 10,000 cm²; 1 m³ = 1,000 liters = 1,000,000 cm³ (1 ml = 1 cm³)"
+  },
+  {
+   "id": "M24",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Line Slope Trap: For a line written as a·y = b·x + c (e.g., 2y = 5x + 3), what is the slope?",
+   "prompt": "Al-Muaser Line Slope Trap: For a line written as a·y = b·x + c (e.g., 2y = 5x + 3), what is the slope?",
+   "formula": "Slope = (coefficient of x) ÷ (coefficient of y) when y and x are on opposite sides of =",
+   "example": "",
+   "choices": [
+    "a ÷ b",
+    "b ÷ a (coefficient of x ÷ coefficient of y = 5/2)",
+    "c ÷ a",
+    "−b ÷ a"
+   ],
+   "correctIndex": 1,
+   "explanation": "Slope = (coefficient of x) ÷ (coefficient of y) when y and x are on opposite sides of ="
+  },
+  {
+   "id": "M25",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser LCM vs. GCD Word Clues:",
+   "prompt": "Al-Muaser LCM vs. GCD Word Clues:",
+   "formula": "LCM ('when do they meet', 'smallest') = highest powers; GCD ('largest tile/length') = lowest common powers",
+   "example": "",
+   "choices": [
+    "LCM = 'largest / longest'; GCD = 'meet / smallest'",
+    "LCM = 'meet / smallest / least possible'; GCD = 'largest / longest possible length'",
+    "Both mean prime factors with lowest power",
+    "LCM is only for fractions"
+   ],
+   "correctIndex": 1,
+   "explanation": "LCM ('when do they meet', 'smallest') = highest powers; GCD ('largest tile/length') = lowest common powers"
+  },
+  {
+   "id": "M26",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Decimals: How do you divide decimals like 0.03 ÷ 0.3 + 0.3 ÷ 0.03?",
+   "prompt": "Al-Muaser Decimals: How do you divide decimals like 0.03 ÷ 0.3 + 0.3 ÷ 0.03?",
+   "formula": "Balance decimal places top & bottom (0.03/0.30 + 0.30/0.03 → 3/30 + 30/3 = 10.1)",
+   "example": "",
+   "choices": [
+    "Divide directly without zeros",
+    "Balance decimal places by adding zeros, then drop points: 3/30 + 30/3 = 0.1 + 10 = 10.1",
+    "Move decimal left twice",
+    "Multiply numerators"
+   ],
+   "correctIndex": 1,
+   "explanation": "Balance decimal places top & bottom (0.03/0.30 + 0.30/0.03 → 3/30 + 30/3 = 10.1)"
+  },
+  {
+   "id": "M27",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Fractions Trap: Compare Value 1: 1000/999  vs.  Value 2: 100/99",
+   "prompt": "Al-Muaser Fractions Trap: Compare Value 1: 1000/999  vs.  Value 2: 100/99",
+   "formula": "Value 2 is greater! Both exceed 1, and 1/99 > 1/999 (cross-multiply: 99,000 vs. 99,900)",
+   "example": "",
+   "choices": [
+    "Value 1 is greater",
+    "Value 2 is greater (100/99 = 1 + 1/99 > 1 + 1/999)",
+    "Equal",
+    "Insufficient"
+   ],
+   "correctIndex": 1,
+   "explanation": "Value 2 is greater! Both exceed 1, and 1/99 > 1/999 (cross-multiply: 99,000 vs. 99,900)"
+  },
+  {
+   "id": "M28",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Ratio Sign Trap: If 3x = 4y (so x/y = 4/3) with NO sign given, compare x and y:",
+   "prompt": "Al-Muaser Ratio Sign Trap: If 3x = 4y (so x/y = 4/3) with NO sign given, compare x and y:",
+   "formula": "D (Insufficient)! Positive: x=4, y=3 (x > y); Negative: x=−4, y=−3 (y > x)",
+   "example": "",
+   "choices": [
+    "Value 1 (x) is greater",
+    "Value 2 (y) is greater",
+    "Equal",
+    "D — Insufficient (if positive x > y; if negative x < y)"
+   ],
+   "correctIndex": 3,
+   "explanation": "D (Insufficient)! Positive: x=4, y=3 (x > y); Negative: x=−4, y=−3 (y > x)"
+  },
+  {
+   "id": "M29",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser 'You Won't Believe It!' Fraction Rule: If 0 < x < 1, order x², x, 1, and 1/x from smallest to largest:",
+   "prompt": "Al-Muaser 'You Won't Believe It!' Fraction Rule: If 0 < x < 1, order x², x, 1, and 1/x from smallest to largest:",
+   "formula": "For 0 < x < 1 (e.g., x = ½): ¼ < ½ < 1 < 2 → x² < x < 1 < 1/x",
+   "example": "",
+   "choices": [
+    "1/x < 1 < x < x²",
+    "x² < x < 1 < 1/x",
+    "x < x² < 1 < 1/x",
+    "x² < 1 < x < 1/x"
+   ],
+   "correctIndex": 1,
+   "explanation": "For 0 < x < 1 (e.g., x = ½): ¼ < ½ < 1 < 2 → x² < x < 1 < 1/x"
+  },
+  {
+   "id": "M30",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Root Vitamins: Approximate values of √2, √3, √5, √6, √7:",
+   "prompt": "Al-Muaser Root Vitamins: Approximate values of √2, √3, √5, √6, √7:",
+   "formula": "√2 ≈ 1.4, √3 ≈ 1.7, √5 ≈ 2.2, √6 ≈ 2.4, √7 ≈ 2.6 (and √8 ≈ √10 ≈ √11 ≈ 3)",
+   "example": "",
+   "choices": [
+    "√2≈1.4, √3≈1.7, √5≈2.2, √6≈2.4, √7≈2.6",
+    "√2≈1.2, √3≈1.5, √5≈2.5, √6≈2.8, √7≈3.1",
+    "√2≈1.7, √3≈1.4, √5≈2.1, √6≈2.3, √7≈2.9",
+    "All are > 3"
+   ],
+   "correctIndex": 0,
+   "explanation": "√2 ≈ 1.4, √3 ≈ 1.7, √5 ≈ 2.2, √6 ≈ 2.4, √7 ≈ 2.6 (and √8 ≈ √10 ≈ √11 ≈ 3)"
+  },
+  {
+   "id": "M31",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Decimal Roots: How many decimal places are in √0.0016 vs. ∛0.125?",
+   "prompt": "Al-Muaser Decimal Roots: How many decimal places are in √0.0016 vs. ∛0.125?",
+   "formula": "Square root cuts decimal places in ½ (4→2: 0.04); Cube root cuts decimal places in ⅓ (3→1: 0.5)",
+   "example": "",
+   "choices": [
+    "√0.0016 = 0.4; ∛0.125 = 0.05",
+    "√0.0016 = 0.04 (half of 4 places = 2); ∛0.125 = 0.5 (a third of 3 places = 1)",
+    "√0.0016 = 0.004; ∛0.125 = 0.5",
+    "Both have 2 decimal places"
+   ],
+   "correctIndex": 1,
+   "explanation": "Square root cuts decimal places in ½ (4→2: 0.04); Cube root cuts decimal places in ⅓ (3→1: 0.5)"
+  },
+  {
+   "id": "M32",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Exponent Trap: If x⁶ = 3⁶ vs. x⁷ = 3⁷, what are the solutions for x?",
+   "prompt": "Al-Muaser Exponent Trap: If x⁶ = 3⁶ vs. x⁷ = 3⁷, what are the solutions for x?",
+   "formula": "Even exponent → TWO answers (x = ±3); Odd exponent → ONE answer (x = 3)",
+   "example": "",
+   "choices": [
+    "Both give x = 3 only",
+    "x⁶ = 3⁶ gives x = ±3 (even exponent!); x⁷ = 3⁷ gives x = 3 only (odd exponent)",
+    "x⁶ = 3⁶ gives x = 3; x⁷ = 3⁷ gives x = ±3",
+    "Both give x = ±3"
+   ],
+   "correctIndex": 1,
+   "explanation": "Even exponent → TWO answers (x = ±3); Odd exponent → ONE answer (x = 3)"
+  },
+  {
+   "id": "M33",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Exponent Rule: If 3^(x + 1) = 7^(x + 1) (different bases, equal exponents), what is x?",
+   "prompt": "Al-Muaser Exponent Rule: If 3^(x + 1) = 7^(x + 1) (different bases, equal exponents), what is x?",
+   "formula": "Set exponent = 0 → x + 1 = 0 → x = −1 (since 3⁰ = 7⁰ = 1)",
+   "example": "",
+   "choices": [
+    "x = 0",
+    "x = −1 (set exponent = 0 because anything⁰ = 1)",
+    "x = 1",
+    "No solution"
+   ],
+   "correctIndex": 1,
+   "explanation": "Set exponent = 0 → x + 1 = 0 → x = −1 (since 3⁰ = 7⁰ = 1)"
+  },
+  {
+   "id": "M34",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Tower of Exponents Trap: Compare Value 1: 2^(2³)  vs.  Value 2: 2^(3²)",
+   "prompt": "Al-Muaser Tower of Exponents Trap: Compare Value 1: 2^(2³)  vs.  Value 2: 2^(3²)",
+   "formula": "Tower of exponents = top first! 2^(2³) = 2⁸ = 256, whereas 2^(3²) = 2⁹ = 512",
+   "example": "",
+   "choices": [
+    "Value 1 (2⁶ = 64)",
+    "Value 2 (2⁹ = 512) > Value 1 (2⁸ = 256) — calculate top exponent first!",
+    "Equal (both 2⁶)",
+    "Insufficient"
+   ],
+   "correctIndex": 1,
+   "explanation": "Tower of exponents = top first! 2^(2³) = 2⁸ = 256, whereas 2^(3²) = 2⁹ = 512"
+  },
+  {
+   "id": "M35",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Common Factor in Powers: Simplify (3¹⁰ + 3¹¹) ÷ 4",
+   "prompt": "Al-Muaser Common Factor in Powers: Simplify (3¹⁰ + 3¹¹) ÷ 4",
+   "formula": "3¹⁰ — Factor out the smallest exponent: 3¹⁰(1 + 3) ÷ 4 = 3¹⁰ × 4 ÷ 4 = 3¹⁰",
+   "example": "",
+   "choices": [
+    "3²¹ ÷ 4",
+    "3¹⁰ [factor out smaller power: 3¹⁰(1 + 3) ÷ 4 = 3¹⁰]",
+    "3¹¹",
+    "3"
+   ],
+   "correctIndex": 1,
+   "explanation": "3¹⁰ — Factor out the smallest exponent: 3¹⁰(1 + 3) ÷ 4 = 3¹⁰ × 4 ÷ 4 = 3¹⁰"
+  },
+  {
+   "id": "M36",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Comparing Large Powers: Compare Value 1: 2⁴⁴  vs.  Value 2: 8¹¹",
+   "prompt": "Al-Muaser Comparing Large Powers: Compare Value 1: 2⁴⁴  vs.  Value 2: 8¹¹",
+   "formula": "Value 1 is greater! Divide exponents by GCD(44, 11) = 11 → 2⁴ (16) vs. 8¹ (8)",
+   "example": "",
+   "choices": [
+    "Value 2 is greater",
+    "Value 1 is greater (divide both exponents by GCD 11 → 2⁴ = 16 vs. 8¹ = 8)",
+    "Equal",
+    "Insufficient"
+   ],
+   "correctIndex": 1,
+   "explanation": "Value 1 is greater! Divide exponents by GCD(44, 11) = 11 → 2⁴ (16) vs. 8¹ (8)"
+  },
+  {
+   "id": "M37",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Wheel Distance Formula: Distance covered by a wheel of radius r making N turns =",
+   "prompt": "Al-Muaser Wheel Distance Formula: Distance covered by a wheel of radius r making N turns =",
+   "formula": "Distance = Turns × 2πr (Remember to divide by 100 if radius is in cm and answer is in meters!)",
+   "example": "",
+   "choices": [
+    "N × πr²",
+    "N × 2πr (turns × circumference — watch cm vs. m units!)",
+    "2πr ÷ N",
+    "N × πr"
+   ],
+   "correctIndex": 1,
+   "explanation": "Distance = Turns × 2πr (Remember to divide by 100 if radius is in cm and answer is in meters!)"
+  },
+  {
+   "id": "M38",
+   "chapter": "Algebra",
+   "title": "Al-Muaser Compound Percent Formula: Increase by x% then INCREASE again by y% =",
+   "prompt": "Al-Muaser Compound Percent Formula: Increase by x% then INCREASE again by y% =",
+   "formula": "(x + y) + (xy ÷ 100)%",
+   "example": "+20% then +5% = 25% + 1% = +26%",
+   "choices": [
+    "(x + y)%",
+    "(x + y) + (x × y) ÷ 100 %",
+    "(x + y) − (x × y) ÷ 100 %",
+    "(x × y) ÷ 100 %"
+   ],
+   "correctIndex": 1,
+   "explanation": "(x + y) + (xy ÷ 100)% — Example: +20% then +5% = 25% + 1% = +26%"
+  },
+  {
+   "id": "M39",
+   "chapter": "Algebra",
+   "title": "Al-Muaser Compound Discount Formula: Decrease by x% then DECREASE again by y% =",
+   "prompt": "Al-Muaser Compound Discount Formula: Decrease by x% then DECREASE again by y% =",
+   "formula": "(x + y) − (xy ÷ 100)% net decrease",
+   "example": "−20% then −10% = 30% − 2% = 28% total discount",
+   "choices": [
+    "(x + y) + (xy ÷ 100)%",
+    "(x + y) − (xy ÷ 100) % net decrease",
+    "(x − y)%",
+    "(xy ÷ 100)%"
+   ],
+   "correctIndex": 1,
+   "explanation": "(x + y) − (xy ÷ 100)% net decrease — Example: −20% then −10% = 30% − 2% = 28% total discount"
+  },
+  {
+   "id": "M40",
+   "chapter": "Algebra",
+   "title": "Al-Muaser Mixed Percent Change Formula: Increase by x% then DECREASE by y% =",
+   "prompt": "Al-Muaser Mixed Percent Change Formula: Increase by x% then DECREASE by y% =",
+   "formula": "(x − y) − (xy ÷ 100)%",
+   "example": "+50% then −25% = (50 − 25) − (1250 ÷ 100) = +12.5%",
+   "choices": [
+    "(x − y) − (xy ÷ 100) % (positive = net increase, negative = net decrease)",
+    "(x − y) + (xy ÷ 100)%",
+    "Always 0%",
+    "(x + y) ÷ 2 %"
+   ],
+   "correctIndex": 0,
+   "explanation": "(x − y) − (xy ÷ 100)% — Example: +50% then −25% = (50 − 25) − (1250 ÷ 100) = +12.5%"
+  },
+  {
+   "id": "M41",
+   "chapter": "Algebra",
+   "title": "Al-Muaser 3-Variable Proportion (Cross-Multiply): 5 workers make 100 pieces in 5 days. How many workers make 336 pieces in 7 days?",
+   "prompt": "Al-Muaser 3-Variable Proportion (Cross-Multiply): 5 workers make 100 pieces in 5 days. How many workers make 336 pieces in 7 days?",
+   "formula": "Put the product/output in the MIDDLE column: x × 100 × 7 = 5 × 336 × 5 → x = 12 workers",
+   "example": "",
+   "choices": [
+    "Set up Workers | Fabric | Days (product in middle): x × 100 × 7 = 5 × 336 × 5 → x = 12",
+    "5 × 100 × 5 = x × 336 × 7",
+    "336 ÷ 7 = 48",
+    "100 ÷ 5 = 20"
+   ],
+   "correctIndex": 0,
+   "explanation": "Put the product/output in the MIDDLE column: x × 100 × 7 = 5 × 336 × 5 → x = 12 workers"
+  },
+  {
+   "id": "M42",
+   "chapter": "Algebra",
+   "title": "Al-Muaser Mean Adjustment Formula: If N values have mean M, and total sum increases by ΔS (with N unchanged), New Mean =",
+   "prompt": "Al-Muaser Mean Adjustment Formula: If N values have mean M, and total sum increases by ΔS (with N unchanged), New Mean =",
+   "formula": "New Mean = Old Mean + (ΔS ÷ N)",
+   "example": "10 students, mean 88, +20 marks added → 88 + 20/10 = 90",
+   "choices": [
+    "M + ΔS",
+    "M + (ΔS ÷ N)",
+    "M × ΔS",
+    "(M + ΔS) ÷ N"
+   ],
+   "correctIndex": 1,
+   "explanation": "New Mean = Old Mean + (ΔS ÷ N) — Example: 10 students, mean 88, +20 marks added → 88 + 20/10 = 90"
+  },
+  {
+   "id": "M43",
+   "chapter": "Algebra",
+   "title": "Al-Muaser Evenly Spaced Mean Law: Mean of ANY arithmetic sequence (consecutive odds/evens/multiples) =",
+   "prompt": "Al-Muaser Evenly Spaced Mean Law: Mean of ANY arithmetic sequence (consecutive odds/evens/multiples) =",
+   "formula": "(first + last) ÷ 2 = the middle term! Example: 5 consecutive odds have mean 15 → numbers are 11, 13, [15], 17, 19",
+   "example": "",
+   "choices": [
+    "(first + last) ÷ 2 = the exact MIDDLE number",
+    "first + last",
+    "(last − first) ÷ 2",
+    "sum ÷ 2"
+   ],
+   "correctIndex": 0,
+   "explanation": "(first + last) ÷ 2 = the middle term! Example: 5 consecutive odds have mean 15 → numbers are 11, 13, [15], 17, 19"
+  },
+  {
+   "id": "M44",
+   "chapter": "Geometry",
+   "title": "Al-Muaser Triangle Type by Sides (a ≤ b ≤ c): How do you tell if a triangle is Right, Obtuse, or Acute?",
+   "prompt": "Al-Muaser Triangle Type by Sides (a ≤ b ≤ c): How do you tell if a triangle is Right, Obtuse, or Acute?",
+   "formula": "Square all 3 sides! Example (5, 6, 7): 49 < 25 + 36 (61) → Acute triangle",
+   "example": "",
+   "choices": [
+    "Compare c² with a² + b²:  c² = a²+b² (Right);  c² > a²+b² (Obtuse);  c² < a²+b² (Acute)",
+    "Compare c with a + b",
+    "Compare c² with a + b",
+    "Check if sides are even"
+   ],
+   "correctIndex": 0,
+   "explanation": "Square all 3 sides! Example (5, 6, 7): 49 < 25 + 36 (61) → Acute triangle"
+  },
+  {
+   "id": "M45",
+   "chapter": "Geometry",
+   "title": "Al-Muaser Coordinate Geometry: Midpoint and Distance between A(x₁, y₁) and B(x₂, y₂):",
+   "prompt": "Al-Muaser Coordinate Geometry: Midpoint and Distance between A(x₁, y₁) and B(x₂, y₂):",
+   "formula": "Midpoint = average of coordinates; Distance = √[(Δx)² + (Δy)²]",
+   "example": "",
+   "choices": [
+    "Midpoint = ((x₁+x₂)/2 , (y₁+y₂)/2);  Distance = √[(x₂−x₁)² + (y₂−y₁)²]",
+    "Midpoint = (x₂−x₁, y₂−y₁); Distance = (x₂−x₁)+(y₂−y₁)",
+    "Midpoint = (x₁+x₂, y₁+y₂); Distance = √(x₁²+y₁²)",
+    "Distance = (x₂−x₁)² + (y₂−y₁)²"
+   ],
+   "correctIndex": 0,
+   "explanation": "Midpoint = average of coordinates; Distance = √[(Δx)² + (Δy)²]"
+  },
+  {
+   "id": "M46",
+   "chapter": "Geometry",
+   "title": "Al-Muaser Angle Bisector & Midsegment Theorems:",
+   "prompt": "Al-Muaser Angle Bisector & Midsegment Theorems:",
+   "formula": "Angle bisector: x/y = AC/AB; Midsegment connecting two midpoints: XY ∥ BC and XY = ½ BC",
+   "example": "",
+   "choices": [
+    "Angle bisector splits opposite side in ratio of adjacent sides (x/y = AC/AB); Midsegment XY = ½ BC and XY ∥ BC",
+    "Angle bisector always cuts opposite side in half; Midsegment XY = BC",
+    "Midsegment XY = 2 × BC",
+    "Angle bisector creates a 90° angle"
+   ],
+   "correctIndex": 0,
+   "explanation": "Angle bisector: x/y = AC/AB; Midsegment connecting two midpoints: XY ∥ BC and XY = ½ BC"
+  },
+  {
+   "id": "M47",
+   "chapter": "Geometry",
+   "title": "Al-Muaser Cyclic Quadrilateral & Parallel 'M-Shape' Rules:",
+   "prompt": "Al-Muaser Cyclic Quadrilateral & Parallel 'M-Shape' Rules:",
+   "formula": "Cyclic quad (all 4 vertices on circle): opposite angles = 180°; Parallel M-shape: x = ∠1 + ∠2",
+   "example": "",
+   "choices": [
+    "Cyclic quad: opposite angles sum to 180° (x + y = 180°); Parallel M-shape: middle angle x = angle 1 + angle 2",
+    "Cyclic quad: opposite angles are equal; M-shape: x = 180° − (angle 1 + angle 2)",
+    "Cyclic quad: sum = 540°",
+    "M-shape: x = angle 1 − angle 2"
+   ],
+   "correctIndex": 0,
+   "explanation": "Cyclic quad (all 4 vertices on circle): opposite angles = 180°; Parallel M-shape: x = ∠1 + ∠2"
+  },
+  {
+   "id": "M48",
+   "chapter": "Geometry",
+   "title": "Al-Muaser Regular Polygon Angles & Hexagon Formulas:",
+   "prompt": "Al-Muaser Regular Polygon Angles & Hexagon Formulas:",
+   "formula": "Pentagon=108°, Hexagon=120°, Octagon=135°; Hexagon Area = (3√3 ÷ 2)s², Long diag = 2s, Short diag = s√3",
+   "example": "",
+   "choices": [
+    "Each interior = (n−2)×180°/n; Regular Hexagon: Long diag = 2s, Short diag = s√3, Area = (3√3 ÷ 2)s²",
+    "Regular Hexagon: Long diag = s√2, Area = s²√3",
+    "Each exterior = (n−2)×180°",
+    "Pentagon interior = 120°; Hexagon interior = 108°"
+   ],
+   "correctIndex": 0,
+   "explanation": "Pentagon=108°, Hexagon=120°, Octagon=135°; Hexagon Area = (3√3 ÷ 2)s², Long diag = 2s, Short diag = s√3"
+  },
+  {
+   "id": "M49",
+   "chapter": "Geometry",
+   "title": "Al-Muaser Equilateral Triangle Area & Triangles Between Parallel Lines:",
+   "prompt": "Al-Muaser Equilateral Triangle Area & Triangles Between Parallel Lines:",
+   "formula": "Equilateral Area = (√3 ÷ 4)s²; Same height between parallels → Area ratio = Base ratio",
+   "example": "",
+   "choices": [
+    "Equilateral Area = (√3 ÷ 4)s²; Triangles between parallel lines (same height): Area₁ ÷ Area₂ = Base₁ ÷ Base₂",
+    "Equilateral Area = ½ s²; Parallel triangles have equal areas always",
+    "Equilateral Area = (√3 ÷ 2)s²",
+    "Area ratio = (Base₁ ÷ Base₂)²"
+   ],
+   "correctIndex": 0,
+   "explanation": "Equilateral Area = (√3 ÷ 4)s²; Same height between parallels → Area ratio = Base ratio"
+  },
+  {
+   "id": "M50",
+   "chapter": "Geometry",
+   "title": "Al-Muaser Staircase Perimeter & Triangle Inside Quadrilateral:",
+   "prompt": "Al-Muaser Staircase Perimeter & Triangle Inside Quadrilateral:",
+   "formula": "Staircase perimeter = 2(width + height); Triangle spanning opposite parallel sides = ½ area of quadrilateral",
+   "example": "",
+   "choices": [
+    "Staircase perimeter = 2(x + y); Triangle with base on one side & apex on opposite side = ½ area of parallelogram/rectangle",
+    "Staircase perimeter = x + y; Triangle inside rectangle = ¼ area",
+    "Staircase perimeter = 4(x + y)",
+    "Triangle inside square = ⅓ area"
+   ],
+   "correctIndex": 0,
+   "explanation": "Staircase perimeter = 2(width + height); Triangle spanning opposite parallel sides = ½ area of quadrilateral"
+  },
+  {
+   "id": "M51",
+   "chapter": "Geometry",
+   "title": "Al-Muaser Danger Comparison Trap: If a SQUARE and a RECTANGLE have the SAME diagonal (or same perimeter), which has larger area?",
+   "prompt": "Al-Muaser Danger Comparison Trap: If a SQUARE and a RECTANGLE have the SAME diagonal (or same perimeter), which has larger area?",
+   "formula": "Square > Rectangle whenever they share the same diagonal OR the same perimeter!",
+   "example": "",
+   "choices": [
+    "The Rectangle always has larger area",
+    "The Square ALWAYS has greater area than the Rectangle",
+    "They are equal",
+    "Insufficient information"
+   ],
+   "correctIndex": 1,
+   "explanation": "Square > Rectangle whenever they share the same diagonal OR the same perimeter!"
+  },
+  {
+   "id": "M52",
+   "chapter": "Geometry",
+   "title": "Al-Muaser 'The Outer One Is the Greatest' Rule: If a Circle, Square, and Triangle all have EQUAL PERIMETERS, rank their areas:",
+   "prompt": "Al-Muaser 'The Outer One Is the Greatest' Rule: If a Circle, Square, and Triangle all have EQUAL PERIMETERS, rank their areas:",
+   "formula": "Equal perimeters → Circle > Square > Triangle! (Note: two different rectangles/triangles with equal perimeter CANNOT be compared)",
+   "example": "",
+   "choices": [
+    "Triangle > Square > Circle",
+    "Circle > Square > Triangle (Outer shape > Inner shape for equal perimeters)",
+    "All areas are equal",
+    "Square > Circle > Triangle"
+   ],
+   "correctIndex": 1,
+   "explanation": "Equal perimeters → Circle > Square > Triangle! (Note: two different rectangles/triangles with equal perimeter CANNOT be compared)"
+  },
+  {
+   "id": "M53",
+   "chapter": "Geometry",
+   "title": "Al-Muaser Shaded Circle Patterns (3 Circles, 4 Circles, Rosette, Concentric):",
+   "prompt": "Al-Muaser Shaded Circle Patterns (3 Circles, 4 Circles, Rosette, Concentric):",
+   "formula": "4 touching circles: Shaded = r²(4 − π); Rosette = 2πr² − s²; n small circles across diameter: Area ratio = (1/n)²",
+   "example": "",
+   "choices": [
+    "4 circles: Shaded = r²(4 − π); Rosette = 2×Circle − Square; n identical small circles along diameter: Area ratio = (1/n)²",
+    "4 circles: Shaded = r²(π − 2); Area ratio = 1/n",
+    "Rosette = Circle − Square",
+    "3 circles: Shaded = πr²"
+   ],
+   "correctIndex": 0,
+   "explanation": "4 touching circles: Shaded = r²(4 − π); Rosette = 2πr² − s²; n small circles across diameter: Area ratio = (1/n)²"
+  },
+  {
+   "id": "M54",
+   "chapter": "Geometry",
+   "title": "Al-Muaser 3D Solids (Cuboid, Cube, Cylinder) Formulas:",
+   "prompt": "Al-Muaser 3D Solids (Cuboid, Cube, Cylinder) Formulas:",
+   "formula": "Cuboid SA = 2(lw+lh+wh), V = lwh; Cube SA = 6s², V = s³; Cylinder V = πr²h, Total SA = 2πrh + 2πr²",
+   "example": "",
+   "choices": [
+    "Cuboid SA = 2(lw + lh + wh), V = lwh; Cube SA = 6s², V = s³; Cylinder V = πr²h, Lateral = 2πrh",
+    "Cuboid SA = lwh; Cylinder V = 2πrh",
+    "Cube SA = 4s², V = 6s²",
+    "Cylinder Total SA = 2πrh + πr²"
+   ],
+   "correctIndex": 0,
+   "explanation": "Cuboid SA = 2(lw+lh+wh), V = lwh; Cube SA = 6s², V = s³; Cylinder V = πr²h, Total SA = 2πrh + 2πr²"
+  },
+  {
+   "id": "QT01",
+   "chapter": "Speed Tricks & Traps",
+   "title": "Prime Factorization Shortcut: How do you find prime factors of numbers ending in 0 (like 130 or 120) in 3 seconds?",
+   "prompt": "Prime Factorization Shortcut: How do you find prime factors of numbers ending in 0 (like 130 or 120) in 3 seconds?",
+   "formula": "Strip every trailing 0 (= 2 × 5) immediately! Example: 130 = 13 × 10 = 2 × 5 × 13 (3 distinct prime factors)",
+   "example": "",
+   "choices": [
+    "Divide by 2 repeatedly",
+    "Strip the trailing 0 (= 2 × 5) first, then factor the remaining number (e.g., 130 → 13 × 10 → 2 × 5 × 13)",
+    "Check all primes up to 130",
+    "Square the number first"
+   ],
+   "correctIndex": 1,
+   "explanation": "Strip every trailing 0 (= 2 × 5) immediately! Example: 130 = 13 × 10 = 2 × 5 × 13 (3 distinct prime factors)"
+  },
+  {
+   "id": "QT02",
+   "chapter": "Speed Tricks & Traps",
+   "title": "Prime Check Shortcut: To test if a number like 101 or 97 is prime, which primes do you need to test?",
+   "prompt": "Prime Check Shortcut: To test if a number like 101 or 97 is prime, which primes do you need to test?",
+   "formula": "Test ONLY primes ≤ √N! For ≤120, you ONLY ever check 2, 3, 5, and 7 (since 11² = 121)",
+   "example": "",
+   "choices": [
+    "All primes up to half the number",
+    "Only primes up to √N (for 101, only test 2, 3, 5, 7 — none divide 101, so it's prime!)",
+    "Every odd number",
+    "Only 2, 3, and 5"
+   ],
+   "correctIndex": 1,
+   "explanation": "Test ONLY primes ≤ √N! For ≤120, you ONLY ever check 2, 3, 5, and 7 (since 11² = 121)"
+  },
+  {
+   "id": "QT03",
+   "chapter": "Speed Tricks & Traps",
+   "title": "Qiyas Prime vs. Non-Prime Trap: Which of these numbers is PRIME: 51, 57, 87, 91, 97?",
+   "prompt": "Qiyas Prime vs. Non-Prime Trap: Which of these numbers is PRIME: 51, 57, 87, 91, 97?",
+   "formula": "97 is prime! Trap non-primes: 51 = 3×17, 57 = 3×19, 87 = 3×29, 91 = 7×13, 111 = 3×37, 1101 = 3×367",
+   "example": "",
+   "choices": [
+    "51 (3 × 17)",
+    "91 (7 × 13)",
+    "97 (Prime!)",
+    "87 (3 × 29)"
+   ],
+   "correctIndex": 2,
+   "explanation": "97 is prime! Trap non-primes: 51 = 3×17, 57 = 3×19, 87 = 3×29, 91 = 7×13, 111 = 3×37, 1101 = 3×367"
+  },
+  {
+   "id": "QT04",
+   "chapter": "Speed Tricks & Traps",
+   "title": "Divisibility by 7 & 11 Fast Check: Is 385 divisible by 7, and is 4,356 divisible by 11?",
+   "prompt": "Divisibility by 7 & 11 Fast Check: Is 385 divisible by 7, and is 4,356 divisible by 11?",
+   "formula": "÷7: (rest) − 2×(units) = 38 − 10 = 28 (÷7 ✓);  ÷11: |(sum of odd places) − (sum of even places)| = |9 − 9| = 0 (✓)",
+   "example": "",
+   "choices": [
+    "385 ÷ 7: 38 − 2(5) = 28 (Yes!);  4,356 ÷ 11: (4 + 5) − (3 + 6) = 0 (Yes!)",
+    "Neither is divisible",
+    "Only 385 is divisible",
+    "Only 4,356 is divisible"
+   ],
+   "correctIndex": 0,
+   "explanation": "÷7: (rest) − 2×(units) = 38 − 10 = 28 (÷7 ✓);  ÷11: |(sum of odd places) − (sum of even places)| = |9 − 9| = 0 (✓)"
+  },
+  {
+   "id": "QT05",
+   "chapter": "Speed Tricks & Traps",
+   "title": "Divisibility by 4, 6, and 9 Fast Check: For 27122365x4 to be divisible by 4, and 3ff1 to be divisible by 9:",
+   "prompt": "Divisibility by 4, 6, and 9 Fast Check: For 27122365x4 to be divisible by 4, and 3ff1 to be divisible by 9:",
+   "formula": "÷4 checks ONLY the last 2 digits (x4 → 24 ÷ 4); ÷9 checks digit sum (3 + 7 + 7 + 1 = 18 ÷ 9)",
+   "example": "",
+   "choices": [
+    "x = 2 (last two digits 24 ÷ 4);  f = 7 (digit sum 3 + 7 + 7 + 1 = 18 ÷ 9)",
+    "x = 3; f = 5",
+    "x = 5; f = 8",
+    "x = 1; f = 9"
+   ],
+   "correctIndex": 0,
+   "explanation": "÷4 checks ONLY the last 2 digits (x4 → 24 ÷ 4); ÷9 checks digit sum (3 + 7 + 7 + 1 = 18 ÷ 9)"
+  },
+  {
+   "id": "QT06",
+   "chapter": "Speed Tricks & Traps",
+   "title": "Qiyas-Only Currency & Calendar Traps: In Qiyas word problems, what are the default values for 1 Year and Riyal vs. Dollar?",
+   "prompt": "Qiyas-Only Currency & Calendar Traps: In Qiyas word problems, what are the default values for 1 Year and Riyal vs. Dollar?",
+   "formula": "Qiyas defaults: 1 year = 50 weeks (e.g., 20 SR/week × 50 = 1,000 SR/year), and watch Riyal vs. Dollar wording!",
+   "example": "",
+   "choices": [
+    "1 Year = 52 weeks; Dollar > Riyal",
+    "1 Year = 50 weeks (355 days); Riyal > Dollar in Qiyas numeric comparison traps unless converted",
+    "1 Year = 48 weeks",
+    "They are equal"
+   ],
+   "correctIndex": 1,
+   "explanation": "Qiyas defaults: 1 year = 50 weeks (e.g., 20 SR/week × 50 = 1,000 SR/year), and watch Riyal vs. Dollar wording!"
+  },
+  {
+   "id": "QT07",
+   "chapter": "Speed Tricks & Traps",
+   "title": "Handwritten Sheet Geometry Gem: Circle inside a square vs. Square inside a circle — shaded area formulas for radius r:",
+   "prompt": "Handwritten Sheet Geometry Gem: Circle inside a square vs. Square inside a circle — shaded area formulas for radius r:",
+   "formula": "Circle in square = (2r)² − πr² = r²(4 − π); Square in circle = πr² − ½(2r)² = r²(π − 2)",
+   "example": "",
+   "choices": [
+    "Circle in square: r²(4 − π);  Square in circle: r²(π − 2)",
+    "Circle in square: r²(π − 2);  Square in circle: r²(4 − π)",
+    "Both equal πr² − r²",
+    "Both equal 2πr − 4r"
+   ],
+   "correctIndex": 0,
+   "explanation": "Circle in square = (2r)² − πr² = r²(4 − π); Square in circle = πr² − ½(2r)² = r²(π − 2)"
+  },
+  {
+   "id": "QT08",
+   "chapter": "Speed Tricks & Traps",
+   "title": "Handwritten Sheet Trick: Doubling 2¹⁰ vs. Halving 2¹⁰ — what happens to the exponent?",
+   "prompt": "Handwritten Sheet Trick: Doubling 2¹⁰ vs. Halving 2¹⁰ — what happens to the exponent?",
+   "formula": "Double of 2ⁿ = 2 × 2ⁿ = 2ⁿ⁺¹ (+1 to exponent); Half of 2ⁿ = 2ⁿ ÷ 2 = 2ⁿ⁻¹ (−1 from exponent)",
+   "example": "",
+   "choices": [
+    "Double = 2²⁰; Half = 2⁵",
+    "Double = 2¹¹ (+1 to exponent); Half = 2⁹ (−1 from exponent)",
+    "Double = 4¹⁰; Half = 1¹⁰",
+    "Double = 2¹²; Half = 2⁸"
+   ],
+   "correctIndex": 1,
+   "explanation": "Double of 2ⁿ = 2 × 2ⁿ = 2ⁿ⁺¹ (+1 to exponent); Half of 2ⁿ = 2ⁿ ÷ 2 = 2ⁿ⁻¹ (−1 from exponent)"
+  },
+  {
+   "id": "QT09",
+   "chapter": "Speed Tricks & Traps",
+   "title": "Handwritten Sheet Sequence Trick: Sum of an arithmetic sequence with n terms from first term a₁ to last term aₙ =",
+   "prompt": "Handwritten Sheet Sequence Trick: Sum of an arithmetic sequence with n terms from first term a₁ to last term aₙ =",
+   "formula": "Sum = (n ÷ 2) × (first term + last term) — works for ANY evenly spaced sequence!",
+   "example": "",
+   "choices": [
+    "n × (a₁ + aₙ)",
+    "(n ÷ 2) × (a₁ + aₙ)",
+    "(aₙ − a₁) ÷ 2",
+    "n² × a₁"
+   ],
+   "correctIndex": 1,
+   "explanation": "Sum = (n ÷ 2) × (first term + last term) — works for ANY evenly spaced sequence!"
+  },
+  {
+   "id": "EX01",
+   "chapter": "Core Formulas",
+   "title": "Al-Muaser Ex (Ch 0): Evaluate  5 + 7(11 − 8)² + 6 ÷ 3 − 4",
+   "prompt": "Al-Muaser Ex (Ch 0): Evaluate  5 + 7(11 − 8)² + 6 ÷ 3 − 4",
+   "formula": "66 — Brackets/Exponents: 7(9)=63; Division: 6÷3=2; Add/Sub left-to-right: 5 + 63 + 2 − 4 = 66",
+   "example": "",
+   "choices": [
+    "66",
+    "106",
+    "54",
+    "70"
+   ],
+   "correctIndex": 0,
+   "explanation": "66 — Brackets/Exponents: 7(9)=63; Division: 6÷3=2; Add/Sub left-to-right: 5 + 63 + 2 − 4 = 66"
+  },
+  {
+   "id": "EX02",
+   "chapter": "Core Formulas",
+   "title": "Al-Muaser Ex (Ch 0): Find the sum of  44 + 55 + 66 + 77 + 88 + 99",
+   "prompt": "Al-Muaser Ex (Ch 0): Find the sum of  44 + 55 + 66 + 77 + 88 + 99",
+   "formula": "429 — Factor out 11: 11 × (4 + 5 + 6 + 7 + 8 + 9) = 11 × 39 = 429",
+   "example": "",
+   "choices": [
+    "390",
+    "429 (factor out 11: 11 × (4+5+6+7+8+9) = 11 × 39)",
+    "440",
+    "418"
+   ],
+   "correctIndex": 1,
+   "explanation": "429 — Factor out 11: 11 × (4 + 5 + 6 + 7 + 8 + 9) = 11 × 39 = 429"
+  },
+  {
+   "id": "EX03",
+   "chapter": "Core Formulas",
+   "title": "Al-Muaser Ex (Ch 0): What is the tens digit of  3475 × 6132 ?",
+   "prompt": "Al-Muaser Ex (Ch 0): What is the tens digit of  3475 × 6132 ?",
+   "formula": "0 — Multiply only the tens & units digits: 75 × 32 = 2,400 → tens digit is 0",
+   "example": "",
+   "choices": [
+    "3",
+    "7",
+    "9",
+    "0 (multiply last two digits: 75 × 32 = 2400 → tens digit is 0)"
+   ],
+   "correctIndex": 3,
+   "explanation": "0 — Multiply only the tens & units digits: 75 × 32 = 2,400 → tens digit is 0"
+  },
+  {
+   "id": "EX04",
+   "chapter": "Core Formulas",
+   "title": "Al-Muaser Ex (Ch 0): In the sequence 5, 6, 7, ..., 25, compare Value 1: sum of odds  vs.  Value 2: sum of evens.",
+   "prompt": "Al-Muaser Ex (Ch 0): In the sequence 5, 6, 7, ..., 25, compare Value 1: sum of odds  vs.  Value 2: sum of evens.",
+   "formula": "Value 1 is greater — sequence starts at odd (5) and ends at odd (25), so there is an extra odd number!",
+   "example": "",
+   "choices": [
+    "Value 1 is greater (starts AND ends on odd 25)",
+    "Value 2 is greater",
+    "Equal",
+    "Insufficient"
+   ],
+   "correctIndex": 0,
+   "explanation": "Value 1 is greater — sequence starts at odd (5) and ends at odd (25), so there is an extra odd number!"
+  },
+  {
+   "id": "EX05",
+   "chapter": "Core Formulas",
+   "title": "Al-Muaser Ex (Ch 0): How many integers are there FROM 3.5 TO 41.5 ?",
+   "prompt": "Al-Muaser Ex (Ch 0): How many integers are there FROM 3.5 TO 41.5 ?",
+   "formula": "38 — First integer is 4, last integer is 41 → 41 − 4 + 1 = 38",
+   "example": "",
+   "choices": [
+    "37",
+    "38 (integers from 4 to 41 inclusive: 41 − 4 + 1 = 38)",
+    "39",
+    "36"
+   ],
+   "correctIndex": 1,
+   "explanation": "38 — First integer is 4, last integer is 41 → 41 − 4 + 1 = 38"
+  },
+  {
+   "id": "EX06",
+   "chapter": "Core Formulas",
+   "title": "Al-Muaser Ex (Ch 0): A league has 16 players, and each player plays 3 matches against each opponent. Total matches =",
+   "prompt": "Al-Muaser Ex (Ch 0): A league has 16 players, and each player plays 3 matches against each opponent. Total matches =",
+   "formula": "360 matches — Pairs = 16 × 15 ÷ 2 = 120; multiply by 3 meetings = 360",
+   "example": "",
+   "choices": [
+    "120",
+    "240",
+    "360  [16 × 15 ÷ 2 × 3 = 120 × 3]",
+    "480"
+   ],
+   "correctIndex": 2,
+   "explanation": "360 matches — Pairs = 16 × 15 ÷ 2 = 120; multiply by 3 meetings = 360"
+  },
+  {
+   "id": "EX07",
+   "chapter": "Core Formulas",
+   "title": "Al-Muaser Ex (Ch 0): Waleed paints a room in 2 hours, his friend in 3 hours. Together, how many MINUTES do they take?",
+   "prompt": "Al-Muaser Ex (Ch 0): Waleed paints a room in 2 hours, his friend in 3 hours. Together, how many MINUTES do they take?",
+   "formula": "72 minutes — Time = (2 × 3) ÷ (2 + 3) = 6/5 hours = 1.2 × 60 = 72 minutes",
+   "example": "",
+   "choices": [
+    "60 minutes",
+    "72 minutes  [1/t = 1/2 + 1/3 = 5/6 → t = 6/5 hrs × 60 = 72 min]",
+    "90 minutes",
+    "150 minutes"
+   ],
+   "correctIndex": 1,
+   "explanation": "72 minutes — Time = (2 × 3) ÷ (2 + 3) = 6/5 hours = 1.2 × 60 = 72 minutes"
+  },
+  {
+   "id": "EX08",
+   "chapter": "Core Formulas",
+   "title": "Al-Muaser Ex (Ch 0): A road is 1 km long with signs placed every 50 m (including start). How many signs are there?",
+   "prompt": "Al-Muaser Ex (Ch 0): A road is 1 km long with signs placed every 50 m (including start). How many signs are there?",
+   "formula": "21 signs (Note: Al-Muaser's text wrote 1000÷50 = 20 without start sign, or 21 with start sign — always check if start sign is included!)",
+   "example": "",
+   "choices": [
+    "19",
+    "20",
+    "21  [1000 ÷ 50 + 1 = 21 signs]",
+    "50"
+   ],
+   "correctIndex": 2,
+   "explanation": "21 signs (Note: Al-Muaser's text wrote 1000÷50 = 20 without start sign, or 21 with start sign — always check if start sign is included!)"
+  },
+  {
+   "id": "EX09",
+   "chapter": "Core Formulas",
+   "title": "Al-Muaser Ex (Ch 0): If the time is 9:20, what is the angle between the hour and minute hands?",
+   "prompt": "Al-Muaser Ex (Ch 0): If the time is 9:20, what is the angle between the hour and minute hands?",
+   "formula": "160° — |30(9) − 5.5(20)| = |270 − 110| = 160°",
+   "example": "",
+   "choices": [
+    "150°",
+    "160°  [|9×30 − 20×5.5| = |270 − 110| = 160°]",
+    "170°",
+    "140°"
+   ],
+   "correctIndex": 1,
+   "explanation": "160° — |30(9) − 5.5(20)| = |270 − 110| = 160°"
+  },
+  {
+   "id": "EX10",
+   "chapter": "Core Formulas",
+   "title": "Al-Muaser Ex (Ch 0): A box has red (x/10), black (x/5), and yellow (1/10) balls. Find x.",
+   "prompt": "Al-Muaser Ex (Ch 0): A box has red (x/10), black (x/5), and yellow (1/10) balls. Find x.",
+   "formula": "3 — Total probability = 1 → (x + 2x + 1) ÷ 10 = 1 → 3x = 9 → x = 3",
+   "example": "",
+   "choices": [
+    "1",
+    "2",
+    "3  [(x + 2x + 1)/10 = 1 → 3x + 1 = 10 → x = 3]",
+    "4"
+   ],
+   "correctIndex": 2,
+   "explanation": "3 — Total probability = 1 → (x + 2x + 1) ÷ 10 = 1 → 3x = 9 → x = 3"
+  },
+  {
+   "id": "EX11",
+   "chapter": "Core Formulas",
+   "title": "Al-Muaser Ex (Ch 0): The mode of 8, 8, x, 9, 9, 9 is 9, and their sum is 62. Find x.",
+   "prompt": "Al-Muaser Ex (Ch 0): The mode of 8, 8, x, 9, 9, 9 is 9, and their sum is 62. Find x.",
+   "formula": "19 — Sum of the five known numbers = 43 → x = 62 − 43 = 19",
+   "example": "",
+   "choices": [
+    "17",
+    "18",
+    "19  [8 + 8 + 9 + 9 + 9 = 43 → 62 − 43 = 19]",
+    "20"
+   ],
+   "correctIndex": 2,
+   "explanation": "19 — Sum of the five known numbers = 43 → x = 62 − 43 = 19"
+  },
+  {
+   "id": "EX12",
+   "chapter": "Core Formulas",
+   "title": "Al-Muaser Ex (Ch 0): A man gave his sister ¼ of his money, then lost ½ of the remainder, leaving 3 SR. Total initially?",
+   "prompt": "Al-Muaser Ex (Ch 0): A man gave his sister ¼ of his money, then lost ½ of the remainder, leaving 3 SR. Total initially?",
+   "formula": "8 SR — Test options! ¼ of 8 = 2 (remainder 6); ½ of 6 = 3 left!",
+   "example": "",
+   "choices": [
+    "8 SR  [¼ of 8 = 2 left 6; ½ of 6 = 3 left 3]",
+    "9 SR",
+    "10 SR",
+    "12 SR"
+   ],
+   "correctIndex": 0,
+   "explanation": "8 SR — Test options! ¼ of 8 = 2 (remainder 6); ½ of 6 = 3 left!"
+  },
+  {
+   "id": "EX13",
+   "chapter": "Core Formulas",
+   "title": "Al-Muaser Ex (Ch 0): Suleiman earns 500 SR more than Mohammed, who earns 700 SR less than Khalid (6,500 SR). Suleiman's salary?",
+   "prompt": "Al-Muaser Ex (Ch 0): Suleiman earns 500 SR more than Mohammed, who earns 700 SR less than Khalid (6,500 SR). Suleiman's salary?",
+   "formula": "6,300 SR — Mohammed = 6,500 − 700 = 5,800; Suleiman = 5,800 + 500 = 6,300",
+   "example": "",
+   "choices": [
+    "6,000 SR",
+    "6,300 SR  [Mohammed = 6500 − 700 = 5800; Suleiman = 5800 + 500 = 6300]",
+    "6,700 SR",
+    "7,700 SR"
+   ],
+   "correctIndex": 1,
+   "explanation": "6,300 SR — Mohammed = 6,500 − 700 = 5,800; Suleiman = 5,800 + 500 = 6,300"
+  },
+  {
+   "id": "EX14",
+   "chapter": "Core Formulas",
+   "title": "Al-Muaser Ex (Ch 0): If y > 1 and 0 < x < 1, which expression is GREATEST: y/x, x/y, (x/y)², or (y/x)²?",
+   "prompt": "Al-Muaser Ex (Ch 0): If y > 1 and 0 < x < 1, which expression is GREATEST: y/x, x/y, (x/y)², or (y/x)²?",
+   "formula": "(y/x)² — Plug in y = 2, x = ½: y/x = 4, and (y/x)² = 16!",
+   "example": "",
+   "choices": [
+    "y/x",
+    "x/y",
+    "(x/y)²",
+    "(y/x)²  [Test y=2, x=½ → (2 ÷ ½)² = 4² = 16]"
+   ],
+   "correctIndex": 3,
+   "explanation": "(y/x)² — Plug in y = 2, x = ½: y/x = 4, and (y/x)² = 16!"
+  },
+  {
+   "id": "EX15",
+   "chapter": "Core Formulas",
+   "title": "Al-Muaser Ex (Ch 0): If x + y = 5 and xy = 1, find x² + y².",
+   "prompt": "Al-Muaser Ex (Ch 0): If x + y = 5 and xy = 1, find x² + y².",
+   "formula": "23 — Use (x + y)² = x² + 2xy + y² → 25 = x² + 2(1) + y² → x² + y² = 23",
+   "example": "",
+   "choices": [
+    "25",
+    "24",
+    "23  [(x + y)² − 2xy = 25 − 2 = 23]",
+    "21"
+   ],
+   "correctIndex": 2,
+   "explanation": "23 — Use (x + y)² = x² + 2xy + y² → 25 = x² + 2(1) + y² → x² + y² = 23"
+  },
+  {
+   "id": "EX16",
+   "chapter": "Core Formulas",
+   "title": "Al-Muaser Ex (Ch 0): 3 lamps flash every 3, 8, and 12 hours. How many times do they flash together within 80 hours?",
+   "prompt": "Al-Muaser Ex (Ch 0): 3 lamps flash every 3, 8, and 12 hours. How many times do they flash together within 80 hours?",
+   "formula": "3 times — LCM(3, 8, 12) = 24 hours → within 80 hours they meet at 24h, 48h, and 72h (3 times)",
+   "example": "",
+   "choices": [
+    "2 times",
+    "3 times  [LCM(3, 8, 12) = 24 hrs → 80 ÷ 24 = 3.33 → 3 times]",
+    "4 times",
+    "6 times"
+   ],
+   "correctIndex": 1,
+   "explanation": "3 times — LCM(3, 8, 12) = 24 hours → within 80 hours they meet at 24h, 48h, and 72h (3 times)"
+  },
+  {
+   "id": "EX17",
+   "chapter": "Core Formulas",
+   "title": "Al-Muaser Ex (Ch 1): Compare Value 1: 0.2 × 0.2 × 0.002   vs.   Value 2: 0.0000008",
+   "prompt": "Al-Muaser Ex (Ch 1): Compare Value 1: 0.2 × 0.2 × 0.002   vs.   Value 2: 0.0000008",
+   "formula": "Value 1 is greater — 2×2×2 = 8 with 5 decimal places = 0.00008 (100× larger than 0.0000008)",
+   "example": "",
+   "choices": [
+    "Value 1 is greater (0.0000800 > 0.0000008)",
+    "Value 2 is greater",
+    "Equal",
+    "Insufficient"
+   ],
+   "correctIndex": 0,
+   "explanation": "Value 1 is greater — 2×2×2 = 8 with 5 decimal places = 0.00008 (100× larger than 0.0000008)"
+  },
+  {
+   "id": "EX18",
+   "chapter": "Core Formulas",
+   "title": "Al-Muaser Ex (Ch 1): Approximate  (3.87 × 1.004) ÷ 2.011",
+   "prompt": "Al-Muaser Ex (Ch 1): Approximate  (3.87 × 1.004) ÷ 2.011",
+   "formula": "2 — Round to clean whole numbers: (4 × 1) ÷ 2 = 2",
+   "example": "",
+   "choices": [
+    "1",
+    "2  [(4 × 1) ÷ 2 = 2]",
+    "3",
+    "4"
+   ],
+   "correctIndex": 1,
+   "explanation": "2 — Round to clean whole numbers: (4 × 1) ÷ 2 = 2"
+  },
+  {
+   "id": "EX19",
+   "chapter": "Core Formulas",
+   "title": "Al-Muaser Ex (Ch 1): Simplify  (4√18 − √8) ÷ 5√2",
+   "prompt": "Al-Muaser Ex (Ch 1): Simplify  (4√18 − √8) ÷ 5√2",
+   "formula": "2 — 4√(9×2) − √(4×2) = 12√2 − 2√2 = 10√2; divide by 5√2 = 2",
+   "example": "",
+   "choices": [
+    "1",
+    "2  [(12√2 − 2√2) ÷ 5√2 = 10√2 ÷ 5√2 = 2]",
+    "5",
+    "√2"
+   ],
+   "correctIndex": 1,
+   "explanation": "2 — 4√(9×2) − √(4×2) = 12√2 − 2√2 = 10√2; divide by 5√2 = 2"
+  },
+  {
+   "id": "EX20",
+   "chapter": "Core Formulas",
+   "title": "Al-Muaser Ex (Ch 1): Rationalize and simplify  6 ÷ (√2 − 1)",
+   "prompt": "Al-Muaser Ex (Ch 1): Rationalize and simplify  6 ÷ (√2 − 1)",
+   "formula": "6√2 + 6 — Multiply by conjugate (√2 + 1): denominator becomes 2 − 1 = 1",
+   "example": "",
+   "choices": [
+    "6√2 − 6",
+    "6√2 + 6  [multiply top & bottom by (√2 + 1) → 6(√2 + 1) ÷ (2 − 1)]",
+    "3√2 + 3",
+    "6√2"
+   ],
+   "correctIndex": 1,
+   "explanation": "6√2 + 6 — Multiply by conjugate (√2 + 1): denominator becomes 2 − 1 = 1"
+  },
+  {
+   "id": "EX21",
+   "chapter": "Core Formulas",
+   "title": "Al-Muaser Ex (Ch 1): Compare Value 1: ∛(9⁹)   vs.   Value 2: ⁵√(4²⁵)",
+   "prompt": "Al-Muaser Ex (Ch 1): Compare Value 1: ∛(9⁹)   vs.   Value 2: ⁵√(4²⁵)",
+   "formula": "Value 2 is greater — 9^(9/3) = 9³ = 729; 4^(25/5) = 4⁵ = 1024",
+   "example": "",
+   "choices": [
+    "Value 1 is greater",
+    "Value 2 is greater (9³ = 729  vs.  4⁵ = 1024)",
+    "Equal",
+    "Insufficient"
+   ],
+   "correctIndex": 1,
+   "explanation": "Value 2 is greater — 9^(9/3) = 9³ = 729; 4^(25/5) = 4⁵ = 1024"
+  },
+  {
+   "id": "EX22",
+   "chapter": "Core Formulas",
+   "title": "Al-Muaser Ex (Ch 1): If 3^(x + 1) = 7^(x + 1), what is the value of  1 ÷ (x + 5) ?",
+   "prompt": "Al-Muaser Ex (Ch 1): If 3^(x + 1) = 7^(x + 1), what is the value of  1 ÷ (x + 5) ?",
+   "formula": "1/4 — Different bases with equal exponents means exponent = 0 → x = −1 → 1 ÷ 4",
+   "example": "",
+   "choices": [
+    "1/6",
+    "1/4  [x + 1 = 0 → x = −1 → 1 ÷ (−1 + 5) = 1/4]",
+    "1/5",
+    "−1"
+   ],
+   "correctIndex": 1,
+   "explanation": "1/4 — Different bases with equal exponents means exponent = 0 → x = −1 → 1 ÷ 4"
+  },
+  {
+   "id": "EX23",
+   "chapter": "Core Formulas",
+   "title": "Al-Muaser Ex (Ch 1): Evaluate  (−2)² × (−2)³ + (−3)⁴ ÷ (−3)³",
+   "prompt": "Al-Muaser Ex (Ch 1): Evaluate  (−2)² × (−2)³ + (−3)⁴ ÷ (−3)³",
+   "formula": "−35 — Add powers when multiplying (−2)⁵ = −32; subtract powers when dividing (−3)¹ = −3",
+   "example": "",
+   "choices": [
+    "35",
+    "−35  [(−2)⁵ + (−3)¹ = −32 − 3 = −35]",
+    "−29",
+    "29"
+   ],
+   "correctIndex": 1,
+   "explanation": "−35 — Add powers when multiplying (−2)⁵ = −32; subtract powers when dividing (−3)¹ = −3"
+  },
+  {
+   "id": "EX24",
+   "chapter": "Core Formulas",
+   "title": "Al-Muaser Ex (Ch 1): A car leaves at 90 km/h; 1 hour later a second car leaves at 120 km/h. Hours for 2nd car to catch up?",
+   "prompt": "Al-Muaser Ex (Ch 1): A car leaves at 90 km/h; 1 hour later a second car leaves at 120 km/h. Hours for 2nd car to catch up?",
+   "formula": "3 hours — Catch-up time = (90 × 1) ÷ (120 − 90) = 3 hours",
+   "example": "",
+   "choices": [
+    "2 hours",
+    "3 hours  [(90 × 1) ÷ (120 − 90) = 90 ÷ 30 = 3 hours]",
+    "4 hours",
+    "2.5 hours"
+   ],
+   "correctIndex": 1,
+   "explanation": "3 hours — Catch-up time = (90 × 1) ÷ (120 − 90) = 3 hours"
+  },
+  {
+   "id": "EX25",
+   "chapter": "Core Formulas",
+   "title": "Al-Muaser Ex (Ch 1): A car travels at 44 km/h with wheel radius 0.7 m. How many turns does the wheel make in 1 hour? (π = 22/7)",
+   "prompt": "Al-Muaser Ex (Ch 1): A car travels at 44 km/h with wheel radius 0.7 m. How many turns does the wheel make in 1 hour? (π = 22/7)",
+   "formula": "10,000 turns — 44 km = 44,000 m; circumference = 2 × (22/7) × 0.7 = 4.4 m → 44,000 ÷ 4.4 = 10,000",
+   "example": "",
+   "choices": [
+    "1,000",
+    "10,000  [44,000 m ÷ (2 × 22/7 × 0.7) = 44,000 ÷ 4.4 = 10,000]",
+    "100,000",
+    "4,400"
+   ],
+   "correctIndex": 1,
+   "explanation": "10,000 turns — 44 km = 44,000 m; circumference = 2 × (22/7) × 0.7 = 4.4 m → 44,000 ÷ 4.4 = 10,000"
+  },
+  {
+   "id": "EX26",
+   "chapter": "Core Formulas",
+   "title": "Al-Muaser Ex (Ch 2): What percentage is 1 cm out of 2 meters?",
+   "prompt": "Al-Muaser Ex (Ch 2): What percentage is 1 cm out of 2 meters?",
+   "formula": "0.5% (½%) — Convert 2 m = 200 cm first! 1 ÷ 200 × 100 = 0.5%",
+   "example": "",
+   "choices": [
+    "0.5% (½%)  [1 cm ÷ 200 cm × 100 = 0.5%]",
+    "1%",
+    "2%",
+    "5%"
+   ],
+   "correctIndex": 0,
+   "explanation": "0.5% (½%) — Convert 2 m = 200 cm first! 1 ÷ 200 × 100 = 0.5%"
+  },
+  {
+   "id": "EX27",
+   "chapter": "Core Formulas",
+   "title": "Al-Muaser Ex (Ch 2): 12 people have food for 10 days. If 3 more people join, how long will the food last?",
+   "prompt": "Al-Muaser Ex (Ch 2): 12 people have food for 10 days. If 3 more people join, how long will the food last?",
+   "formula": "8 days — More people = fewer days (Inverse): 12 × 10 ÷ 15 = 8 days",
+   "example": "",
+   "choices": [
+    "12.5 days",
+    "8 days  [Inverse proportion: (12 × 10) ÷ 15 = 120 ÷ 15 = 8 days]",
+    "7 days",
+    "9 days"
+   ],
+   "correctIndex": 1,
+   "explanation": "8 days — More people = fewer days (Inverse): 12 × 10 ÷ 15 = 8 days"
+  },
+  {
+   "id": "EX28",
+   "chapter": "Core Formulas",
+   "title": "Al-Muaser Ex (Ch 2): Group mean weight is 50 kg. Adding a 62 kg child raises the mean to 52 kg. How many children initially?",
+   "prompt": "Al-Muaser Ex (Ch 2): Group mean weight is 50 kg. Adding a 62 kg child raises the mean to 52 kg. How many children initially?",
+   "formula": "5 children — Each of the x children gains 2 kg from the 10 kg surplus (62 − 52 = 10 → 10 ÷ 2 = 5)",
+   "example": "",
+   "choices": [
+    "4",
+    "5  [50x + 62 = 52(x + 1) → 2x = 10 → x = 5]",
+    "6",
+    "7"
+   ],
+   "correctIndex": 1,
+   "explanation": "5 children — Each of the x children gains 2 kg from the 10 kg surplus (62 − 52 = 10 → 10 ÷ 2 = 5)"
+  },
+  {
+   "id": "EX29",
+   "chapter": "Core Formulas",
+   "title": "Al-Muaser Ex (Ch 3): A rhombus has side 10 cm and one diagonal 12 cm. Find the length of the OTHER diagonal.",
+   "prompt": "Al-Muaser Ex (Ch 3): A rhombus has side 10 cm and one diagonal 12 cm. Find the length of the OTHER diagonal.",
+   "formula": "16 cm — Diagonals bisect at 90°: half-diagonal = 6, hypotenuse = 10 → other half = 8 → full = 16 cm",
+   "example": "",
+   "choices": [
+    "8 cm",
+    "16 cm  [Half-diagonals form (6, 8, 10) right triangle → 8 × 2 = 16 cm]",
+    "20 cm",
+    "14 cm"
+   ],
+   "correctIndex": 1,
+   "explanation": "16 cm — Diagonals bisect at 90°: half-diagonal = 6, hypotenuse = 10 → other half = 8 → full = 16 cm"
+  },
+  {
+   "id": "EX30",
+   "chapter": "Core Formulas",
+   "title": "Al-Muaser Ex (Ch 3): Five identical squares side-by-side form a rectangle of perimeter 72. Find the side of one square.",
+   "prompt": "Al-Muaser Ex (Ch 3): Five identical squares side-by-side form a rectangle of perimeter 72. Find the side of one square.",
+   "formula": "6 — A 1 × 5 strip of squares has 5 + 5 + 1 + 1 = 12 outer edges → 72 ÷ 12 = 6",
+   "example": "",
+   "choices": [
+    "4",
+    "6  [Outer perimeter = 12 square sides → 72 ÷ 12 = 6]",
+    "8",
+    "9"
+   ],
+   "correctIndex": 1,
+   "explanation": "6 — A 1 × 5 strip of squares has 5 + 5 + 1 + 1 = 12 outer edges → 72 ÷ 12 = 6"
+  },
+  {
+   "id": "EX31",
+   "chapter": "Core Formulas",
+   "title": "Al-Muaser Ex (Ch 3): A regular hexagon and a circle both have diameter (long diagonal) = 8. Compare Circle circumference vs. Hexagon perimeter.",
+   "prompt": "Al-Muaser Ex (Ch 3): A regular hexagon and a circle both have diameter (long diagonal) = 8. Compare Circle circumference vs. Hexagon perimeter.",
+   "formula": "Circle circumference is greater — Hexagon side = ½(8) = 4 → Perimeter = 24; Circle = 8 × 3.14 = 25.12",
+   "example": "",
+   "choices": [
+    "Circle circumference is greater (8π ≈ 25.12  vs.  6 × 4 = 24)",
+    "Hexagon perimeter is greater",
+    "Equal",
+    "Insufficient"
+   ],
+   "correctIndex": 0,
+   "explanation": "Circle circumference is greater — Hexagon side = ½(8) = 4 → Perimeter = 24; Circle = 8 × 3.14 = 25.12"
+  },
+  {
+   "id": "EX32",
+   "chapter": "Core Formulas",
+   "title": "Al-Muaser Ex (Ch 3): Compare Value 1: Volume of a 2 cm cube  vs.  Value 2: Volume of 60 small cubes of edge 0.5 cm.",
+   "prompt": "Al-Muaser Ex (Ch 3): Compare Value 1: Volume of a 2 cm cube  vs.  Value 2: Volume of 60 small cubes of edge 0.5 cm.",
+   "formula": "Value 1 is greater — Big cube = 2³ = 8 cm³; 60 small cubes = 60 × (½)³ = 60 ÷ 8 = 7.5 cm³",
+   "example": "",
+   "choices": [
+    "Value 1 is greater (8 cm³  vs.  60 × 0.125 = 7.5 cm³)",
+    "Value 2 is greater",
+    "Equal",
+    "Insufficient"
+   ],
+   "correctIndex": 0,
+   "explanation": "Value 1 is greater — Big cube = 2³ = 8 cm³; 60 small cubes = 60 × (½)³ = 60 ÷ 8 = 7.5 cm³"
+  },
+  {
+   "id": "QV01",
+   "chapter": "Speed Tricks & Traps",
+   "title": "What is the 'Mean' (Average) of a set of numbers?",
+   "prompt": "Math Vocab: What is the 'Mean' (Average) of a set of numbers?",
+   "formula": "Sum of values divided by count of values (Mean = Sum ÷ Count)",
+   "example": "",
+   "choices": [
+    "Middle number when sorted",
+    "Most frequent number",
+    "Sum of values divided by count of values",
+    "Largest minus smallest value"
+   ],
+   "correctIndex": 2,
+   "explanation": "Sum of values divided by count of values (Mean = Sum ÷ Count)"
+  },
+  {
+   "id": "QV02",
+   "chapter": "Speed Tricks & Traps",
+   "title": "What is the 'Median' of a set of numbers?",
+   "prompt": "Math Vocab: What is the 'Median' of a set of numbers?",
+   "formula": "Middle value after sorting in order (average of the two middle numbers if count is even)",
+   "example": "",
+   "choices": [
+    "Sum divided by count",
+    "Middle value after sorting in order",
+    "Most repeated number",
+    "Difference between max and min"
+   ],
+   "correctIndex": 1,
+   "explanation": "Middle value after sorting in order (average of the two middle numbers if count is even)"
+  },
+  {
+   "id": "QV03",
+   "chapter": "Speed Tricks & Traps",
+   "title": "What is the 'Mode' of a data set?",
+   "prompt": "Math Vocab: What is the 'Mode' of a data set?",
+   "formula": "Most frequently occurring value",
+   "example": "",
+   "choices": [
+    "Most frequently occurring value",
+    "Average of all values",
+    "Middle value",
+    "Range divided by 2"
+   ],
+   "correctIndex": 0,
+   "explanation": "Most frequently occurring value"
+  },
+  {
+   "id": "QV04",
+   "chapter": "Speed Tricks & Traps",
+   "title": "What is the 'Range' of a set of numbers?",
+   "prompt": "Math Vocab: What is the 'Range' of a set of numbers?",
+   "formula": "Largest value − Smallest value",
+   "example": "",
+   "choices": [
+    "Largest value + Smallest value",
+    "Largest value − Smallest value",
+    "Mean − Median",
+    "Sum ÷ Count"
+   ],
+   "correctIndex": 1,
+   "explanation": "Largest value − Smallest value"
+  },
+  {
+   "id": "QV05",
+   "chapter": "Geometry",
+   "title": "Geometry Vocab: 'Supplementary angles' are two angles whose sum is:",
+   "prompt": "Geometry Vocab: 'Supplementary angles' are two angles whose sum is:",
+   "formula": "180° (Straight line = 180°; Complementary = 90°)",
+   "example": "",
+   "choices": [
+    "90°",
+    "180°",
+    "270°",
+    "360°"
+   ],
+   "correctIndex": 1,
+   "explanation": "180° (Straight line = 180°; Complementary = 90°)"
+  },
+  {
+   "id": "QV06",
+   "chapter": "Geometry",
+   "title": "Geometry Vocab: 'Complementary angles' are two angles whose sum is:",
+   "prompt": "Geometry Vocab: 'Complementary angles' are two angles whose sum is:",
+   "formula": "90° (Right angle = 90°; Supplementary = 180°)",
+   "example": "",
+   "choices": [
+    "90°",
+    "180°",
+    "60°",
+    "360°"
+   ],
+   "correctIndex": 0,
+   "explanation": "90° (Right angle = 90°; Supplementary = 180°)"
+  },
+  {
+   "id": "QV07",
+   "chapter": "Geometry",
+   "title": "Geometry Vocab: An 'Isosceles triangle' has:",
+   "prompt": "Geometry Vocab: An 'Isosceles triangle' has:",
+   "formula": "At least 2 equal sides and 2 equal opposite base angles",
+   "example": "",
+   "choices": [
+    "All 3 sides equal",
+    "At least 2 equal sides and 2 equal base angles",
+    "One 90° angle always",
+    "No equal sides"
+   ],
+   "correctIndex": 1,
+   "explanation": "At least 2 equal sides and 2 equal opposite base angles"
+  },
+  {
+   "id": "QV08",
+   "chapter": "Geometry",
+   "title": "Geometry Vocab: An 'Equilateral triangle' has:",
+   "prompt": "Geometry Vocab: An 'Equilateral triangle' has:",
+   "formula": "3 equal sides and each interior angle = 60°",
+   "example": "",
+   "choices": [
+    "3 equal sides and each angle = 60°",
+    "2 equal sides and one 90° angle",
+    "3 equal sides and each angle = 90°",
+    "Angles of 30°, 60°, 90°"
+   ],
+   "correctIndex": 0,
+   "explanation": "3 equal sides and each interior angle = 60°"
+  },
+  {
+   "id": "QV09",
+   "chapter": "Geometry",
+   "title": "Geometry Vocab: 'Perimeter' vs. 'Circumference' — what is the difference?",
+   "prompt": "Geometry Vocab: 'Perimeter' vs. 'Circumference' — what is the difference?",
+   "formula": "Both measure outer boundary length (Circumference = 2πr = πd for circles)",
+   "example": "",
+   "choices": [
+    "Perimeter is area; Circumference is volume",
+    "Both measure total outer boundary length (Circumference is specifically for circles)",
+    "Circumference is half the diameter",
+    "Perimeter only applies to triangles"
+   ],
+   "correctIndex": 1,
+   "explanation": "Both measure outer boundary length (Circumference = 2πr = πd for circles)"
+  },
+  {
+   "id": "QV10",
+   "chapter": "Geometry",
+   "title": "Geometry Vocab: A line segment connecting two points on a circle WITHOUT necessarily passing through the center is a:",
+   "prompt": "Geometry Vocab: A line segment connecting two points on a circle WITHOUT necessarily passing through the center is a:",
+   "formula": "Chord (Diameter is the longest chord, passing through the center)",
+   "example": "",
+   "choices": [
+    "Radius",
+    "Tangent",
+    "Chord",
+    "Sector"
+   ],
+   "correctIndex": 2,
+   "explanation": "Chord (Diameter is the longest chord, passing through the center)"
+  },
+  {
+   "id": "QV11",
+   "chapter": "Geometry",
+   "title": "Geometry Vocab: A line that touches a circle at ONLY ONE point is called a:",
+   "prompt": "Geometry Vocab: A line that touches a circle at ONLY ONE point is called a:",
+   "formula": "Tangent (forms a 90° right angle with the radius at the point of contact)",
+   "example": "",
+   "choices": [
+    "Secant",
+    "Chord",
+    "Tangent (always perpendicular 90° to the radius at that point)",
+    "Arc"
+   ],
+   "correctIndex": 2,
+   "explanation": "Tangent (forms a 90° right angle with the radius at the point of contact)"
+  },
+  {
+   "id": "QV12",
+   "chapter": "Speed Tricks & Traps",
+   "title": "Arithmetic Vocab: In 17 ÷ 5 = 3 remainder 2, what is 3 called?",
+   "prompt": "Arithmetic Vocab: In 17 ÷ 5 = 3 remainder 2, what is 3 called?",
+   "formula": "Quotient (17 = Dividend, 5 = Divisor, 3 = Quotient, 2 = Remainder)",
+   "example": "",
+   "choices": [
+    "Divisor",
+    "Dividend",
+    "Quotient",
+    "Factor"
+   ],
+   "correctIndex": 2,
+   "explanation": "Quotient (17 = Dividend, 5 = Divisor, 3 = Quotient, 2 = Remainder)"
+  },
+  {
+   "id": "QV13",
+   "chapter": "Speed Tricks & Traps",
+   "title": "Arithmetic Vocab: Consecutive even (or odd) integers always differ by:",
+   "prompt": "Arithmetic Vocab: Consecutive even (or odd) integers always differ by:",
+   "formula": "2 (Write them as x, x+2, x+4 — both consecutive even AND consecutive odd jump by 2!)",
+   "example": "",
+   "choices": [
+    "1",
+    "2",
+    "3",
+    "0"
+   ],
+   "correctIndex": 1,
+   "explanation": "2 (Write them as x, x+2, x+4 — both consecutive even AND consecutive odd jump by 2!)"
+  },
+  {
+   "id": "QV14",
+   "chapter": "Geometry",
+   "title": "Geometry Vocab: A 'Bisector' (angle bisector or segment bisector) does what?",
+   "prompt": "Geometry Vocab: A 'Bisector' (angle bisector or segment bisector) does what?",
+   "formula": "Divides an angle or segment into 2 equal halves",
+   "example": "",
+   "choices": [
+    "Doubles the angle or length",
+    "Divides an angle or segment into 2 equal halves",
+    "Creates a 90° angle always",
+    "Connects opposite vertices"
+   ],
+   "correctIndex": 1,
+   "explanation": "Divides an angle or segment into 2 equal halves"
+  },
+  {
+   "id": "QG01",
+   "chapter": "Geometry",
+   "title": "Geometry Formula: Sum of interior angles of ANY polygon with n sides is:",
+   "prompt": "Geometry Formula: Sum of interior angles of ANY polygon with n sides is:",
+   "formula": "(n − 2) × 180° (Triangle = 180°, Quadrilateral = 360°, Pentagon = 540°, Hexagon = 720°)",
+   "example": "",
+   "choices": [
+    "n × 180°",
+    "(n − 2) × 180°",
+    "(n − 2) × 360°",
+    "360° ÷ n"
+   ],
+   "correctIndex": 1,
+   "explanation": "(n − 2) × 180° (Triangle = 180°, Quadrilateral = 360°, Pentagon = 540°, Hexagon = 720°)"
+  },
+  {
+   "id": "QG02",
+   "chapter": "Geometry",
+   "title": "Geometry Formula: Sum of EXTERIOR angles of ANY convex polygon (triangle, pentagon, octagon) is ALWAYS:",
+   "prompt": "Geometry Formula: Sum of EXTERIOR angles of ANY convex polygon (triangle, pentagon, octagon) is ALWAYS:",
+   "formula": "360° (Always 360° regardless of the number of sides!)",
+   "example": "",
+   "choices": [
+    "180°",
+    "360°",
+    "(n − 2) × 180°",
+    "540°"
+   ],
+   "correctIndex": 1,
+   "explanation": "360° (Always 360° regardless of the number of sides!)"
+  },
+  {
+   "id": "QG03",
+   "chapter": "Geometry",
+   "title": "Geometry Trick: Famous Pythagorean Triples to memorize for instant 5-second answers:",
+   "prompt": "Geometry Trick: Famous Pythagorean Triples to memorize for instant 5-second answers:",
+   "formula": "(3,4,5), (5,12,13), (6,8,10), (8,15,17), (7,24,25) — plus multiples like (9,12,15) and (15,20,25)",
+   "example": "",
+   "choices": [
+    "(3,4,5), (5,12,13), (6,8,10), (8,15,17), (7,24,25)",
+    "(2,3,4), (4,5,6), (5,6,7), (7,8,9)",
+    "(3,5,7), (6,9,12), (9,12,16)",
+    "(1,2,3), (4,7,9), (5,10,15)"
+   ],
+   "correctIndex": 0,
+   "explanation": "(3,4,5), (5,12,13), (6,8,10), (8,15,17), (7,24,25) — plus multiples like (9,12,15) and (15,20,25)"
+  },
+  {
+   "id": "QG04",
+   "chapter": "Geometry",
+   "title": "Geometry Trick: In a 30°–60°–90° right triangle with hypotenuse = 2x, what are the legs?",
+   "prompt": "Geometry Trick: In a 30°–60°–90° right triangle with hypotenuse = 2x, what are the legs?",
+   "formula": "Opposite 30° = x (half hypotenuse), Opposite 60° = x√3",
+   "example": "",
+   "choices": [
+    "Opposite 30° = x, Opposite 60° = x√3",
+    "Opposite 30° = x√2, Opposite 60° = x",
+    "Both legs = x√2",
+    "Opposite 30° = x√3, Opposite 60° = x"
+   ],
+   "correctIndex": 0,
+   "explanation": "Opposite 30° = x (half hypotenuse), Opposite 60° = x√3"
+  },
+  {
+   "id": "QG05",
+   "chapter": "Geometry",
+   "title": "Geometry Trick: In a 45°–45°–90° right triangle with legs = x, what is the hypotenuse?",
+   "prompt": "Geometry Trick: In a 45°–45°–90° right triangle with legs = x, what is the hypotenuse?",
+   "formula": "x√2 (And if hypotenuse = d, then each leg = d ÷ √2)",
+   "example": "",
+   "choices": [
+    "2x",
+    "x√2",
+    "x√3",
+    "x²"
+   ],
+   "correctIndex": 1,
+   "explanation": "x√2 (And if hypotenuse = d, then each leg = d ÷ √2)"
+  },
+  {
+   "id": "QG06",
+   "chapter": "Geometry",
+   "title": "Geometry Formula: Area of a Rhombus (or Square) using its two diagonals d₁ and d₂:",
+   "prompt": "Geometry Formula: Area of a Rhombus (or Square) using its two diagonals d₁ and d₂:",
+   "formula": "½ × d₁ × d₂ (Crucial when a square gives diagonal instead of side: Area = d² ÷ 2)",
+   "example": "",
+   "choices": [
+    "d₁ × d₂",
+    "½ × d₁ × d₂",
+    "2 × (d₁ + d₂)",
+    "(d₁ × d₂)²"
+   ],
+   "correctIndex": 1,
+   "explanation": "½ × d₁ × d₂ (Crucial when a square gives diagonal instead of side: Area = d² ÷ 2)"
+  },
+  {
+   "id": "QG07",
+   "chapter": "Geometry",
+   "title": "Geometry Formula: Area of a Trapezoid with parallel bases b₁, b₂ and height h:",
+   "prompt": "Geometry Formula: Area of a Trapezoid with parallel bases b₁, b₂ and height h:",
+   "formula": "½ × (b₁ + b₂) × h (Average of the two bases × height)",
+   "example": "",
+   "choices": [
+    "(b₁ × b₂) × h",
+    "½ × (b₁ + b₂) × h",
+    "(b₁ + b₂) × h",
+    "½ × (b₁ − b₂) × h"
+   ],
+   "correctIndex": 1,
+   "explanation": "½ × (b₁ + b₂) × h (Average of the two bases × height)"
+  },
+  {
+   "id": "QG08",
+   "chapter": "Geometry",
+   "title": "Geometry Trick: Triangle Inequality Rule — if two sides of a triangle are 5 and 9, the third side x MUST satisfy:",
+   "prompt": "Geometry Trick: Triangle Inequality Rule — if two sides of a triangle are 5 and 9, the third side x MUST satisfy:",
+   "formula": "4 < x < 14 (Difference < Third Side < Sum: 9−5 < x < 9+5)",
+   "example": "",
+   "choices": [
+    "4 < x < 14",
+    "5 < x < 9",
+    "4 ≤ x ≤ 14",
+    "x > 14"
+   ],
+   "correctIndex": 0,
+   "explanation": "4 < x < 14 (Difference < Third Side < Sum: 9−5 < x < 9+5)"
+  },
+  {
+   "id": "QG09",
+   "chapter": "Geometry",
+   "title": "Geometry Trick: An exterior angle of a triangle is ALWAYS equal to:",
+   "prompt": "Geometry Trick: An exterior angle of a triangle is ALWAYS equal to:",
+   "formula": "Sum of the two remote (non-adjacent) interior angles",
+   "example": "",
+   "choices": [
+    "180° minus the adjacent interior angle (which equals the sum of the 2 remote interior angles)",
+    "90°",
+    "Half of the opposite angle",
+    "360° minus the interior angle"
+   ],
+   "correctIndex": 0,
+   "explanation": "Sum of the two remote (non-adjacent) interior angles"
+  },
+  {
+   "id": "QG10",
+   "chapter": "Geometry",
+   "title": "Geometry Formula: Inscribed angle in a circle vs. Central angle subtending the same arc:",
+   "prompt": "Geometry Formula: Inscribed angle in a circle vs. Central angle subtending the same arc:",
+   "formula": "Inscribed angle = ½ × Central angle; any triangle inscribed on a diameter is a 90° right triangle",
+   "example": "",
+   "choices": [
+    "Inscribed angle = 2 × Central angle",
+    "Inscribed angle = ½ × Central angle (and an angle inscribed in a semicircle = 90°)",
+    "They are equal",
+    "Inscribed angle = 180° − Central angle"
+   ],
+   "correctIndex": 1,
+   "explanation": "Inscribed angle = ½ × Central angle; any triangle inscribed on a diameter is a 90° right triangle"
+  },
+  {
+   "id": "QG11",
+   "chapter": "Geometry",
+   "title": "Geometry Trick: If a circle of radius r is inscribed inside a square, what is the square's side length?",
+   "prompt": "Geometry Trick: If a circle of radius r is inscribed inside a square, what is the square's side length?",
+   "formula": "2r (Side of square = Diameter of inscribed circle; Shaded corners = (2r)² − πr²)",
+   "example": "",
+   "choices": [
+    "r",
+    "2r (the diameter)",
+    "r√2",
+    "πr"
+   ],
+   "correctIndex": 1,
+   "explanation": "2r (Side of square = Diameter of inscribed circle; Shaded corners = (2r)² − πr²)"
+  },
+  {
+   "id": "QG12",
+   "chapter": "Geometry",
+   "title": "Geometry Trick: If a square is inscribed inside a circle of radius r, what equals the circle's diameter (2r)?",
+   "prompt": "Geometry Trick: If a square is inscribed inside a circle of radius r, what equals the circle's diameter (2r)?",
+   "formula": "The diagonal of the square = 2r (so side = 2r ÷ √2 = r√2)",
+   "example": "",
+   "choices": [
+    "The side of the square",
+    "The diagonal of the square",
+    "Half the perimeter",
+    "The area of the square"
+   ],
+   "correctIndex": 1,
+   "explanation": "The diagonal of the square = 2r (so side = 2r ÷ √2 = r√2)"
+  },
+  {
+   "id": "QG13",
+   "chapter": "Geometry",
+   "title": "Geometry Trick: If you double (×2) the radius of a circle or side of a square, its AREA multiplies by:",
+   "prompt": "Geometry Trick: If you double (×2) the radius of a circle or side of a square, its AREA multiplies by:",
+   "formula": "4 (Perimeter scales by k, Area scales by k², Volume scales by k³)",
+   "example": "",
+   "choices": [
+    "2",
+    "4 (scale factor squared: k²)",
+    "8",
+    "2π"
+   ],
+   "correctIndex": 1,
+   "explanation": "4 (Perimeter scales by k, Area scales by k², Volume scales by k³)"
+  },
+  {
+   "id": "QA01",
+   "chapter": "Core Formulas",
+   "title": "Algebra Shortcut: Difference of Squares identity a² − b² = ?",
+   "prompt": "Algebra Shortcut: Difference of Squares identity a² − b² = ?",
+   "formula": "(a − b)(a + b) — e.g., if x² − y² = 16 and x + y = 2, then x − y = 16 ÷ 2 = 8",
+   "example": "",
+   "choices": [
+    "(a − b)²",
+    "(a − b)(a + b)",
+    "a² + 2ab + b²",
+    "(a + b)² − 2ab"
+   ],
+   "correctIndex": 1,
+   "explanation": "(a − b)(a + b) — e.g., if x² − y² = 16 and x + y = 2, then x − y = 16 ÷ 2 = 8"
+  },
+  {
+   "id": "QA02",
+   "chapter": "Core Formulas",
+   "title": "Algebra Shortcut: (a + b)² = a² + b² + 2ab. So if a + b = 7 and ab = 10, what is a² + b²?",
+   "prompt": "Algebra Shortcut: (a + b)² = a² + b² + 2ab. So if a + b = 7 and ab = 10, what is a² + b²?",
+   "formula": "29 — Formula: a² + b² = (a + b)² − 2ab",
+   "example": "",
+   "choices": [
+    "49",
+    "29 (7² − 2×10 = 49 − 20)",
+    "69",
+    "39"
+   ],
+   "correctIndex": 1,
+   "explanation": "29 — Formula: a² + b² = (a + b)² − 2ab"
+  },
+  {
+   "id": "QA03",
+   "chapter": "Core Formulas",
+   "title": "Percentage Shortcut: 'x% of y' compared to 'y% of x' (e.g., 76% of 45 vs. 45% of 76):",
+   "prompt": "Percentage Shortcut: 'x% of y' compared to 'y% of x' (e.g., 76% of 45 vs. 45% of 76):",
+   "formula": "They are ALWAYS EQUAL! (76/100 × 45 = 45/100 × 76)",
+   "example": "",
+   "choices": [
+    "First is always larger",
+    "Second is always larger",
+    "They are ALWAYS EQUAL (x% of y = y% of x)",
+    "Insufficient information"
+   ],
+   "correctIndex": 2,
+   "explanation": "They are ALWAYS EQUAL! (76/100 × 45 = 45/100 × 76)"
+  },
+  {
+   "id": "QA04",
+   "chapter": "Core Formulas",
+   "title": "Percentage Shortcut: A price increases by 20% and then decreases by 20%. What is the net change?",
+   "prompt": "Percentage Shortcut: A price increases by 20% and then decreases by 20%. What is the net change?",
+   "formula": "4% decrease! Shortcut: +x% then −x% ALWAYS loses (x² ÷ 100)% = 400 ÷ 100 = 4%",
+   "example": "",
+   "choices": [
+    "0% (back to original)",
+    "4% decrease (always a net loss of x²/100 %)",
+    "4% increase",
+    "2% decrease"
+   ],
+   "correctIndex": 1,
+   "explanation": "4% decrease! Shortcut: +x% then −x% ALWAYS loses (x² ÷ 100)% = 400 ÷ 100 = 4%"
+  },
+  {
+   "id": "QA05",
+   "chapter": "Core Formulas",
+   "title": "Fraction / Rate Shortcut: Worker A finishes a job in 'a' hours, Worker B in 'b' hours. Together they take:",
+   "prompt": "Fraction / Rate Shortcut: Worker A finishes a job in 'a' hours, Worker B in 'b' hours. Together they take:",
+   "formula": "(a × b) ÷ (a + b) — e.g., 6 hrs and 3 hrs together = (6×3)/(6+3) = 18/9 = 2 hours",
+   "example": "",
+   "choices": [
+    "(a + b) ÷ 2",
+    "(a × b) ÷ (a + b)",
+    "a + b",
+    "(a − b) ÷ 2"
+   ],
+   "correctIndex": 1,
+   "explanation": "(a × b) ÷ (a + b) — e.g., 6 hrs and 3 hrs together = (6×3)/(6+3) = 18/9 = 2 hours"
+  },
+  {
+   "id": "QA06",
+   "chapter": "Core Formulas",
+   "title": "Speed Shortcut: Going to a place at speed v₁ and returning the SAME distance at speed v₂. Average speed =",
+   "prompt": "Speed Shortcut: Going to a place at speed v₁ and returning the SAME distance at speed v₂. Average speed =",
+   "formula": "(2 × v₁ × v₂) ÷ (v₁ + v₂) — NEVER simple average (v₁+v₂)/2!",
+   "example": "",
+   "choices": [
+    "(v₁ + v₂) ÷ 2",
+    "(2 × v₁ × v₂) ÷ (v₁ + v₂)",
+    "√(v₁ × v₂)",
+    "v₁ + v₂"
+   ],
+   "correctIndex": 1,
+   "explanation": "(2 × v₁ × v₂) ÷ (v₁ + v₂) — NEVER simple average (v₁+v₂)/2!"
+  },
+  {
+   "id": "QA07",
+   "chapter": "Core Formulas",
+   "title": "Number Sense Shortcut: Units digit of 2ⁿ cycles every 4 powers (2, 4, 8, 6). What is the units digit of 2²²?",
+   "prompt": "Number Sense Shortcut: Units digit of 2ⁿ cycles every 4 powers (2, 4, 8, 6). What is the units digit of 2²²?",
+   "formula": "4 (Divide exponent by 4: remainder 1→2, rem 2→4, rem 3→8, rem 0→6)",
+   "example": "",
+   "choices": [
+    "2",
+    "4 (22 ÷ 4 leaves remainder 2 → 2² = 4)",
+    "6",
+    "8"
+   ],
+   "correctIndex": 1,
+   "explanation": "4 (Divide exponent by 4: remainder 1→2, rem 2→4, rem 3→8, rem 0→6)"
+  },
+  {
+   "id": "QA08",
+   "chapter": "Core Formulas",
+   "title": "Number Sense Shortcut: How many numbers are there FROM a TO b inclusive (e.g., from page 12 to page 45)?",
+   "prompt": "Number Sense Shortcut: How many numbers are there FROM a TO b inclusive (e.g., from page 12 to page 45)?",
+   "formula": "b − a + 1 (45 − 12 + 1 = 34 pages. For 'between a and b exclusive', use b − a − 1)",
+   "example": "",
+   "choices": [
+    "b − a",
+    "b − a + 1 (Add 1 for inclusive!)",
+    "b − a − 1",
+    "(b + a) ÷ 2"
+   ],
+   "correctIndex": 1,
+   "explanation": "b − a + 1 (45 − 12 + 1 = 34 pages. For 'between a and b exclusive', use b − a − 1)"
+  },
+  {
+   "id": "QA09",
+   "chapter": "Core Formulas",
+   "title": "Handshake / Match Shortcut: n people each shake hands once (or n teams play each other once). Total handshakes =",
+   "prompt": "Handshake / Match Shortcut: n people each shake hands once (or n teams play each other once). Total handshakes =",
+   "formula": "n × (n − 1) ÷ 2 — e.g., 6 people = (6 × 5) ÷ 2 = 15 handshakes",
+   "example": "",
+   "choices": [
+    "n × (n − 1)",
+    "n × (n − 1) ÷ 2",
+    "n²",
+    "2n − 1"
+   ],
+   "correctIndex": 1,
+   "explanation": "n × (n − 1) ÷ 2 — e.g., 6 people = (6 × 5) ÷ 2 = 15 handshakes"
+  },
+  {
+   "id": "QA10",
+   "chapter": "Core Formulas",
+   "title": "Division & Remainder Trap: When dividing by 4, a number is divisible by 4 if:",
+   "prompt": "Division & Remainder Trap: When dividing by 4, a number is divisible by 4 if:",
+   "formula": "Its LAST TWO digits are divisible by 4 (Divisible by 3 or 9 = sum of digits divisible by 3 or 9)",
+   "example": "",
+   "choices": [
+    "Its sum of digits is divisible by 4",
+    "Its LAST TWO digits form a number divisible by 4",
+    "It ends in 4 or 8",
+    "It is even"
+   ],
+   "correctIndex": 1,
+   "explanation": "Its LAST TWO digits are divisible by 4 (Divisible by 3 or 9 = sum of digits divisible by 3 or 9)"
+  },
+  {
+   "id": "QT01",
+   "chapter": "Core Formulas",
+   "title": "TRAP CHECKLIST #1: Before clicking your answer on ANY algebra/geometry question, what must you re-read?",
+   "prompt": "TRAP CHECKLIST #1: Before clicking your answer on ANY algebra/geometry question, what must you re-read?",
+   "formula": "Re-read the exact target! Classic GAT trap: x = 130, and the question asks 'What is the value of 3x?' (390)",
+   "example": "",
+   "choices": [
+    "Only the choices",
+    "The last 5 words of the question (did it ask for x, or 3x, or y, or perimeter vs. area?)",
+    "The first sentence only",
+    "Nothing, move immediately"
+   ],
+   "correctIndex": 1,
+   "explanation": "Re-read the exact target! Classic GAT trap: x = 130, and the question asks 'What is the value of 3x?' (390)"
+  },
+  {
+   "id": "QT02",
+   "chapter": "Core Formulas",
+   "title": "TRAP CHECKLIST #2: On EVERY circle question, what is the #1 fast-thinking mistake?",
+   "prompt": "TRAP CHECKLIST #2: On EVERY circle question, what is the #1 fast-thinking mistake?",
+   "formula": "Always write r = d ÷ 2 first! (Example: Diameter = 10 → r = 5 → Area = 25π, NOT 100π)",
+   "example": "",
+   "choices": [
+    "Forgetting π ≈ 3.14",
+    "Plugging the DIAMETER into πr² instead of dividing by 2 to get RADIUS first",
+    "Multiplying by 3 instead of 2",
+    "Using degrees instead of radians"
+   ],
+   "correctIndex": 1,
+   "explanation": "Always write r = d ÷ 2 first! (Example: Diameter = 10 → r = 5 → Area = 25π, NOT 100π)"
+  },
+  {
+   "id": "QT03",
+   "chapter": "Core Formulas",
+   "title": "TRAP CHECKLIST #3: On EVERY 'Compare Value 1 and Value 2' question with an unknown variable x, what 4 values must you test?",
+   "prompt": "TRAP CHECKLIST #3: On EVERY 'Compare Value 1 and Value 2' question with an unknown variable x, what 4 values must you test?",
+   "formula": "Test 0, 1, ½, and −2! If Value 1 wins for x=2 but Value 2 wins for x=½ or x=0, the answer is D (Insufficient)",
+   "example": "",
+   "choices": [
+    "1, 2, 3, 4",
+    "0, 1, a fraction (½), and a negative number (−2)",
+    "10, 20, 30, 40",
+    "Only positive integers"
+   ],
+   "correctIndex": 1,
+   "explanation": "Test 0, 1, ½, and −2! If Value 1 wins for x=2 but Value 2 wins for x=½ or x=0, the answer is D (Insufficient)"
+  },
+  {
+   "id": "QT04",
+   "chapter": "Core Formulas",
+   "title": "TRAP CHECKLIST #4: When a geometry diagram says 'Figure not to scale', what can you NEVER assume?",
+   "prompt": "TRAP CHECKLIST #4: When a geometry diagram says 'Figure not to scale', what can you NEVER assume?",
+   "formula": "Never eyeball angles or lengths! Only trust written numbers, 90° box symbols, equal tick marks, or parallel arrows",
+   "example": "",
+   "choices": [
+    "That a straight line is 180°",
+    "Angle sizes or side lengths just because one looks bigger or looks like 90°",
+    "That triangles have 180°",
+    "Given numbers on the figure"
+   ],
+   "correctIndex": 1,
+   "explanation": "Never eyeball angles or lengths! Only trust written numbers, 90° box symbols, equal tick marks, or parallel arrows"
+  },
+  {
+   "id": "QT05",
+   "chapter": "Core Formulas",
+   "title": "TRAP CHECKLIST #5: In 'Selling Price with Profit/Loss' (e.g., Sold for 200,000 at 25% profit, find original price), what is the trap?",
+   "prompt": "TRAP CHECKLIST #5: In 'Selling Price with Profit/Loss' (e.g., Sold for 200,000 at 25% profit, find original price), what is the trap?",
+   "formula": "Original × 1.25 = Selling Price → 200,000 ÷ 1.25 = 160,000 (NOT 150,000!)",
+   "example": "",
+   "choices": [
+    "Dividing by 1.25",
+    "Taking 25% of 200,000 and subtracting (Wrong! Profit % is on ORIGINAL price: 1.25x = 200,000)",
+    "Multiplying by 0.75",
+    "Adding 25%"
+   ],
+   "correctIndex": 1,
+   "explanation": "Original × 1.25 = Selling Price → 200,000 ÷ 1.25 = 160,000 (NOT 150,000!)"
+  },
+  {
+   "id": "QT06",
+   "chapter": "Core Formulas",
+   "title": "TRICK QUESTION: Compare Value 1: x²  vs.  Value 2: x³  (given no restrictions on x).",
+   "prompt": "TRICK QUESTION: Compare Value 1: x²  vs.  Value 2: x³  (given no restrictions on x).",
+   "formula": "D (Insufficient)! For x = 2: 4 < 8 (B); for x = 0 or 1: equal (C); for x = −2: 4 > −8 (A)",
+   "example": "",
+   "choices": [
+    "A (Value 1 is greater)",
+    "B (Value 2 is greater)",
+    "C (Equal)",
+    "D (Insufficient information — fails when testing x = 0, 1, 2, and −2)"
+   ],
+   "correctIndex": 3,
+   "explanation": "D (Insufficient)! For x = 2: 4 < 8 (B); for x = 0 or 1: equal (C); for x = −2: 4 > −8 (A)"
+  },
+  {
+   "id": "QT07",
+   "chapter": "Core Formulas",
+   "title": "TRICK QUESTION: Compare Value 1: −1 − (−1) − (−1)   vs.   Value 2: (−1)(−1)",
+   "prompt": "TRICK QUESTION: Compare Value 1: −1 − (−1) − (−1)   vs.   Value 2: (−1)(−1)",
+   "formula": "C (Equal)! Value 1 = −1 + 1 + 1 = +1; Value 2 = (−1) × (−1) = +1",
+   "example": "",
+   "choices": [
+    "A (Value 1 is greater)",
+    "B (Value 2 is greater)",
+    "C (The two values are equal: both equal +1)",
+    "D (Insufficient)"
+   ],
+   "correctIndex": 2,
+   "explanation": "C (Equal)! Value 1 = −1 + 1 + 1 = +1; Value 2 = (−1) × (−1) = +1"
+  },
+  {
+   "id": "QT08",
+   "chapter": "Core Formulas",
+   "title": "TRICK QUESTION: A rectangle is 14 cm by 28 cm. What is the side length of the LARGEST square tile that can tile it with no cutting?",
+   "prompt": "TRICK QUESTION: A rectangle is 14 cm by 28 cm. What is the side length of the LARGEST square tile that can tile it with no cutting?",
+   "formula": "14 cm — Find the Greatest Common Divisor (GCD) of length and width: GCD(14, 28) = 14",
+   "example": "",
+   "choices": [
+    "6 cm",
+    "7 cm",
+    "14 cm (GCD of 14 and 28 = 14)",
+    "28 cm"
+   ],
+   "correctIndex": 2,
+   "explanation": "14 cm — Find the Greatest Common Divisor (GCD) of length and width: GCD(14, 28) = 14"
+  },
+  {
+   "id": "QT09",
+   "chapter": "Core Formulas",
+   "title": "TRICK QUESTION: Sum of a father's age and his 3 children is 66. After 5 years, what will the sum of their ages be?",
+   "prompt": "TRICK QUESTION: Sum of a father's age and his 3 children is 66. After 5 years, what will the sum of their ages be?",
+   "formula": "86! Classic age trap: ALL 4 people age by 5 years (4 × 5 = 20 → 66 + 20 = 86)",
+   "example": "",
+   "choices": [
+    "71 (66 + 5)",
+    "86 (66 + 4 people × 5 years = 66 + 20)",
+    "81 (66 + 15)",
+    "76"
+   ],
+   "correctIndex": 1,
+   "explanation": "86! Classic age trap: ALL 4 people age by 5 years (4 × 5 = 20 → 66 + 20 = 86)"
+  },
+  {
+   "id": "QT10",
+   "chapter": "Core Formulas",
+   "title": "TRICK QUESTION: Two circles have radii 5 and 3. Compare Value 1: Area of big circle  vs.  Value 2: 4 × Area of small circle.",
+   "prompt": "TRICK QUESTION: Two circles have radii 5 and 3. Compare Value 1: Area of big circle  vs.  Value 2: 4 × Area of small circle.",
+   "formula": "B (Value 2 is greater)! Big = π(5²) = 25π; 4 × Small = 4 × π(3²) = 36π",
+   "example": "",
+   "choices": [
+    "A (Value 1 is greater)",
+    "B (Value 2 is greater: 25π vs. 36π)",
+    "C (Equal)",
+    "D (Insufficient)"
+   ],
+   "correctIndex": 1,
+   "explanation": "B (Value 2 is greater)! Big = π(5²) = 25π; 4 × Small = 4 × π(3²) = 36π"
+  },
+  {
+   "id": "QT11",
+   "chapter": "Core Formulas",
+   "title": "TRICK QUESTION: Compare Value 1: √(36 + 64)   vs.   Value 2: √36 + √64",
+   "prompt": "TRICK QUESTION: Compare Value 1: √(36 + 64)   vs.   Value 2: √36 + √64",
+   "formula": "B (Value 2 is greater)! √(100) = 10, whereas √36 + √64 = 6 + 8 = 14 (Never split roots over + or −!)",
+   "example": "",
+   "choices": [
+    "A (Value 1 is greater)",
+    "B (Value 2 is greater: 10 vs. 14)",
+    "C (Equal)",
+    "D (Insufficient)"
+   ],
+   "correctIndex": 1,
+   "explanation": "B (Value 2 is greater)! √(100) = 10, whereas √36 + √64 = 6 + 8 = 14 (Never split roots over + or −!)"
+  },
+  {
+   "id": "QT12",
+   "chapter": "Core Formulas",
+   "title": "TRICK QUESTION: Compare Value 1: (0.2)²   vs.   Value 2: 0.2",
+   "prompt": "TRICK QUESTION: Compare Value 1: (0.2)²   vs.   Value 2: 0.2",
+   "formula": "B (Value 2 is greater)! Squaring a number between 0 and 1 makes it SMALLER: (0.2)² = 0.04 < 0.2",
+   "example": "",
+   "choices": [
+    "A (Value 1 is greater)",
+    "B (Value 2 is greater: 0.04 < 0.20)",
+    "C (Equal)",
+    "D (Insufficient)"
+   ],
+   "correctIndex": 1,
+   "explanation": "B (Value 2 is greater)! Squaring a number between 0 and 1 makes it SMALLER: (0.2)² = 0.04 < 0.2"
+  },
+  {
+   "id": "QT13",
+   "chapter": "Core Formulas",
+   "title": "TRICK QUESTION: In the figure (not to scale), a straight line has angles x° and 50°. What is the value of 3x?",
+   "prompt": "TRICK QUESTION: In the figure (not to scale), a straight line has angles x° and 50°. What is the value of 3x?",
+   "formula": "390 — Straight line = 180° → x = 130°, and the question asks for 3x = 390!",
+   "example": "",
+   "choices": [
+    "130",
+    "390 (x = 180 − 50 = 130, and 3x = 390)",
+    "150",
+    "260"
+   ],
+   "correctIndex": 1,
+   "explanation": "390 — Straight line = 180° → x = 130°, and the question asks for 3x = 390!"
+  },
+  {
+   "id": "QT14",
+   "chapter": "Core Formulas",
+   "title": "TRICK QUESTION: Compare Value 1: Half of one-fifth (½ × ⅕)   vs.   Value 2: Three-quarters of one-tenth (¾ × ⅒)",
+   "prompt": "TRICK QUESTION: Compare Value 1: Half of one-fifth (½ × ⅕)   vs.   Value 2: Three-quarters of one-tenth (¾ × ⅒)",
+   "formula": "A (Value 1 is greater)! Value 1 = 1/10 = 0.10; Value 2 = 3/40 = 0.075",
+   "example": "",
+   "choices": [
+    "A (Value 1 is greater: 0.10 > 0.075)",
+    "B (Value 2 is greater)",
+    "C (Equal)",
+    "D (Insufficient)"
+   ],
+   "correctIndex": 0,
+   "explanation": "A (Value 1 is greater)! Value 1 = 1/10 = 0.10; Value 2 = 3/40 = 0.075"
+  },
+  {
+   "id": "QT15",
+   "chapter": "Core Formulas",
+   "title": "TRICK QUESTION: If x is a positive real number and x^(x⁴) = 4, what is the value of x?",
+   "prompt": "TRICK QUESTION: If x is a positive real number and x^(x⁴) = 4, what is the value of x?",
+   "formula": "√2 — Test choices! (√2)^((√2)⁴) = (√2)⁴ = 4 (Official ETEC Guide Q17)",
+   "example": "",
+   "choices": [
+    "√2",
+    "2",
+    "2√2",
+    "4"
+   ],
+   "correctIndex": 0,
+   "explanation": "√2 — Test choices! (√2)^((√2)⁴) = (√2)⁴ = 4 (Official ETEC Guide Q17)"
+  },
+  {
+   "id": "Q001",
+   "chapter": "Algebra",
+   "title": "What is the 'Mean' (Average) of a set of numbers?",
+   "prompt": "Math Vocab: What is the 'Mean' (Average) of a set of numbers?",
+   "formula": "Sum of values divided by count of values (Mean = Sum ÷ Count)",
+   "example": "",
+   "choices": [
+    "Middle number when sorted",
+    "Most frequent number",
+    "Sum of values divided by count of values",
+    "Largest minus smallest value"
+   ],
+   "correctIndex": 2,
+   "explanation": "Sum of values divided by count of values (Mean = Sum ÷ Count)"
+  },
+  {
+   "id": "Q002",
+   "chapter": "Algebra",
+   "title": "What is the 'Median' of a set of numbers?",
+   "prompt": "Math Vocab: What is the 'Median' of a set of numbers?",
+   "formula": "Middle value after sorting in order (average of the two middle numbers if count is even)",
+   "example": "",
+   "choices": [
+    "Sum divided by count",
+    "Middle value after sorting in order",
+    "Most repeated number",
+    "Difference between max and min"
+   ],
+   "correctIndex": 1,
+   "explanation": "Middle value after sorting in order (average of the two middle numbers if count is even)"
+  },
+  {
+   "id": "Q003",
+   "chapter": "Algebra",
+   "title": "What is the 'Mode' of a data set?",
+   "prompt": "Math Vocab: What is the 'Mode' of a data set?",
+   "formula": "Most frequently occurring value",
+   "example": "",
+   "choices": [
+    "Most frequently occurring value",
+    "Average of all values",
+    "Middle value",
+    "Range divided by 2"
+   ],
+   "correctIndex": 0,
+   "explanation": "Most frequently occurring value"
+  },
+  {
+   "id": "Q004",
+   "chapter": "Algebra",
+   "title": "What is the 'Range' of a set of numbers?",
+   "prompt": "Math Vocab: What is the 'Range' of a set of numbers?",
+   "formula": "Largest value − Smallest value",
+   "example": "",
+   "choices": [
+    "Largest value + Smallest value",
+    "Largest value − Smallest value",
+    "Mean − Median",
+    "Sum ÷ Count"
+   ],
+   "correctIndex": 1,
+   "explanation": "Largest value − Smallest value"
+  },
+  {
+   "id": "Q005",
+   "chapter": "Geometry",
+   "title": "Geometry Vocab: 'Supplementary angles' are two angles whose sum is:",
+   "prompt": "Geometry Vocab: 'Supplementary angles' are two angles whose sum is:",
+   "formula": "180° (Straight line = 180°; Complementary = 90°)",
+   "example": "",
+   "choices": [
+    "90°",
+    "180°",
+    "270°",
+    "360°"
+   ],
+   "correctIndex": 1,
+   "explanation": "180° (Straight line = 180°; Complementary = 90°)"
+  },
+  {
+   "id": "Q006",
+   "chapter": "Geometry",
+   "title": "Geometry Vocab: 'Complementary angles' are two angles whose sum is:",
+   "prompt": "Geometry Vocab: 'Complementary angles' are two angles whose sum is:",
+   "formula": "90° (Right angle = 90°; Supplementary = 180°)",
+   "example": "",
+   "choices": [
+    "90°",
+    "180°",
+    "60°",
+    "360°"
+   ],
+   "correctIndex": 0,
+   "explanation": "90° (Right angle = 90°; Supplementary = 180°)"
+  },
+  {
+   "id": "Q007",
+   "chapter": "Geometry",
+   "title": "Geometry Vocab: An 'Isosceles triangle' has:",
+   "prompt": "Geometry Vocab: An 'Isosceles triangle' has:",
+   "formula": "At least 2 equal sides and 2 equal opposite base angles",
+   "example": "",
+   "choices": [
+    "All 3 sides equal",
+    "At least 2 equal sides and 2 equal base angles",
+    "One 90° angle always",
+    "No equal sides"
+   ],
+   "correctIndex": 1,
+   "explanation": "At least 2 equal sides and 2 equal opposite base angles"
+  },
+  {
+   "id": "Q008",
+   "chapter": "Geometry",
+   "title": "Geometry Vocab: An 'Equilateral triangle' has:",
+   "prompt": "Geometry Vocab: An 'Equilateral triangle' has:",
+   "formula": "3 equal sides and each interior angle = 60°",
+   "example": "",
+   "choices": [
+    "3 equal sides and each angle = 60°",
+    "2 equal sides and one 90° angle",
+    "3 equal sides and each angle = 90°",
+    "Angles of 30°, 60°, 90°"
+   ],
+   "correctIndex": 0,
+   "explanation": "3 equal sides and each interior angle = 60°"
+  },
+  {
+   "id": "Q009",
+   "chapter": "Geometry",
+   "title": "Geometry Vocab: 'Perimeter' vs. 'Circumference' — what is the difference?",
+   "prompt": "Geometry Vocab: 'Perimeter' vs. 'Circumference' — what is the difference?",
+   "formula": "Both measure outer boundary length (Circumference = 2πr = πd for circles)",
+   "example": "",
+   "choices": [
+    "Perimeter is area; Circumference is volume",
+    "Both measure total outer boundary length (Circumference is specifically for circles)",
+    "Circumference is half the diameter",
+    "Perimeter only applies to triangles"
+   ],
+   "correctIndex": 1,
+   "explanation": "Both measure outer boundary length (Circumference = 2πr = πd for circles)"
+  },
+  {
+   "id": "Q010",
+   "chapter": "Geometry",
+   "title": "Geometry Vocab: A line segment connecting two points on a circle WITHOUT necessarily passing through the center is a:",
+   "prompt": "Geometry Vocab: A line segment connecting two points on a circle WITHOUT necessarily passing through the center is a:",
+   "formula": "Chord (Diameter is the longest chord, passing through the center)",
+   "example": "",
+   "choices": [
+    "Radius",
+    "Tangent",
+    "Chord",
+    "Sector"
+   ],
+   "correctIndex": 2,
+   "explanation": "Chord (Diameter is the longest chord, passing through the center)"
+  },
+  {
+   "id": "Q011",
+   "chapter": "Geometry",
+   "title": "Geometry Vocab: A line that touches a circle at ONLY ONE point is called a:",
+   "prompt": "Geometry Vocab: A line that touches a circle at ONLY ONE point is called a:",
+   "formula": "Tangent (forms a 90° right angle with the radius at the point of contact)",
+   "example": "",
+   "choices": [
+    "Secant",
+    "Chord",
+    "Tangent (always perpendicular 90° to the radius at that point)",
+    "Arc"
+   ],
+   "correctIndex": 2,
+   "explanation": "Tangent (forms a 90° right angle with the radius at the point of contact)"
+  },
+  {
+   "id": "Q012",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Arithmetic Vocab: In 17 ÷ 5 = 3 remainder 2, what is 3 called?",
+   "prompt": "Arithmetic Vocab: In 17 ÷ 5 = 3 remainder 2, what is 3 called?",
+   "formula": "Quotient (17 = Dividend, 5 = Divisor, 3 = Quotient, 2 = Remainder)",
+   "example": "",
+   "choices": [
+    "Divisor",
+    "Dividend",
+    "Quotient",
+    "Factor"
+   ],
+   "correctIndex": 2,
+   "explanation": "Quotient (17 = Dividend, 5 = Divisor, 3 = Quotient, 2 = Remainder)"
+  },
+  {
+   "id": "Q013",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Arithmetic Vocab: Consecutive even (or odd) integers always differ by:",
+   "prompt": "Arithmetic Vocab: Consecutive even (or odd) integers always differ by:",
+   "formula": "2 (Write them as x, x+2, x+4 — both consecutive even AND consecutive odd jump by 2!)",
+   "example": "",
+   "choices": [
+    "1",
+    "2",
+    "3",
+    "0"
+   ],
+   "correctIndex": 1,
+   "explanation": "2 (Write them as x, x+2, x+4 — both consecutive even AND consecutive odd jump by 2!)"
+  },
+  {
+   "id": "Q014",
+   "chapter": "Geometry",
+   "title": "Geometry Vocab: A 'Bisector' (angle bisector or segment bisector) does what?",
+   "prompt": "Geometry Vocab: A 'Bisector' (angle bisector or segment bisector) does what?",
+   "formula": "Divides an angle or segment into 2 equal halves",
+   "example": "",
+   "choices": [
+    "Doubles the angle or length",
+    "Divides an angle or segment into 2 equal halves",
+    "Creates a 90° angle always",
+    "Connects opposite vertices"
+   ],
+   "correctIndex": 1,
+   "explanation": "Divides an angle or segment into 2 equal halves"
+  },
+  {
+   "id": "Q015",
+   "chapter": "Geometry",
+   "title": "Geometry Formula: Sum of interior angles of ANY polygon with n sides is:",
+   "prompt": "Geometry Formula: Sum of interior angles of ANY polygon with n sides is:",
+   "formula": "(n − 2) × 180° (Triangle = 180°, Quadrilateral = 360°, Pentagon = 540°, Hexagon = 720°)",
+   "example": "",
+   "choices": [
+    "n × 180°",
+    "(n − 2) × 180°",
+    "(n − 2) × 360°",
+    "360° ÷ n"
+   ],
+   "correctIndex": 1,
+   "explanation": "(n − 2) × 180° (Triangle = 180°, Quadrilateral = 360°, Pentagon = 540°, Hexagon = 720°)"
+  },
+  {
+   "id": "Q016",
+   "chapter": "Geometry",
+   "title": "Geometry Formula: Sum of EXTERIOR angles of ANY convex polygon (triangle, pentagon, octagon) is ALWAYS:",
+   "prompt": "Geometry Formula: Sum of EXTERIOR angles of ANY convex polygon (triangle, pentagon, octagon) is ALWAYS:",
+   "formula": "360° (Always 360° regardless of the number of sides!)",
+   "example": "",
+   "choices": [
+    "180°",
+    "360°",
+    "(n − 2) × 180°",
+    "540°"
+   ],
+   "correctIndex": 1,
+   "explanation": "360° (Always 360° regardless of the number of sides!)"
+  },
+  {
+   "id": "Q017",
+   "chapter": "Geometry",
+   "title": "Geometry Trick: Famous Pythagorean Triples to memorize for instant 5-second answers:",
+   "prompt": "Geometry Trick: Famous Pythagorean Triples to memorize for instant 5-second answers:",
+   "formula": "(3,4,5), (5,12,13), (6,8,10), (8,15,17), (7,24,25) — plus multiples like (9,12,15) and (15,20,25)",
+   "example": "",
+   "choices": [
+    "(3,4,5), (5,12,13), (6,8,10), (8,15,17), (7,24,25)",
+    "(2,3,4), (4,5,6), (5,6,7), (7,8,9)",
+    "(3,5,7), (6,9,12), (9,12,16)",
+    "(1,2,3), (4,7,9), (5,10,15)"
+   ],
+   "correctIndex": 0,
+   "explanation": "(3,4,5), (5,12,13), (6,8,10), (8,15,17), (7,24,25) — plus multiples like (9,12,15) and (15,20,25)"
+  },
+  {
+   "id": "Q018",
+   "chapter": "Geometry",
+   "title": "Geometry Trick: In a 30°–60°–90° right triangle with hypotenuse = 2x, what are the legs?",
+   "prompt": "Geometry Trick: In a 30°–60°–90° right triangle with hypotenuse = 2x, what are the legs?",
+   "formula": "Opposite 30° = x (half hypotenuse), Opposite 60° = x√3",
+   "example": "",
+   "choices": [
+    "Opposite 30° = x, Opposite 60° = x√3",
+    "Opposite 30° = x√2, Opposite 60° = x",
+    "Both legs = x√2",
+    "Opposite 30° = x√3, Opposite 60° = x"
+   ],
+   "correctIndex": 0,
+   "explanation": "Opposite 30° = x (half hypotenuse), Opposite 60° = x√3"
+  },
+  {
+   "id": "Q019",
+   "chapter": "Geometry",
+   "title": "Geometry Trick: In a 45°–45°–90° right triangle with legs = x, what is the hypotenuse?",
+   "prompt": "Geometry Trick: In a 45°–45°–90° right triangle with legs = x, what is the hypotenuse?",
+   "formula": "x√2 (And if hypotenuse = d, then each leg = d ÷ √2)",
+   "example": "",
+   "choices": [
+    "2x",
+    "x√2",
+    "x√3",
+    "x²"
+   ],
+   "correctIndex": 1,
+   "explanation": "x√2 (And if hypotenuse = d, then each leg = d ÷ √2)"
+  },
+  {
+   "id": "Q020",
+   "chapter": "Geometry",
+   "title": "Geometry Formula: Area of a Rhombus (or Square) using its two diagonals d₁ and d₂:",
+   "prompt": "Geometry Formula: Area of a Rhombus (or Square) using its two diagonals d₁ and d₂:",
+   "formula": "½ × d₁ × d₂ (Crucial when a square gives diagonal instead of side: Area = d² ÷ 2)",
+   "example": "",
+   "choices": [
+    "d₁ × d₂",
+    "½ × d₁ × d₂",
+    "2 × (d₁ + d₂)",
+    "(d₁ × d₂)²"
+   ],
+   "correctIndex": 1,
+   "explanation": "½ × d₁ × d₂ (Crucial when a square gives diagonal instead of side: Area = d² ÷ 2)"
+  },
+  {
+   "id": "Q021",
+   "chapter": "Geometry",
+   "title": "Geometry Formula: Area of a Trapezoid with parallel bases b₁, b₂ and height h:",
+   "prompt": "Geometry Formula: Area of a Trapezoid with parallel bases b₁, b₂ and height h:",
+   "formula": "½ × (b₁ + b₂) × h (Average of the two bases × height)",
+   "example": "",
+   "choices": [
+    "(b₁ × b₂) × h",
+    "½ × (b₁ + b₂) × h",
+    "(b₁ + b₂) × h",
+    "½ × (b₁ − b₂) × h"
+   ],
+   "correctIndex": 1,
+   "explanation": "½ × (b₁ + b₂) × h (Average of the two bases × height)"
+  },
+  {
+   "id": "Q022",
+   "chapter": "Geometry",
+   "title": "Geometry Trick: Triangle Inequality Rule — if two sides of a triangle are 5 and 9, the third side x MUST satisfy:",
+   "prompt": "Geometry Trick: Triangle Inequality Rule — if two sides of a triangle are 5 and 9, the third side x MUST satisfy:",
+   "formula": "4 < x < 14 (Difference < Third Side < Sum: 9−5 < x < 9+5)",
+   "example": "",
+   "choices": [
+    "4 < x < 14",
+    "5 < x < 9",
+    "4 ≤ x ≤ 14",
+    "x > 14"
+   ],
+   "correctIndex": 0,
+   "explanation": "4 < x < 14 (Difference < Third Side < Sum: 9−5 < x < 9+5)"
+  },
+  {
+   "id": "Q023",
+   "chapter": "Geometry",
+   "title": "Geometry Trick: An exterior angle of a triangle is ALWAYS equal to:",
+   "prompt": "Geometry Trick: An exterior angle of a triangle is ALWAYS equal to:",
+   "formula": "Sum of the two remote (non-adjacent) interior angles",
+   "example": "",
+   "choices": [
+    "180° minus the adjacent interior angle (which equals the sum of the 2 remote interior angles)",
+    "90°",
+    "Half of the opposite angle",
+    "360° minus the interior angle"
+   ],
+   "correctIndex": 0,
+   "explanation": "Sum of the two remote (non-adjacent) interior angles"
+  },
+  {
+   "id": "Q024",
+   "chapter": "Geometry",
+   "title": "Geometry Formula: Inscribed angle in a circle vs. Central angle subtending the same arc:",
+   "prompt": "Geometry Formula: Inscribed angle in a circle vs. Central angle subtending the same arc:",
+   "formula": "Inscribed angle = ½ × Central angle; any triangle inscribed on a diameter is a 90° right triangle",
+   "example": "",
+   "choices": [
+    "Inscribed angle = 2 × Central angle",
+    "Inscribed angle = ½ × Central angle (and an angle inscribed in a semicircle = 90°)",
+    "They are equal",
+    "Inscribed angle = 180° − Central angle"
+   ],
+   "correctIndex": 1,
+   "explanation": "Inscribed angle = ½ × Central angle; any triangle inscribed on a diameter is a 90° right triangle"
+  },
+  {
+   "id": "Q025",
+   "chapter": "Geometry",
+   "title": "Geometry Trick: If a circle of radius r is inscribed inside a square, what is the square's side length?",
+   "prompt": "Geometry Trick: If a circle of radius r is inscribed inside a square, what is the square's side length?",
+   "formula": "2r (Side of square = Diameter of inscribed circle; Shaded corners = (2r)² − πr²)",
+   "example": "",
+   "choices": [
+    "r",
+    "2r (the diameter)",
+    "r√2",
+    "πr"
+   ],
+   "correctIndex": 1,
+   "explanation": "2r (Side of square = Diameter of inscribed circle; Shaded corners = (2r)² − πr²)"
+  },
+  {
+   "id": "Q026",
+   "chapter": "Geometry",
+   "title": "Geometry Trick: If a square is inscribed inside a circle of radius r, what equals the circle's diameter (2r)?",
+   "prompt": "Geometry Trick: If a square is inscribed inside a circle of radius r, what equals the circle's diameter (2r)?",
+   "formula": "The diagonal of the square = 2r (so side = 2r ÷ √2 = r√2)",
+   "example": "",
+   "choices": [
+    "The side of the square",
+    "The diagonal of the square",
+    "Half the perimeter",
+    "The area of the square"
+   ],
+   "correctIndex": 1,
+   "explanation": "The diagonal of the square = 2r (so side = 2r ÷ √2 = r√2)"
+  },
+  {
+   "id": "Q027",
+   "chapter": "Geometry",
+   "title": "Geometry Trick: If you double (×2) the radius of a circle or side of a square, its AREA multiplies by:",
+   "prompt": "Geometry Trick: If you double (×2) the radius of a circle or side of a square, its AREA multiplies by:",
+   "formula": "4 (Perimeter scales by k, Area scales by k², Volume scales by k³)",
+   "example": "",
+   "choices": [
+    "2",
+    "4 (scale factor squared: k²)",
+    "8",
+    "2π"
+   ],
+   "correctIndex": 1,
+   "explanation": "4 (Perimeter scales by k, Area scales by k², Volume scales by k³)"
+  },
+  {
+   "id": "Q028",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Algebra Shortcut: Difference of Squares identity a² − b² = ?",
+   "prompt": "Algebra Shortcut: Difference of Squares identity a² − b² = ?",
+   "formula": "(a − b)(a + b) — e.g., if x² − y² = 16 and x + y = 2, then x − y = 16 ÷ 2 = 8",
+   "example": "",
+   "choices": [
+    "(a − b)²",
+    "(a − b)(a + b)",
+    "a² + 2ab + b²",
+    "(a + b)² − 2ab"
+   ],
+   "correctIndex": 1,
+   "explanation": "(a − b)(a + b) — e.g., if x² − y² = 16 and x + y = 2, then x − y = 16 ÷ 2 = 8"
+  },
+  {
+   "id": "Q029",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Algebra Shortcut: (a + b)² = a² + b² + 2ab. So if a + b = 7 and ab = 10, what is a² + b²?",
+   "prompt": "Algebra Shortcut: (a + b)² = a² + b² + 2ab. So if a + b = 7 and ab = 10, what is a² + b²?",
+   "formula": "29 — Formula: a² + b² = (a + b)² − 2ab",
+   "example": "",
+   "choices": [
+    "49",
+    "29 (7² − 2×10 = 49 − 20)",
+    "69",
+    "39"
+   ],
+   "correctIndex": 1,
+   "explanation": "29 — Formula: a² + b² = (a + b)² − 2ab"
+  },
+  {
+   "id": "Q030",
+   "chapter": "Algebra",
+   "title": "Percentage Shortcut: 'x% of y' compared to 'y% of x' (e.g., 76% of 45 vs. 45% of 76):",
+   "prompt": "Percentage Shortcut: 'x% of y' compared to 'y% of x' (e.g., 76% of 45 vs. 45% of 76):",
+   "formula": "They are ALWAYS EQUAL! (76/100 × 45 = 45/100 × 76)",
+   "example": "",
+   "choices": [
+    "First is always larger",
+    "Second is always larger",
+    "They are ALWAYS EQUAL (x% of y = y% of x)",
+    "Insufficient information"
+   ],
+   "correctIndex": 2,
+   "explanation": "They are ALWAYS EQUAL! (76/100 × 45 = 45/100 × 76)"
+  },
+  {
+   "id": "Q031",
+   "chapter": "Algebra",
+   "title": "Percentage Shortcut: A price increases by 20% and then decreases by 20%. What is the net change?",
+   "prompt": "Percentage Shortcut: A price increases by 20% and then decreases by 20%. What is the net change?",
+   "formula": "4% decrease! Shortcut: +x% then −x% ALWAYS loses (x² ÷ 100)% = 400 ÷ 100 = 4%",
+   "example": "",
+   "choices": [
+    "0% (back to original)",
+    "4% decrease (always a net loss of x²/100 %)",
+    "4% increase",
+    "2% decrease"
+   ],
+   "correctIndex": 1,
+   "explanation": "4% decrease! Shortcut: +x% then −x% ALWAYS loses (x² ÷ 100)% = 400 ÷ 100 = 4%"
+  },
+  {
+   "id": "Q032",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Fraction / Rate Shortcut: Worker A finishes a job in 'a' hours, Worker B in 'b' hours. Together they take:",
+   "prompt": "Fraction / Rate Shortcut: Worker A finishes a job in 'a' hours, Worker B in 'b' hours. Together they take:",
+   "formula": "(a × b) ÷ (a + b) — e.g., 6 hrs and 3 hrs together = (6×3)/(6+3) = 18/9 = 2 hours",
+   "example": "",
+   "choices": [
+    "(a + b) ÷ 2",
+    "(a × b) ÷ (a + b)",
+    "a + b",
+    "(a − b) ÷ 2"
+   ],
+   "correctIndex": 1,
+   "explanation": "(a × b) ÷ (a + b) — e.g., 6 hrs and 3 hrs together = (6×3)/(6+3) = 18/9 = 2 hours"
+  },
+  {
+   "id": "Q033",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Speed Shortcut: Going to a place at speed v₁ and returning the SAME distance at speed v₂. Average speed =",
+   "prompt": "Speed Shortcut: Going to a place at speed v₁ and returning the SAME distance at speed v₂. Average speed =",
+   "formula": "(2 × v₁ × v₂) ÷ (v₁ + v₂) — NEVER simple average (v₁+v₂)/2!",
+   "example": "",
+   "choices": [
+    "(v₁ + v₂) ÷ 2",
+    "(2 × v₁ × v₂) ÷ (v₁ + v₂)",
+    "√(v₁ × v₂)",
+    "v₁ + v₂"
+   ],
+   "correctIndex": 1,
+   "explanation": "(2 × v₁ × v₂) ÷ (v₁ + v₂) — NEVER simple average (v₁+v₂)/2!"
+  },
+  {
+   "id": "Q034",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Number Sense Shortcut: Units digit of 2ⁿ cycles every 4 powers (2, 4, 8, 6). What is the units digit of 2²²?",
+   "prompt": "Number Sense Shortcut: Units digit of 2ⁿ cycles every 4 powers (2, 4, 8, 6). What is the units digit of 2²²?",
+   "formula": "4 (Divide exponent by 4: remainder 1→2, rem 2→4, rem 3→8, rem 0→6)",
+   "example": "",
+   "choices": [
+    "2",
+    "4 (22 ÷ 4 leaves remainder 2 → 2² = 4)",
+    "6",
+    "8"
+   ],
+   "correctIndex": 1,
+   "explanation": "4 (Divide exponent by 4: remainder 1→2, rem 2→4, rem 3→8, rem 0→6)"
+  },
+  {
+   "id": "Q035",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Number Sense Shortcut: How many numbers are there FROM a TO b inclusive (e.g., from page 12 to page 45)?",
+   "prompt": "Number Sense Shortcut: How many numbers are there FROM a TO b inclusive (e.g., from page 12 to page 45)?",
+   "formula": "b − a + 1 (45 − 12 + 1 = 34 pages. For 'between a and b exclusive', use b − a − 1)",
+   "example": "",
+   "choices": [
+    "b − a",
+    "b − a + 1 (Add 1 for inclusive!)",
+    "b − a − 1",
+    "(b + a) ÷ 2"
+   ],
+   "correctIndex": 1,
+   "explanation": "b − a + 1 (45 − 12 + 1 = 34 pages. For 'between a and b exclusive', use b − a − 1)"
+  },
+  {
+   "id": "Q036",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Handshake / Match Shortcut: n people each shake hands once (or n teams play each other once). Total handshakes =",
+   "prompt": "Handshake / Match Shortcut: n people each shake hands once (or n teams play each other once). Total handshakes =",
+   "formula": "n × (n − 1) ÷ 2 — e.g., 6 people = (6 × 5) ÷ 2 = 15 handshakes",
+   "example": "",
+   "choices": [
+    "n × (n − 1)",
+    "n × (n − 1) ÷ 2",
+    "n²",
+    "2n − 1"
+   ],
+   "correctIndex": 1,
+   "explanation": "n × (n − 1) ÷ 2 — e.g., 6 people = (6 × 5) ÷ 2 = 15 handshakes"
+  },
+  {
+   "id": "Q037",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Division & Remainder Trap: When dividing by 4, a number is divisible by 4 if:",
+   "prompt": "Division & Remainder Trap: When dividing by 4, a number is divisible by 4 if:",
+   "formula": "Its LAST TWO digits are divisible by 4 (Divisible by 3 or 9 = sum of digits divisible by 3 or 9)",
+   "example": "",
+   "choices": [
+    "Its sum of digits is divisible by 4",
+    "Its LAST TWO digits form a number divisible by 4",
+    "It ends in 4 or 8",
+    "It is even"
+   ],
+   "correctIndex": 1,
+   "explanation": "Its LAST TWO digits are divisible by 4 (Divisible by 3 or 9 = sum of digits divisible by 3 or 9)"
+  },
+  {
+   "id": "Q038",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "TRAP CHECKLIST #1: Before clicking your answer on ANY algebra/geometry question, what must you re-read?",
+   "prompt": "TRAP CHECKLIST #1: Before clicking your answer on ANY algebra/geometry question, what must you re-read?",
+   "formula": "Re-read the exact target! Classic GAT trap: x = 130, and the question asks 'What is the value of 3x?' (390)",
+   "example": "",
+   "choices": [
+    "Only the choices",
+    "The last 5 words of the question (did it ask for x, or 3x, or y, or perimeter vs. area?)",
+    "The first sentence only",
+    "Nothing, move immediately"
+   ],
+   "correctIndex": 1,
+   "explanation": "Re-read the exact target! Classic GAT trap: x = 130, and the question asks 'What is the value of 3x?' (390)"
+  },
+  {
+   "id": "Q039",
+   "chapter": "Geometry",
+   "title": "TRAP CHECKLIST #2: On EVERY circle question, what is the #1 fast-thinking mistake?",
+   "prompt": "TRAP CHECKLIST #2: On EVERY circle question, what is the #1 fast-thinking mistake?",
+   "formula": "Always write r = d ÷ 2 first! (Example: Diameter = 10 → r = 5 → Area = 25π, NOT 100π)",
+   "example": "",
+   "choices": [
+    "Forgetting π ≈ 3.14",
+    "Plugging the DIAMETER into πr² instead of dividing by 2 to get RADIUS first",
+    "Multiplying by 3 instead of 2",
+    "Using degrees instead of radians"
+   ],
+   "correctIndex": 1,
+   "explanation": "Always write r = d ÷ 2 first! (Example: Diameter = 10 → r = 5 → Area = 25π, NOT 100π)"
+  },
+  {
+   "id": "Q040",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "TRAP CHECKLIST #3: On EVERY 'Compare Value 1 and Value 2' question with an unknown variable x, what 4 values must you test?",
+   "prompt": "TRAP CHECKLIST #3: On EVERY 'Compare Value 1 and Value 2' question with an unknown variable x, what 4 values must you test?",
+   "formula": "Test 0, 1, ½, and −2! If Value 1 wins for x=2 but Value 2 wins for x=½ or x=0, the answer is D (Insufficient)",
+   "example": "",
+   "choices": [
+    "1, 2, 3, 4",
+    "0, 1, a fraction (½), and a negative number (−2)",
+    "10, 20, 30, 40",
+    "Only positive integers"
+   ],
+   "correctIndex": 1,
+   "explanation": "Test 0, 1, ½, and −2! If Value 1 wins for x=2 but Value 2 wins for x=½ or x=0, the answer is D (Insufficient)"
+  },
+  {
+   "id": "Q041",
+   "chapter": "Geometry",
+   "title": "TRAP CHECKLIST #4: When a geometry diagram says 'Figure not to scale', what can you NEVER assume?",
+   "prompt": "TRAP CHECKLIST #4: When a geometry diagram says 'Figure not to scale', what can you NEVER assume?",
+   "formula": "Never eyeball angles or lengths! Only trust written numbers, 90° box symbols, equal tick marks, or parallel arrows",
+   "example": "",
+   "choices": [
+    "That a straight line is 180°",
+    "Angle sizes or side lengths just because one looks bigger or looks like 90°",
+    "That triangles have 180°",
+    "Given numbers on the figure"
+   ],
+   "correctIndex": 1,
+   "explanation": "Never eyeball angles or lengths! Only trust written numbers, 90° box symbols, equal tick marks, or parallel arrows"
+  },
+  {
+   "id": "Q042",
+   "chapter": "Algebra",
+   "title": "TRAP CHECKLIST #5: In 'Selling Price with Profit/Loss' (e.g., Sold for 200,000 at 25% profit, find original price), what is the trap?",
+   "prompt": "TRAP CHECKLIST #5: In 'Selling Price with Profit/Loss' (e.g., Sold for 200,000 at 25% profit, find original price), what is the trap?",
+   "formula": "Original × 1.25 = Selling Price → 200,000 ÷ 1.25 = 160,000 (NOT 150,000!)",
+   "example": "",
+   "choices": [
+    "Dividing by 1.25",
+    "Taking 25% of 200,000 and subtracting (Wrong! Profit % is on ORIGINAL price: 1.25x = 200,000)",
+    "Multiplying by 0.75",
+    "Adding 25%"
+   ],
+   "correctIndex": 1,
+   "explanation": "Original × 1.25 = Selling Price → 200,000 ÷ 1.25 = 160,000 (NOT 150,000!)"
+  },
+  {
+   "id": "Q043",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "TRICK QUESTION: Compare Value 1: x²  vs.  Value 2: x³  (given no restrictions on x).",
+   "prompt": "TRICK QUESTION: Compare Value 1: x²  vs.  Value 2: x³  (given no restrictions on x).",
+   "formula": "D (Insufficient)! For x = 2: 4 < 8 (B); for x = 0 or 1: equal (C); for x = −2: 4 > −8 (A)",
+   "example": "",
+   "choices": [
+    "A (Value 1 is greater)",
+    "B (Value 2 is greater)",
+    "C (Equal)",
+    "D (Insufficient information — fails when testing x = 0, 1, 2, and −2)"
+   ],
+   "correctIndex": 3,
+   "explanation": "D (Insufficient)! For x = 2: 4 < 8 (B); for x = 0 or 1: equal (C); for x = −2: 4 > −8 (A)"
+  },
+  {
+   "id": "Q044",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "TRICK QUESTION: Compare Value 1: −1 − (−1) − (−1)   vs.   Value 2: (−1)(−1)",
+   "prompt": "TRICK QUESTION: Compare Value 1: −1 − (−1) − (−1)   vs.   Value 2: (−1)(−1)",
+   "formula": "C (Equal)! Value 1 = −1 + 1 + 1 = +1; Value 2 = (−1) × (−1) = +1",
+   "example": "",
+   "choices": [
+    "A (Value 1 is greater)",
+    "B (Value 2 is greater)",
+    "C (The two values are equal: both equal +1)",
+    "D (Insufficient)"
+   ],
+   "correctIndex": 2,
+   "explanation": "C (Equal)! Value 1 = −1 + 1 + 1 = +1; Value 2 = (−1) × (−1) = +1"
+  },
+  {
+   "id": "Q045",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "TRICK QUESTION: A rectangle is 14 cm by 28 cm. What is the side length of the LARGEST square tile that can tile it with no cutting?",
+   "prompt": "TRICK QUESTION: A rectangle is 14 cm by 28 cm. What is the side length of the LARGEST square tile that can tile it with no cutting?",
+   "formula": "14 cm — Find the Greatest Common Divisor (GCD) of length and width: GCD(14, 28) = 14",
+   "example": "",
+   "choices": [
+    "6 cm",
+    "7 cm",
+    "14 cm (GCD of 14 and 28 = 14)",
+    "28 cm"
+   ],
+   "correctIndex": 2,
+   "explanation": "14 cm — Find the Greatest Common Divisor (GCD) of length and width: GCD(14, 28) = 14"
+  },
+  {
+   "id": "Q046",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "TRICK QUESTION: Sum of a father's age and his 3 children is 66. After 5 years, what will the sum of their ages be?",
+   "prompt": "TRICK QUESTION: Sum of a father's age and his 3 children is 66. After 5 years, what will the sum of their ages be?",
+   "formula": "86! Classic age trap: ALL 4 people age by 5 years (4 × 5 = 20 → 66 + 20 = 86)",
+   "example": "",
+   "choices": [
+    "71 (66 + 5)",
+    "86 (66 + 4 people × 5 years = 66 + 20)",
+    "81 (66 + 15)",
+    "76"
+   ],
+   "correctIndex": 1,
+   "explanation": "86! Classic age trap: ALL 4 people age by 5 years (4 × 5 = 20 → 66 + 20 = 86)"
+  },
+  {
+   "id": "Q047",
+   "chapter": "Geometry",
+   "title": "TRICK QUESTION: Two circles have radii 5 and 3. Compare Value 1: Area of big circle  vs.  Value 2: 4 × Area of small circle.",
+   "prompt": "TRICK QUESTION: Two circles have radii 5 and 3. Compare Value 1: Area of big circle  vs.  Value 2: 4 × Area of small circle.",
+   "formula": "B (Value 2 is greater)! Big = π(5²) = 25π; 4 × Small = 4 × π(3²) = 36π",
+   "example": "",
+   "choices": [
+    "A (Value 1 is greater)",
+    "B (Value 2 is greater: 25π vs. 36π)",
+    "C (Equal)",
+    "D (Insufficient)"
+   ],
+   "correctIndex": 1,
+   "explanation": "B (Value 2 is greater)! Big = π(5²) = 25π; 4 × Small = 4 × π(3²) = 36π"
+  },
+  {
+   "id": "Q048",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "TRICK QUESTION: Compare Value 1: √(36 + 64)   vs.   Value 2: √36 + √64",
+   "prompt": "TRICK QUESTION: Compare Value 1: √(36 + 64)   vs.   Value 2: √36 + √64",
+   "formula": "B (Value 2 is greater)! √(100) = 10, whereas √36 + √64 = 6 + 8 = 14 (Never split roots over + or −!)",
+   "example": "",
+   "choices": [
+    "A (Value 1 is greater)",
+    "B (Value 2 is greater: 10 vs. 14)",
+    "C (Equal)",
+    "D (Insufficient)"
+   ],
+   "correctIndex": 1,
+   "explanation": "B (Value 2 is greater)! √(100) = 10, whereas √36 + √64 = 6 + 8 = 14 (Never split roots over + or −!)"
+  },
+  {
+   "id": "Q049",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "TRICK QUESTION: Compare Value 1: (0.2)²   vs.   Value 2: 0.2",
+   "prompt": "TRICK QUESTION: Compare Value 1: (0.2)²   vs.   Value 2: 0.2",
+   "formula": "B (Value 2 is greater)! Squaring a number between 0 and 1 makes it SMALLER: (0.2)² = 0.04 < 0.2",
+   "example": "",
+   "choices": [
+    "A (Value 1 is greater)",
+    "B (Value 2 is greater: 0.04 < 0.20)",
+    "C (Equal)",
+    "D (Insufficient)"
+   ],
+   "correctIndex": 1,
+   "explanation": "B (Value 2 is greater)! Squaring a number between 0 and 1 makes it SMALLER: (0.2)² = 0.04 < 0.2"
+  },
+  {
+   "id": "Q050",
+   "chapter": "Geometry",
+   "title": "TRICK QUESTION: In the figure (not to scale), a straight line has angles x° and 50°. What is the value of 3x?",
+   "prompt": "TRICK QUESTION: In the figure (not to scale), a straight line has angles x° and 50°. What is the value of 3x?",
+   "formula": "390 — Straight line = 180° → x = 130°, and the question asks for 3x = 390!",
+   "example": "",
+   "choices": [
+    "130",
+    "390 (x = 180 − 50 = 130, and 3x = 390)",
+    "150",
+    "260"
+   ],
+   "correctIndex": 1,
+   "explanation": "390 — Straight line = 180° → x = 130°, and the question asks for 3x = 390!"
+  },
+  {
+   "id": "Q051",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "TRICK QUESTION: Compare Value 1: Half of one-fifth (½ × ⅕)   vs.   Value 2: Three-quarters of one-tenth (¾ × ⅒)",
+   "prompt": "TRICK QUESTION: Compare Value 1: Half of one-fifth (½ × ⅕)   vs.   Value 2: Three-quarters of one-tenth (¾ × ⅒)",
+   "formula": "A (Value 1 is greater)! Value 1 = 1/10 = 0.10; Value 2 = 3/40 = 0.075",
+   "example": "",
+   "choices": [
+    "A (Value 1 is greater: 0.10 > 0.075)",
+    "B (Value 2 is greater)",
+    "C (Equal)",
+    "D (Insufficient)"
+   ],
+   "correctIndex": 0,
+   "explanation": "A (Value 1 is greater)! Value 1 = 1/10 = 0.10; Value 2 = 3/40 = 0.075"
+  },
+  {
+   "id": "Q052",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "TRICK QUESTION: If x is a positive real number and x^(x⁴) = 4, what is the value of x?",
+   "prompt": "TRICK QUESTION: If x is a positive real number and x^(x⁴) = 4, what is the value of x?",
+   "formula": "√2 — Test choices! (√2)^((√2)⁴) = (√2)⁴ = 4 (Official ETEC Guide Q17)",
+   "example": "",
+   "choices": [
+    "√2",
+    "2",
+    "2√2",
+    "4"
+   ],
+   "correctIndex": 0,
+   "explanation": "√2 — Test choices! (√2)^((√2)⁴) = (√2)⁴ = 4 (Official ETEC Guide Q17)"
+  },
+  {
+   "id": "Q053",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Sum of consecutive numbers from 1 up to x =",
+   "prompt": "Al-Muaser Law: Sum of consecutive numbers from 1 up to x =",
+   "formula": "x(x + 1) ÷ 2",
+   "example": "1 + 2 + ... + 100 = 100 × 101 ÷ 2 = 5050",
+   "choices": [
+    "x(x − 1) ÷ 2",
+    "x(x + 1) ÷ 2",
+    "x(x + 2) ÷ 4",
+    "x²"
+   ],
+   "correctIndex": 1,
+   "explanation": "x(x + 1) ÷ 2 — Example: 1 + 2 + ... + 100 = 100 × 101 ÷ 2 = 5050"
+  },
+  {
+   "id": "Q054",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Sum of EVEN numbers from 2 up to an even number x =",
+   "prompt": "Al-Muaser Law: Sum of EVEN numbers from 2 up to an even number x =",
+   "formula": "x(x + 2) ÷ 4",
+   "example": "2 + 4 + ... + 32 = (32 × 34) ÷ 4 = 272",
+   "choices": [
+    "x(x + 1) ÷ 2",
+    "x(x + 2) ÷ 4",
+    "x² ÷ 2",
+    "(x ÷ 2)²"
+   ],
+   "correctIndex": 1,
+   "explanation": "x(x + 2) ÷ 4 — Example: 2 + 4 + ... + 32 = (32 × 34) ÷ 4 = 272"
+  },
+  {
+   "id": "Q055",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Sum of the first n ODD numbers starting from 1 =",
+   "prompt": "Al-Muaser Law: Sum of the first n ODD numbers starting from 1 =",
+   "formula": "n²",
+   "example": "1 + 3 + ... + 33 → n = (33 + 1) ÷ 2 = 17 → Sum = 17² = 289",
+   "choices": [
+    "n(n + 1)",
+    "n² (where n = (last + 1) ÷ 2)",
+    "2n − 1",
+    "n² ÷ 2"
+   ],
+   "correctIndex": 1,
+   "explanation": "n² — Example: 1 + 3 + ... + 33 → n = (33 + 1) ÷ 2 = 17 → Sum = 17² = 289"
+  },
+  {
+   "id": "Q056",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Trap Note: In consecutive integers starting from 1, if the LAST number is ODD, which sum is larger?",
+   "prompt": "Al-Muaser Trap Note: In consecutive integers starting from 1, if the LAST number is ODD, which sum is larger?",
+   "formula": "Sum of odd numbers is greater (if last number is EVEN, sum of even numbers is greater)",
+   "example": "",
+   "choices": [
+    "Sum of even numbers",
+    "Sum of odd numbers is greater",
+    "They are equal",
+    "Insufficient information"
+   ],
+   "correctIndex": 1,
+   "explanation": "Sum of odd numbers is greater (if last number is EVEN, sum of even numbers is greater)"
+  },
+  {
+   "id": "Q057",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Speed Trick: Which product is larger — Value 1: 112 × 97  vs.  Value 2: 111 × 98?",
+   "prompt": "Al-Muaser Speed Trick: Which product is larger — Value 1: 112 × 97  vs.  Value 2: 111 × 98?",
+   "formula": "Value 2 is greater! Extra in Value 1 = 1 × 97 = 97; Extra in Value 2 = 1 × 111 = 111",
+   "example": "",
+   "choices": [
+    "Value 1 (112 × 97)",
+    "Value 2 (111 × 98) — compare extra parts: 1×111 > 1×97",
+    "Equal",
+    "Insufficient"
+   ],
+   "correctIndex": 1,
+   "explanation": "Value 2 is greater! Extra in Value 1 = 1 × 97 = 97; Extra in Value 2 = 1 × 111 = 111"
+  },
+  {
+   "id": "Q058",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Counting Law: Number of integers BETWEEN x and y (exclusive) vs. FROM x TO y (inclusive):",
+   "prompt": "Al-Muaser Counting Law: Number of integers BETWEEN x and y (exclusive) vs. FROM x TO y (inclusive):",
+   "formula": "Between x and y = y − x − 1; From x to y = y − x + 1",
+   "example": "",
+   "choices": [
+    "Between = y − x + 1; From = y − x − 1",
+    "Between = y − x − 1; From = y − x + 1",
+    "Both equal y − x",
+    "Between = y − x; From = y − x + 2"
+   ],
+   "correctIndex": 1,
+   "explanation": "Between x and y = y − x − 1; From x to y = y − x + 1"
+  },
+  {
+   "id": "Q059",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Counting Law: Number of EVEN (or ODD) integers in a range =",
+   "prompt": "Al-Muaser Counting Law: Number of EVEN (or ODD) integers in a range =",
+   "formula": "(last − first) ÷ 2 + 1",
+   "example": "Evens between 13 and 67 → (66 − 14) ÷ 2 + 1 = 27",
+   "choices": [
+    "(last − first) ÷ 2",
+    "(last − first) ÷ 2 + 1",
+    "(last + first) ÷ 2",
+    "last − first + 1"
+   ],
+   "correctIndex": 1,
+   "explanation": "(last − first) ÷ 2 + 1 — Example: Evens between 13 and 67 → (66 − 14) ÷ 2 + 1 = 27"
+  },
+  {
+   "id": "Q060",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Combinatorics: Number of GIFTS exchanged among x students (everyone gives to everyone) vs. HANDSHAKES:",
+   "prompt": "Al-Muaser Combinatorics: Number of GIFTS exchanged among x students (everyone gives to everyone) vs. HANDSHAKES:",
+   "formula": "Gifts = x(x − 1) [10×9 = 90]; Handshakes / Single Matches = x(x − 1) ÷ 2 [6×5÷2 = 15]",
+   "example": "",
+   "choices": [
+    "Gifts = x(x − 1) ÷ 2; Handshakes = x(x − 1)",
+    "Gifts = x(x − 1); Handshakes = x(x − 1) ÷ 2",
+    "Both equal x²",
+    "Both equal x(x − 1) ÷ 2"
+   ],
+   "correctIndex": 1,
+   "explanation": "Gifts = x(x − 1) [10×9 = 90]; Handshakes / Single Matches = x(x − 1) ÷ 2 [6×5÷2 = 15]"
+  },
+  {
+   "id": "Q061",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Counting Law: Number of machine cuts to divide a beam into n pieces =",
+   "prompt": "Al-Muaser Counting Law: Number of machine cuts to divide a beam into n pieces =",
+   "formula": "Number of cuts = pieces − 1 (10 m wood into 1 m pieces = 10 − 1 = 9 cuts)",
+   "example": "",
+   "choices": [
+    "n",
+    "n − 1",
+    "n + 1",
+    "n ÷ 2"
+   ],
+   "correctIndex": 1,
+   "explanation": "Number of cuts = pieces − 1 (10 m wood into 1 m pieces = 10 − 1 = 9 cuts)"
+  },
+  {
+   "id": "Q062",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Shape Counting: How many SQUARES in an n × n grid vs. RECTANGLES in an m × n grid?",
+   "prompt": "Al-Muaser Shape Counting: How many SQUARES in an n × n grid vs. RECTANGLES in an m × n grid?",
+   "formula": "3×3 grid squares = 1²+2²+3² = 14; 3×2 grid rectangles = (1+2+3)×(1+2) = 6×3 = 18",
+   "example": "",
+   "choices": [
+    "Squares = 1² + 2² + ... + n²; Rectangles = (sum cols) × (sum rows)",
+    "Squares = n²; Rectangles = m × n",
+    "Squares = 2n; Rectangles = 2(m + n)",
+    "Both equal m × n"
+   ],
+   "correctIndex": 0,
+   "explanation": "3×3 grid squares = 1²+2²+3² = 14; 3×2 grid rectangles = (1+2+3)×(1+2) = 6×3 = 18"
+  },
+  {
+   "id": "Q063",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Shape Counting: How many TRIANGLES are formed by n lines meeting at a single vertex?",
+   "prompt": "Al-Muaser Shape Counting: How many TRIANGLES are formed by n lines meeting at a single vertex?",
+   "formula": "n(n − 1) ÷ 2",
+   "example": "5 rays from one vertex = 5 × 4 ÷ 2 = 10 triangles",
+   "choices": [
+    "n × (n + 1) ÷ 2",
+    "n × (n − 1) ÷ 2",
+    "2n − 1",
+    "n²"
+   ],
+   "correctIndex": 1,
+   "explanation": "n(n − 1) ÷ 2 — Example: 5 rays from one vertex = 5 × 4 ÷ 2 = 10 triangles"
+  },
+  {
+   "id": "Q064",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Poles & Trees Law: Number of poles/signs along a road of length D spaced by d (when one is at the start):",
+   "prompt": "Al-Muaser Poles & Trees Law: Number of poles/signs along a road of length D spaced by d (when one is at the start):",
+   "formula": "(D ÷ d) + 1 if a mark is placed at the start! (Note: 12 streets in a row have 12 − 1 = 11 gaps)",
+   "example": "",
+   "choices": [
+    "D ÷ d",
+    "(D ÷ d) + 1 (gaps = marks − 1)",
+    "(D ÷ d) − 1",
+    "D × d"
+   ],
+   "correctIndex": 1,
+   "explanation": "(D ÷ d) + 1 if a mark is placed at the start! (Note: 12 streets in a row have 12 − 1 = 11 gaps)"
+  },
+  {
+   "id": "Q065",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Clock Law: Angle moved by the HOUR hand per hour vs. MINUTE hand per minute:",
+   "prompt": "Al-Muaser Clock Law: Angle moved by the HOUR hand per hour vs. MINUTE hand per minute:",
+   "formula": "Hour hand = 30° per hour; Minute hand = 6° per minute (5 min = 30°)",
+   "example": "",
+   "choices": [
+    "Hour hand = 6°/hr; Minute hand = 30°/min",
+    "Hour hand = 30°/hr; Minute hand = 6°/min",
+    "Both move 15°",
+    "Hour hand = 12°/hr; Minute hand = 60°/min"
+   ],
+   "correctIndex": 1,
+   "explanation": "Hour hand = 30° per hour; Minute hand = 6° per minute (5 min = 30°)"
+  },
+  {
+   "id": "Q066",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Clock Law: Exact angle between hour (H) and minute (M) hands at time H:M =",
+   "prompt": "Al-Muaser Clock Law: Exact angle between hour (H) and minute (M) hands at time H:M =",
+   "formula": "|30 × H − 5.5 × M|",
+   "example": "9:20 → |270 − 110| = 160°",
+   "choices": [
+    "|30H − 6M|",
+    "|30H − (11 ÷ 2)M|",
+    "|60H − 11M|",
+    "|30H + 5.5M|"
+   ],
+   "correctIndex": 1,
+   "explanation": "|30 × H − 5.5 × M| — Example: 9:20 → |270 − 110| = 160°"
+  },
+  {
+   "id": "Q067",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Catch-Up Time: Car 1 leaves at speed v₁, and Δt hours later Car 2 leaves at v₂. Catch-up time =",
+   "prompt": "Al-Muaser Catch-Up Time: Car 1 leaves at speed v₁, and Δt hours later Car 2 leaves at v₂. Catch-up time =",
+   "formula": "Catch-up time = (v₁ × Δt) ÷ (v₂ − v₁). Trap: that gives Car 2's travel time; add Δt if asked from Car 1's start!",
+   "example": "",
+   "choices": [
+    "(v₁ × Δt) ÷ (v₂ + v₁)",
+    "(v₁ × Δt) ÷ (v₂ − v₁) [and Total time from start = catch-up + Δt]",
+    "(v₂ − v₁) ÷ Δt",
+    "(v₁ + v₂) ÷ 2"
+   ],
+   "correctIndex": 1,
+   "explanation": "Catch-up time = (v₁ × Δt) ÷ (v₂ − v₁). Trap: that gives Car 2's travel time; add Δt if asked from Car 1's start!"
+  },
+  {
+   "id": "Q068",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Equal-Wage / Savings Time: Ahmed has 200 SR (+5/day), Khalid has 60 SR (+12/day). When do they have equal money?",
+   "prompt": "Al-Muaser Equal-Wage / Savings Time: Ahmed has 200 SR (+5/day), Khalid has 60 SR (+12/day). When do they have equal money?",
+   "formula": "Difference in initial amounts ÷ Difference in rates = 140 ÷ 7 = 20 days",
+   "example": "",
+   "choices": [
+    "Sum of amounts ÷ Sum of increases",
+    "Difference in amounts ÷ Difference in daily increases = (200 − 60) ÷ (12 − 5) = 20 days",
+    "200 ÷ 12",
+    "140 ÷ 17"
+   ],
+   "correctIndex": 1,
+   "explanation": "Difference in initial amounts ÷ Difference in rates = 140 ÷ 7 = 20 days"
+  },
+  {
+   "id": "Q069",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Zakat Law: Zakat rate is 2.5%. How do you convert between Total Money and Zakat?",
+   "prompt": "Al-Muaser Zakat Law: Zakat rate is 2.5%. How do you convert between Total Money and Zakat?",
+   "formula": "Zakat = Total ÷ 40; Total Money = Zakat × 40",
+   "example": "",
+   "choices": [
+    "Zakat = Money ÷ 40; Total Money = Zakat × 40",
+    "Zakat = Money ÷ 25; Total Money = Zakat × 25",
+    "Zakat = Money ÷ 4; Total Money = Zakat × 4",
+    "Zakat = Money × 0.25"
+   ],
+   "correctIndex": 0,
+   "explanation": "Zakat = Total ÷ 40; Total Money = Zakat × 40"
+  },
+  {
+   "id": "Q070",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Cycle of Days Trap: Today is Wednesday. What day is it AFTER 80 days? (80 ÷ 7 = 11 rem 3)",
+   "prompt": "Al-Muaser Cycle of Days Trap: Today is Wednesday. What day is it AFTER 80 days? (80 ÷ 7 = 11 rem 3)",
+   "formula": "Saturday! 'After' → start counting from the NEXT day (Thu=1, Fri=2, Sat=3). 'Starting from' → start on Wednesday.",
+   "example": "",
+   "choices": [
+    "Friday (start counting on Wednesday)",
+    "Saturday (with 'after', start counting from Thursday: Thu, Fri, Sat)",
+    "Sunday",
+    "Thursday"
+   ],
+   "correctIndex": 1,
+   "explanation": "Saturday! 'After' → start counting from the NEXT day (Thu=1, Fri=2, Sat=3). 'Starting from' → start on Wednesday."
+  },
+  {
+   "id": "Q071",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Qiyas Calendar Rule: Unless specified otherwise, a year in Qiyas equals:",
+   "prompt": "Al-Muaser Qiyas Calendar Rule: Unless specified otherwise, a year in Qiyas equals:",
+   "formula": "Hijri year = 355 days and 50 weeks (Qiyas assumes Hijri unless 'Gregorian' is stated)",
+   "example": "",
+   "choices": [
+    "365 days / 52 weeks",
+    "355 days / 50 weeks (Hijri year is the Qiyas default!)",
+    "360 days / 48 weeks",
+    "366 days / 52 weeks"
+   ],
+   "correctIndex": 1,
+   "explanation": "Hijri year = 355 days and 50 weeks (Qiyas assumes Hijri unless 'Gregorian' is stated)"
+  },
+  {
+   "id": "Q072",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Divisibility by 7 & 11 Rules:",
+   "prompt": "Al-Muaser Divisibility by 7 & 11 Rules:",
+   "formula": "÷7: (number without units) − 2×(units) is divisible by 7; ÷11: alternating digit sum difference is 0 or 11",
+   "example": "",
+   "choices": [
+    "÷7: (rest − 2×units) ÷ 7;  ÷11: |(sum even-place digits) − (sum odd-place digits)| = 0 or 11",
+    "÷7: sum of digits ÷ 7;  ÷11: last 2 digits ÷ 11",
+    "÷7: ends in 7;  ÷11: ends in 1",
+    "÷7: rest + units ÷ 7;  ÷11: sum of digits ÷ 11"
+   ],
+   "correctIndex": 0,
+   "explanation": "÷7: (number without units) − 2×(units) is divisible by 7; ÷11: alternating digit sum difference is 0 or 11"
+  },
+  {
+   "id": "Q073",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Prime Trap Numbers: Which of these famous Qiyas look-alikes IS actually prime: 51, 91, 101, 111?",
+   "prompt": "Al-Muaser Prime Trap Numbers: Which of these famous Qiyas look-alikes IS actually prime: 51, 91, 101, 111?",
+   "formula": "101 is prime! (51 = 3×17, 91 = 7×13, 111 = 3×37, 1101 = 3×367 are classic non-prime traps)",
+   "example": "",
+   "choices": [
+    "51 (3 × 17)",
+    "91 (7 × 13)",
+    "101 (Prime!)",
+    "111 (3 × 37)"
+   ],
+   "correctIndex": 2,
+   "explanation": "101 is prime! (51 = 3×17, 91 = 7×13, 111 = 3×37, 1101 = 3×367 are classic non-prime traps)"
+  },
+  {
+   "id": "Q074",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser 'Number Inside a Number': How many tens are in 173,975?",
+   "prompt": "Al-Muaser 'Number Inside a Number': How many tens are in 173,975?",
+   "formula": "17,397 — Divide 173,975 ÷ 10 = 17,397.5 and take the integer part only!",
+   "example": "",
+   "choices": [
+    "7",
+    "70",
+    "17,397 (divide by 10 and drop the decimal)",
+    "1,739"
+   ],
+   "correctIndex": 2,
+   "explanation": "17,397 — Divide 173,975 ÷ 10 = 17,397.5 and take the integer part only!"
+  },
+  {
+   "id": "Q075",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Unit Conversions Trap: 1 m² = ? cm²  and  1 m³ = ? liters = ? cm³",
+   "prompt": "Al-Muaser Unit Conversions Trap: 1 m² = ? cm²  and  1 m³ = ? liters = ? cm³",
+   "formula": "1 m² = 100×100 = 10,000 cm²; 1 m³ = 1,000 liters = 1,000,000 cm³ (1 ml = 1 cm³)",
+   "example": "",
+   "choices": [
+    "1 m² = 100 cm²; 1 m³ = 100 liters",
+    "1 m² = 10,000 cm² (100×100); 1 m³ = 1,000 liters = 1,000,000 cm³",
+    "1 m² = 1,000 cm²; 1 m³ = 10,000 cm³",
+    "1 m² = 10 cm²; 1 m³ = 100 cm³"
+   ],
+   "correctIndex": 1,
+   "explanation": "1 m² = 100×100 = 10,000 cm²; 1 m³ = 1,000 liters = 1,000,000 cm³ (1 ml = 1 cm³)"
+  },
+  {
+   "id": "Q076",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Line Slope Trap: For a line written as a·y = b·x + c (e.g., 2y = 5x + 3), what is the slope?",
+   "prompt": "Al-Muaser Line Slope Trap: For a line written as a·y = b·x + c (e.g., 2y = 5x + 3), what is the slope?",
+   "formula": "Slope = (coefficient of x) ÷ (coefficient of y) when y and x are on opposite sides of =",
+   "example": "",
+   "choices": [
+    "a ÷ b",
+    "b ÷ a (coefficient of x ÷ coefficient of y = 5/2)",
+    "c ÷ a",
+    "−b ÷ a"
+   ],
+   "correctIndex": 1,
+   "explanation": "Slope = (coefficient of x) ÷ (coefficient of y) when y and x are on opposite sides of ="
+  },
+  {
+   "id": "Q077",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser LCM vs. GCD Word Clues:",
+   "prompt": "Al-Muaser LCM vs. GCD Word Clues:",
+   "formula": "LCM ('when do they meet', 'smallest') = highest powers; GCD ('largest tile/length') = lowest common powers",
+   "example": "",
+   "choices": [
+    "LCM = 'largest / longest'; GCD = 'meet / smallest'",
+    "LCM = 'meet / smallest / least possible'; GCD = 'largest / longest possible length'",
+    "Both mean prime factors with lowest power",
+    "LCM is only for fractions"
+   ],
+   "correctIndex": 1,
+   "explanation": "LCM ('when do they meet', 'smallest') = highest powers; GCD ('largest tile/length') = lowest common powers"
+  },
+  {
+   "id": "Q078",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Decimals: How do you divide decimals like 0.03 ÷ 0.3 + 0.3 ÷ 0.03?",
+   "prompt": "Al-Muaser Decimals: How do you divide decimals like 0.03 ÷ 0.3 + 0.3 ÷ 0.03?",
+   "formula": "Balance decimal places top & bottom (0.03/0.30 + 0.30/0.03 → 3/30 + 30/3 = 10.1)",
+   "example": "",
+   "choices": [
+    "Divide directly without zeros",
+    "Balance decimal places by adding zeros, then drop points: 3/30 + 30/3 = 0.1 + 10 = 10.1",
+    "Move decimal left twice",
+    "Multiply numerators"
+   ],
+   "correctIndex": 1,
+   "explanation": "Balance decimal places top & bottom (0.03/0.30 + 0.30/0.03 → 3/30 + 30/3 = 10.1)"
+  },
+  {
+   "id": "Q079",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Fractions Trap: Compare Value 1: 1000/999  vs.  Value 2: 100/99",
+   "prompt": "Al-Muaser Fractions Trap: Compare Value 1: 1000/999  vs.  Value 2: 100/99",
+   "formula": "Value 2 is greater! Both exceed 1, and 1/99 > 1/999 (cross-multiply: 99,000 vs. 99,900)",
+   "example": "",
+   "choices": [
+    "Value 1 is greater",
+    "Value 2 is greater (100/99 = 1 + 1/99 > 1 + 1/999)",
+    "Equal",
+    "Insufficient"
+   ],
+   "correctIndex": 1,
+   "explanation": "Value 2 is greater! Both exceed 1, and 1/99 > 1/999 (cross-multiply: 99,000 vs. 99,900)"
+  },
+  {
+   "id": "Q080",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Ratio Sign Trap: If 3x = 4y (so x/y = 4/3) with NO sign given, compare x and y:",
+   "prompt": "Al-Muaser Ratio Sign Trap: If 3x = 4y (so x/y = 4/3) with NO sign given, compare x and y:",
+   "formula": "D (Insufficient)! Positive: x=4, y=3 (x > y); Negative: x=−4, y=−3 (y > x)",
+   "example": "",
+   "choices": [
+    "Value 1 (x) is greater",
+    "Value 2 (y) is greater",
+    "Equal",
+    "D — Insufficient (if positive x > y; if negative x < y)"
+   ],
+   "correctIndex": 3,
+   "explanation": "D (Insufficient)! Positive: x=4, y=3 (x > y); Negative: x=−4, y=−3 (y > x)"
+  },
+  {
+   "id": "Q081",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser 'You Won't Believe It!' Fraction Rule: If 0 < x < 1, order x², x, 1, and 1/x from smallest to largest:",
+   "prompt": "Al-Muaser 'You Won't Believe It!' Fraction Rule: If 0 < x < 1, order x², x, 1, and 1/x from smallest to largest:",
+   "formula": "For 0 < x < 1 (e.g., x = ½): ¼ < ½ < 1 < 2 → x² < x < 1 < 1/x",
+   "example": "",
+   "choices": [
+    "1/x < 1 < x < x²",
+    "x² < x < 1 < 1/x",
+    "x < x² < 1 < 1/x",
+    "x² < 1 < x < 1/x"
+   ],
+   "correctIndex": 1,
+   "explanation": "For 0 < x < 1 (e.g., x = ½): ¼ < ½ < 1 < 2 → x² < x < 1 < 1/x"
+  },
+  {
+   "id": "Q082",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Root Vitamins: Approximate values of √2, √3, √5, √6, √7:",
+   "prompt": "Al-Muaser Root Vitamins: Approximate values of √2, √3, √5, √6, √7:",
+   "formula": "√2 ≈ 1.4, √3 ≈ 1.7, √5 ≈ 2.2, √6 ≈ 2.4, √7 ≈ 2.6 (and √8 ≈ √10 ≈ √11 ≈ 3)",
+   "example": "",
+   "choices": [
+    "√2≈1.4, √3≈1.7, √5≈2.2, √6≈2.4, √7≈2.6",
+    "√2≈1.2, √3≈1.5, √5≈2.5, √6≈2.8, √7≈3.1",
+    "√2≈1.7, √3≈1.4, √5≈2.1, √6≈2.3, √7≈2.9",
+    "All are > 3"
+   ],
+   "correctIndex": 0,
+   "explanation": "√2 ≈ 1.4, √3 ≈ 1.7, √5 ≈ 2.2, √6 ≈ 2.4, √7 ≈ 2.6 (and √8 ≈ √10 ≈ √11 ≈ 3)"
+  },
+  {
+   "id": "Q083",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Decimal Roots: How many decimal places are in √0.0016 vs. ∛0.125?",
+   "prompt": "Al-Muaser Decimal Roots: How many decimal places are in √0.0016 vs. ∛0.125?",
+   "formula": "Square root cuts decimal places in ½ (4→2: 0.04); Cube root cuts decimal places in ⅓ (3→1: 0.5)",
+   "example": "",
+   "choices": [
+    "√0.0016 = 0.4; ∛0.125 = 0.05",
+    "√0.0016 = 0.04 (half of 4 places = 2); ∛0.125 = 0.5 (a third of 3 places = 1)",
+    "√0.0016 = 0.004; ∛0.125 = 0.5",
+    "Both have 2 decimal places"
+   ],
+   "correctIndex": 1,
+   "explanation": "Square root cuts decimal places in ½ (4→2: 0.04); Cube root cuts decimal places in ⅓ (3→1: 0.5)"
+  },
+  {
+   "id": "Q084",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Exponent Trap: If x⁶ = 3⁶ vs. x⁷ = 3⁷, what are the solutions for x?",
+   "prompt": "Al-Muaser Exponent Trap: If x⁶ = 3⁶ vs. x⁷ = 3⁷, what are the solutions for x?",
+   "formula": "Even exponent → TWO answers (x = ±3); Odd exponent → ONE answer (x = 3)",
+   "example": "",
+   "choices": [
+    "Both give x = 3 only",
+    "x⁶ = 3⁶ gives x = ±3 (even exponent!); x⁷ = 3⁷ gives x = 3 only (odd exponent)",
+    "x⁶ = 3⁶ gives x = 3; x⁷ = 3⁷ gives x = ±3",
+    "Both give x = ±3"
+   ],
+   "correctIndex": 1,
+   "explanation": "Even exponent → TWO answers (x = ±3); Odd exponent → ONE answer (x = 3)"
+  },
+  {
+   "id": "Q085",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Exponent Rule: If 3^(x + 1) = 7^(x + 1) (different bases, equal exponents), what is x?",
+   "prompt": "Al-Muaser Exponent Rule: If 3^(x + 1) = 7^(x + 1) (different bases, equal exponents), what is x?",
+   "formula": "Set exponent = 0 → x + 1 = 0 → x = −1 (since 3⁰ = 7⁰ = 1)",
+   "example": "",
+   "choices": [
+    "x = 0",
+    "x = −1 (set exponent = 0 because anything⁰ = 1)",
+    "x = 1",
+    "No solution"
+   ],
+   "correctIndex": 1,
+   "explanation": "Set exponent = 0 → x + 1 = 0 → x = −1 (since 3⁰ = 7⁰ = 1)"
+  },
+  {
+   "id": "Q086",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Tower of Exponents Trap: Compare Value 1: 2^(2³)  vs.  Value 2: 2^(3²)",
+   "prompt": "Al-Muaser Tower of Exponents Trap: Compare Value 1: 2^(2³)  vs.  Value 2: 2^(3²)",
+   "formula": "Tower of exponents = top first! 2^(2³) = 2⁸ = 256, whereas 2^(3²) = 2⁹ = 512",
+   "example": "",
+   "choices": [
+    "Value 1 (2⁶ = 64)",
+    "Value 2 (2⁹ = 512) > Value 1 (2⁸ = 256) — calculate top exponent first!",
+    "Equal (both 2⁶)",
+    "Insufficient"
+   ],
+   "correctIndex": 1,
+   "explanation": "Tower of exponents = top first! 2^(2³) = 2⁸ = 256, whereas 2^(3²) = 2⁹ = 512"
+  },
+  {
+   "id": "Q087",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Common Factor in Powers: Simplify (3¹⁰ + 3¹¹) ÷ 4",
+   "prompt": "Al-Muaser Common Factor in Powers: Simplify (3¹⁰ + 3¹¹) ÷ 4",
+   "formula": "3¹⁰ — Factor out the smallest exponent: 3¹⁰(1 + 3) ÷ 4 = 3¹⁰ × 4 ÷ 4 = 3¹⁰",
+   "example": "",
+   "choices": [
+    "3²¹ ÷ 4",
+    "3¹⁰ [factor out smaller power: 3¹⁰(1 + 3) ÷ 4 = 3¹⁰]",
+    "3¹¹",
+    "3"
+   ],
+   "correctIndex": 1,
+   "explanation": "3¹⁰ — Factor out the smallest exponent: 3¹⁰(1 + 3) ÷ 4 = 3¹⁰ × 4 ÷ 4 = 3¹⁰"
+  },
+  {
+   "id": "Q088",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Comparing Large Powers: Compare Value 1: 2⁴⁴  vs.  Value 2: 8¹¹",
+   "prompt": "Al-Muaser Comparing Large Powers: Compare Value 1: 2⁴⁴  vs.  Value 2: 8¹¹",
+   "formula": "Value 1 is greater! Divide exponents by GCD(44, 11) = 11 → 2⁴ (16) vs. 8¹ (8)",
+   "example": "",
+   "choices": [
+    "Value 2 is greater",
+    "Value 1 is greater (divide both exponents by GCD 11 → 2⁴ = 16 vs. 8¹ = 8)",
+    "Equal",
+    "Insufficient"
+   ],
+   "correctIndex": 1,
+   "explanation": "Value 1 is greater! Divide exponents by GCD(44, 11) = 11 → 2⁴ (16) vs. 8¹ (8)"
+  },
+  {
+   "id": "Q089",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Wheel Distance Formula: Distance covered by a wheel of radius r making N turns =",
+   "prompt": "Al-Muaser Wheel Distance Formula: Distance covered by a wheel of radius r making N turns =",
+   "formula": "Distance = Turns × 2πr (Remember to divide by 100 if radius is in cm and answer is in meters!)",
+   "example": "",
+   "choices": [
+    "N × πr²",
+    "N × 2πr (turns × circumference — watch cm vs. m units!)",
+    "2πr ÷ N",
+    "N × πr"
+   ],
+   "correctIndex": 1,
+   "explanation": "Distance = Turns × 2πr (Remember to divide by 100 if radius is in cm and answer is in meters!)"
+  },
+  {
+   "id": "Q090",
+   "chapter": "Algebra",
+   "title": "Al-Muaser Compound Percent Formula: Increase by x% then INCREASE again by y% =",
+   "prompt": "Al-Muaser Compound Percent Formula: Increase by x% then INCREASE again by y% =",
+   "formula": "(x + y) + (xy ÷ 100)%",
+   "example": "+20% then +5% = 25% + 1% = +26%",
+   "choices": [
+    "(x + y)%",
+    "(x + y) + (x × y) ÷ 100 %",
+    "(x + y) − (x × y) ÷ 100 %",
+    "(x × y) ÷ 100 %"
+   ],
+   "correctIndex": 1,
+   "explanation": "(x + y) + (xy ÷ 100)% — Example: +20% then +5% = 25% + 1% = +26%"
+  },
+  {
+   "id": "Q091",
+   "chapter": "Algebra",
+   "title": "Al-Muaser Compound Discount Formula: Decrease by x% then DECREASE again by y% =",
+   "prompt": "Al-Muaser Compound Discount Formula: Decrease by x% then DECREASE again by y% =",
+   "formula": "(x + y) − (xy ÷ 100)% net decrease",
+   "example": "−20% then −10% = 30% − 2% = 28% total discount",
+   "choices": [
+    "(x + y) + (xy ÷ 100)%",
+    "(x + y) − (xy ÷ 100) % net decrease",
+    "(x − y)%",
+    "(xy ÷ 100)%"
+   ],
+   "correctIndex": 1,
+   "explanation": "(x + y) − (xy ÷ 100)% net decrease — Example: −20% then −10% = 30% − 2% = 28% total discount"
+  },
+  {
+   "id": "Q092",
+   "chapter": "Algebra",
+   "title": "Al-Muaser Mixed Percent Change Formula: Increase by x% then DECREASE by y% =",
+   "prompt": "Al-Muaser Mixed Percent Change Formula: Increase by x% then DECREASE by y% =",
+   "formula": "(x − y) − (xy ÷ 100)%",
+   "example": "+50% then −25% = (50 − 25) − (1250 ÷ 100) = +12.5%",
+   "choices": [
+    "(x − y) − (xy ÷ 100) % (positive = net increase, negative = net decrease)",
+    "(x − y) + (xy ÷ 100)%",
+    "Always 0%",
+    "(x + y) ÷ 2 %"
+   ],
+   "correctIndex": 0,
+   "explanation": "(x − y) − (xy ÷ 100)% — Example: +50% then −25% = (50 − 25) − (1250 ÷ 100) = +12.5%"
+  },
+  {
+   "id": "Q093",
+   "chapter": "Algebra",
+   "title": "Al-Muaser 3-Variable Proportion (Cross-Multiply): 5 workers make 100 pieces in 5 days. How many workers make 336 pieces in 7 days?",
+   "prompt": "Al-Muaser 3-Variable Proportion (Cross-Multiply): 5 workers make 100 pieces in 5 days. How many workers make 336 pieces in 7 days?",
+   "formula": "Put the product/output in the MIDDLE column: x × 100 × 7 = 5 × 336 × 5 → x = 12 workers",
+   "example": "",
+   "choices": [
+    "Set up Workers | Fabric | Days (product in middle): x × 100 × 7 = 5 × 336 × 5 → x = 12",
+    "5 × 100 × 5 = x × 336 × 7",
+    "336 ÷ 7 = 48",
+    "100 ÷ 5 = 20"
+   ],
+   "correctIndex": 0,
+   "explanation": "Put the product/output in the MIDDLE column: x × 100 × 7 = 5 × 336 × 5 → x = 12 workers"
+  },
+  {
+   "id": "Q094",
+   "chapter": "Algebra",
+   "title": "Al-Muaser Mean Adjustment Formula: If N values have mean M, and total sum increases by ΔS (with N unchanged), New Mean =",
+   "prompt": "Al-Muaser Mean Adjustment Formula: If N values have mean M, and total sum increases by ΔS (with N unchanged), New Mean =",
+   "formula": "New Mean = Old Mean + (ΔS ÷ N)",
+   "example": "10 students, mean 88, +20 marks added → 88 + 20/10 = 90",
+   "choices": [
+    "M + ΔS",
+    "M + (ΔS ÷ N)",
+    "M × ΔS",
+    "(M + ΔS) ÷ N"
+   ],
+   "correctIndex": 1,
+   "explanation": "New Mean = Old Mean + (ΔS ÷ N) — Example: 10 students, mean 88, +20 marks added → 88 + 20/10 = 90"
+  },
+  {
+   "id": "Q095",
+   "chapter": "Algebra",
+   "title": "Al-Muaser Evenly Spaced Mean Law: Mean of ANY arithmetic sequence (consecutive odds/evens/multiples) =",
+   "prompt": "Al-Muaser Evenly Spaced Mean Law: Mean of ANY arithmetic sequence (consecutive odds/evens/multiples) =",
+   "formula": "(first + last) ÷ 2 = the middle term! Example: 5 consecutive odds have mean 15 → numbers are 11, 13, [15], 17, 19",
+   "example": "",
+   "choices": [
+    "(first + last) ÷ 2 = the exact MIDDLE number",
+    "first + last",
+    "(last − first) ÷ 2",
+    "sum ÷ 2"
+   ],
+   "correctIndex": 0,
+   "explanation": "(first + last) ÷ 2 = the middle term! Example: 5 consecutive odds have mean 15 → numbers are 11, 13, [15], 17, 19"
+  },
+  {
+   "id": "Q096",
+   "chapter": "Geometry",
+   "title": "Al-Muaser Triangle Type by Sides (a ≤ b ≤ c): How do you tell if a triangle is Right, Obtuse, or Acute?",
+   "prompt": "Al-Muaser Triangle Type by Sides (a ≤ b ≤ c): How do you tell if a triangle is Right, Obtuse, or Acute?",
+   "formula": "Square all 3 sides! Example (5, 6, 7): 49 < 25 + 36 (61) → Acute triangle",
+   "example": "",
+   "choices": [
+    "Compare c² with a² + b²:  c² = a²+b² (Right);  c² > a²+b² (Obtuse);  c² < a²+b² (Acute)",
+    "Compare c with a + b",
+    "Compare c² with a + b",
+    "Check if sides are even"
+   ],
+   "correctIndex": 0,
+   "explanation": "Square all 3 sides! Example (5, 6, 7): 49 < 25 + 36 (61) → Acute triangle"
+  },
+  {
+   "id": "Q097",
+   "chapter": "Geometry",
+   "title": "Al-Muaser Coordinate Geometry: Midpoint and Distance between A(x₁, y₁) and B(x₂, y₂):",
+   "prompt": "Al-Muaser Coordinate Geometry: Midpoint and Distance between A(x₁, y₁) and B(x₂, y₂):",
+   "formula": "Midpoint = average of coordinates; Distance = √[(Δx)² + (Δy)²]",
+   "example": "",
+   "choices": [
+    "Midpoint = ((x₁+x₂)/2 , (y₁+y₂)/2);  Distance = √[(x₂−x₁)² + (y₂−y₁)²]",
+    "Midpoint = (x₂−x₁, y₂−y₁); Distance = (x₂−x₁)+(y₂−y₁)",
+    "Midpoint = (x₁+x₂, y₁+y₂); Distance = √(x₁²+y₁²)",
+    "Distance = (x₂−x₁)² + (y₂−y₁)²"
+   ],
+   "correctIndex": 0,
+   "explanation": "Midpoint = average of coordinates; Distance = √[(Δx)² + (Δy)²]"
+  },
+  {
+   "id": "Q098",
+   "chapter": "Geometry",
+   "title": "Al-Muaser Angle Bisector & Midsegment Theorems:",
+   "prompt": "Al-Muaser Angle Bisector & Midsegment Theorems:",
+   "formula": "Angle bisector: x/y = AC/AB; Midsegment connecting two midpoints: XY ∥ BC and XY = ½ BC",
+   "example": "",
+   "choices": [
+    "Angle bisector splits opposite side in ratio of adjacent sides (x/y = AC/AB); Midsegment XY = ½ BC and XY ∥ BC",
+    "Angle bisector always cuts opposite side in half; Midsegment XY = BC",
+    "Midsegment XY = 2 × BC",
+    "Angle bisector creates a 90° angle"
+   ],
+   "correctIndex": 0,
+   "explanation": "Angle bisector: x/y = AC/AB; Midsegment connecting two midpoints: XY ∥ BC and XY = ½ BC"
+  },
+  {
+   "id": "Q099",
+   "chapter": "Geometry",
+   "title": "Al-Muaser Cyclic Quadrilateral & Parallel 'M-Shape' Rules:",
+   "prompt": "Al-Muaser Cyclic Quadrilateral & Parallel 'M-Shape' Rules:",
+   "formula": "Cyclic quad (all 4 vertices on circle): opposite angles = 180°; Parallel M-shape: x = ∠1 + ∠2",
+   "example": "",
+   "choices": [
+    "Cyclic quad: opposite angles sum to 180° (x + y = 180°); Parallel M-shape: middle angle x = angle 1 + angle 2",
+    "Cyclic quad: opposite angles are equal; M-shape: x = 180° − (angle 1 + angle 2)",
+    "Cyclic quad: sum = 540°",
+    "M-shape: x = angle 1 − angle 2"
+   ],
+   "correctIndex": 0,
+   "explanation": "Cyclic quad (all 4 vertices on circle): opposite angles = 180°; Parallel M-shape: x = ∠1 + ∠2"
+  },
+  {
+   "id": "Q100",
+   "chapter": "Geometry",
+   "title": "Al-Muaser Regular Polygon Angles & Hexagon Formulas:",
+   "prompt": "Al-Muaser Regular Polygon Angles & Hexagon Formulas:",
+   "formula": "Pentagon=108°, Hexagon=120°, Octagon=135°; Hexagon Area = (3√3 ÷ 2)s², Long diag = 2s, Short diag = s√3",
+   "example": "",
+   "choices": [
+    "Each interior = (n−2)×180°/n; Regular Hexagon: Long diag = 2s, Short diag = s√3, Area = (3√3 ÷ 2)s²",
+    "Regular Hexagon: Long diag = s√2, Area = s²√3",
+    "Each exterior = (n−2)×180°",
+    "Pentagon interior = 120°; Hexagon interior = 108°"
+   ],
+   "correctIndex": 0,
+   "explanation": "Pentagon=108°, Hexagon=120°, Octagon=135°; Hexagon Area = (3√3 ÷ 2)s², Long diag = 2s, Short diag = s√3"
+  },
+  {
+   "id": "Q101",
+   "chapter": "Geometry",
+   "title": "Al-Muaser Equilateral Triangle Area & Triangles Between Parallel Lines:",
+   "prompt": "Al-Muaser Equilateral Triangle Area & Triangles Between Parallel Lines:",
+   "formula": "Equilateral Area = (√3 ÷ 4)s²; Same height between parallels → Area ratio = Base ratio",
+   "example": "",
+   "choices": [
+    "Equilateral Area = (√3 ÷ 4)s²; Triangles between parallel lines (same height): Area₁ ÷ Area₂ = Base₁ ÷ Base₂",
+    "Equilateral Area = ½ s²; Parallel triangles have equal areas always",
+    "Equilateral Area = (√3 ÷ 2)s²",
+    "Area ratio = (Base₁ ÷ Base₂)²"
+   ],
+   "correctIndex": 0,
+   "explanation": "Equilateral Area = (√3 ÷ 4)s²; Same height between parallels → Area ratio = Base ratio"
+  },
+  {
+   "id": "Q102",
+   "chapter": "Geometry",
+   "title": "Al-Muaser Staircase Perimeter & Triangle Inside Quadrilateral:",
+   "prompt": "Al-Muaser Staircase Perimeter & Triangle Inside Quadrilateral:",
+   "formula": "Staircase perimeter = 2(width + height); Triangle spanning opposite parallel sides = ½ area of quadrilateral",
+   "example": "",
+   "choices": [
+    "Staircase perimeter = 2(x + y); Triangle with base on one side & apex on opposite side = ½ area of parallelogram/rectangle",
+    "Staircase perimeter = x + y; Triangle inside rectangle = ¼ area",
+    "Staircase perimeter = 4(x + y)",
+    "Triangle inside square = ⅓ area"
+   ],
+   "correctIndex": 0,
+   "explanation": "Staircase perimeter = 2(width + height); Triangle spanning opposite parallel sides = ½ area of quadrilateral"
+  },
+  {
+   "id": "Q103",
+   "chapter": "Geometry",
+   "title": "Al-Muaser Danger Comparison Trap: If a SQUARE and a RECTANGLE have the SAME diagonal (or same perimeter), which has larger area?",
+   "prompt": "Al-Muaser Danger Comparison Trap: If a SQUARE and a RECTANGLE have the SAME diagonal (or same perimeter), which has larger area?",
+   "formula": "Square > Rectangle whenever they share the same diagonal OR the same perimeter!",
+   "example": "",
+   "choices": [
+    "The Rectangle always has larger area",
+    "The Square ALWAYS has greater area than the Rectangle",
+    "They are equal",
+    "Insufficient information"
+   ],
+   "correctIndex": 1,
+   "explanation": "Square > Rectangle whenever they share the same diagonal OR the same perimeter!"
+  },
+  {
+   "id": "Q104",
+   "chapter": "Geometry",
+   "title": "Al-Muaser 'The Outer One Is the Greatest' Rule: If a Circle, Square, and Triangle all have EQUAL PERIMETERS, rank their areas:",
+   "prompt": "Al-Muaser 'The Outer One Is the Greatest' Rule: If a Circle, Square, and Triangle all have EQUAL PERIMETERS, rank their areas:",
+   "formula": "Equal perimeters → Circle > Square > Triangle! (Note: two different rectangles/triangles with equal perimeter CANNOT be compared)",
+   "example": "",
+   "choices": [
+    "Triangle > Square > Circle",
+    "Circle > Square > Triangle (Outer shape > Inner shape for equal perimeters)",
+    "All areas are equal",
+    "Square > Circle > Triangle"
+   ],
+   "correctIndex": 1,
+   "explanation": "Equal perimeters → Circle > Square > Triangle! (Note: two different rectangles/triangles with equal perimeter CANNOT be compared)"
+  },
+  {
+   "id": "Q105",
+   "chapter": "Geometry",
+   "title": "Al-Muaser Shaded Circle Patterns (3 Circles, 4 Circles, Rosette, Concentric):",
+   "prompt": "Al-Muaser Shaded Circle Patterns (3 Circles, 4 Circles, Rosette, Concentric):",
+   "formula": "4 touching circles: Shaded = r²(4 − π); Rosette = 2πr² − s²; n small circles across diameter: Area ratio = (1/n)²",
+   "example": "",
+   "choices": [
+    "4 circles: Shaded = r²(4 − π); Rosette = 2×Circle − Square; n identical small circles along diameter: Area ratio = (1/n)²",
+    "4 circles: Shaded = r²(π − 2); Area ratio = 1/n",
+    "Rosette = Circle − Square",
+    "3 circles: Shaded = πr²"
+   ],
+   "correctIndex": 0,
+   "explanation": "4 touching circles: Shaded = r²(4 − π); Rosette = 2πr² − s²; n small circles across diameter: Area ratio = (1/n)²"
+  },
+  {
+   "id": "Q106",
+   "chapter": "Geometry",
+   "title": "Al-Muaser 3D Solids (Cuboid, Cube, Cylinder) Formulas:",
+   "prompt": "Al-Muaser 3D Solids (Cuboid, Cube, Cylinder) Formulas:",
+   "formula": "Cuboid SA = 2(lw+lh+wh), V = lwh; Cube SA = 6s², V = s³; Cylinder V = πr²h, Total SA = 2πrh + 2πr²",
+   "example": "",
+   "choices": [
+    "Cuboid SA = 2(lw + lh + wh), V = lwh; Cube SA = 6s², V = s³; Cylinder V = πr²h, Lateral = 2πrh",
+    "Cuboid SA = lwh; Cylinder V = 2πrh",
+    "Cube SA = 4s², V = 6s²",
+    "Cylinder Total SA = 2πrh + πr²"
+   ],
+   "correctIndex": 0,
+   "explanation": "Cuboid SA = 2(lw+lh+wh), V = lwh; Cube SA = 6s², V = s³; Cylinder V = πr²h, Total SA = 2πrh + 2πr²"
+  },
+  {
+   "id": "Q107",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Prime Factorization Shortcut: How do you find prime factors of numbers ending in 0 (like 130 or 120) in 3 seconds?",
+   "prompt": "Prime Factorization Shortcut: How do you find prime factors of numbers ending in 0 (like 130 or 120) in 3 seconds?",
+   "formula": "Strip every trailing 0 (= 2 × 5) immediately! Example: 130 = 13 × 10 = 2 × 5 × 13 (3 distinct prime factors)",
+   "example": "",
+   "choices": [
+    "Divide by 2 repeatedly",
+    "Strip the trailing 0 (= 2 × 5) first, then factor the remaining number (e.g., 130 → 13 × 10 → 2 × 5 × 13)",
+    "Check all primes up to 130",
+    "Square the number first"
+   ],
+   "correctIndex": 1,
+   "explanation": "Strip every trailing 0 (= 2 × 5) immediately! Example: 130 = 13 × 10 = 2 × 5 × 13 (3 distinct prime factors)"
+  },
+  {
+   "id": "Q108",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Prime Check Shortcut: To test if a number like 101 or 97 is prime, which primes do you need to test?",
+   "prompt": "Prime Check Shortcut: To test if a number like 101 or 97 is prime, which primes do you need to test?",
+   "formula": "Test ONLY primes ≤ √N! For ≤120, you ONLY ever check 2, 3, 5, and 7 (since 11² = 121)",
+   "example": "",
+   "choices": [
+    "All primes up to half the number",
+    "Only primes up to √N (for 101, only test 2, 3, 5, 7 — none divide 101, so it's prime!)",
+    "Every odd number",
+    "Only 2, 3, and 5"
+   ],
+   "correctIndex": 1,
+   "explanation": "Test ONLY primes ≤ √N! For ≤120, you ONLY ever check 2, 3, 5, and 7 (since 11² = 121)"
+  },
+  {
+   "id": "Q109",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Qiyas Prime vs. Non-Prime Trap: Which of these numbers is PRIME: 51, 57, 87, 91, 97?",
+   "prompt": "Qiyas Prime vs. Non-Prime Trap: Which of these numbers is PRIME: 51, 57, 87, 91, 97?",
+   "formula": "97 is prime! Trap non-primes: 51 = 3×17, 57 = 3×19, 87 = 3×29, 91 = 7×13, 111 = 3×37, 1101 = 3×367",
+   "example": "",
+   "choices": [
+    "51 (3 × 17)",
+    "91 (7 × 13)",
+    "97 (Prime!)",
+    "87 (3 × 29)"
+   ],
+   "correctIndex": 2,
+   "explanation": "97 is prime! Trap non-primes: 51 = 3×17, 57 = 3×19, 87 = 3×29, 91 = 7×13, 111 = 3×37, 1101 = 3×367"
+  },
+  {
+   "id": "Q110",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Divisibility by 7 & 11 Fast Check: Is 385 divisible by 7, and is 4,356 divisible by 11?",
+   "prompt": "Divisibility by 7 & 11 Fast Check: Is 385 divisible by 7, and is 4,356 divisible by 11?",
+   "formula": "÷7: (rest) − 2×(units) = 38 − 10 = 28 (÷7 ✓);  ÷11: |(sum of odd places) − (sum of even places)| = |9 − 9| = 0 (✓)",
+   "example": "",
+   "choices": [
+    "385 ÷ 7: 38 − 2(5) = 28 (Yes!);  4,356 ÷ 11: (4 + 5) − (3 + 6) = 0 (Yes!)",
+    "Neither is divisible",
+    "Only 385 is divisible",
+    "Only 4,356 is divisible"
+   ],
+   "correctIndex": 0,
+   "explanation": "÷7: (rest) − 2×(units) = 38 − 10 = 28 (÷7 ✓);  ÷11: |(sum of odd places) − (sum of even places)| = |9 − 9| = 0 (✓)"
+  },
+  {
+   "id": "Q111",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Divisibility by 4, 6, and 9 Fast Check: For 27122365x4 to be divisible by 4, and 3ff1 to be divisible by 9:",
+   "prompt": "Divisibility by 4, 6, and 9 Fast Check: For 27122365x4 to be divisible by 4, and 3ff1 to be divisible by 9:",
+   "formula": "÷4 checks ONLY the last 2 digits (x4 → 24 ÷ 4); ÷9 checks digit sum (3 + 7 + 7 + 1 = 18 ÷ 9)",
+   "example": "",
+   "choices": [
+    "x = 2 (last two digits 24 ÷ 4);  f = 7 (digit sum 3 + 7 + 7 + 1 = 18 ÷ 9)",
+    "x = 3; f = 5",
+    "x = 5; f = 8",
+    "x = 1; f = 9"
+   ],
+   "correctIndex": 0,
+   "explanation": "÷4 checks ONLY the last 2 digits (x4 → 24 ÷ 4); ÷9 checks digit sum (3 + 7 + 7 + 1 = 18 ÷ 9)"
+  },
+  {
+   "id": "Q112",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Qiyas-Only Currency & Calendar Traps: In Qiyas word problems, what are the default values for 1 Year and Riyal vs. Dollar?",
+   "prompt": "Qiyas-Only Currency & Calendar Traps: In Qiyas word problems, what are the default values for 1 Year and Riyal vs. Dollar?",
+   "formula": "Qiyas defaults: 1 year = 50 weeks (e.g., 20 SR/week × 50 = 1,000 SR/year), and watch Riyal vs. Dollar wording!",
+   "example": "",
+   "choices": [
+    "1 Year = 52 weeks; Dollar > Riyal",
+    "1 Year = 50 weeks (355 days); Riyal > Dollar in Qiyas numeric comparison traps unless converted",
+    "1 Year = 48 weeks",
+    "They are equal"
+   ],
+   "correctIndex": 1,
+   "explanation": "Qiyas defaults: 1 year = 50 weeks (e.g., 20 SR/week × 50 = 1,000 SR/year), and watch Riyal vs. Dollar wording!"
+  },
+  {
+   "id": "Q113",
+   "chapter": "Geometry",
+   "title": "Handwritten Sheet Geometry Gem: Circle inside a square vs. Square inside a circle — shaded area formulas for radius r:",
+   "prompt": "Handwritten Sheet Geometry Gem: Circle inside a square vs. Square inside a circle — shaded area formulas for radius r:",
+   "formula": "Circle in square = (2r)² − πr² = r²(4 − π); Square in circle = πr² − ½(2r)² = r²(π − 2)",
+   "example": "",
+   "choices": [
+    "Circle in square: r²(4 − π);  Square in circle: r²(π − 2)",
+    "Circle in square: r²(π − 2);  Square in circle: r²(4 − π)",
+    "Both equal πr² − r²",
+    "Both equal 2πr − 4r"
+   ],
+   "correctIndex": 0,
+   "explanation": "Circle in square = (2r)² − πr² = r²(4 − π); Square in circle = πr² − ½(2r)² = r²(π − 2)"
+  },
+  {
+   "id": "Q114",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Handwritten Sheet Trick: Doubling 2¹⁰ vs. Halving 2¹⁰ — what happens to the exponent?",
+   "prompt": "Handwritten Sheet Trick: Doubling 2¹⁰ vs. Halving 2¹⁰ — what happens to the exponent?",
+   "formula": "Double of 2ⁿ = 2 × 2ⁿ = 2ⁿ⁺¹ (+1 to exponent); Half of 2ⁿ = 2ⁿ ÷ 2 = 2ⁿ⁻¹ (−1 from exponent)",
+   "example": "",
+   "choices": [
+    "Double = 2²⁰; Half = 2⁵",
+    "Double = 2¹¹ (+1 to exponent); Half = 2⁹ (−1 from exponent)",
+    "Double = 4¹⁰; Half = 1¹⁰",
+    "Double = 2¹²; Half = 2⁸"
+   ],
+   "correctIndex": 1,
+   "explanation": "Double of 2ⁿ = 2 × 2ⁿ = 2ⁿ⁺¹ (+1 to exponent); Half of 2ⁿ = 2ⁿ ÷ 2 = 2ⁿ⁻¹ (−1 from exponent)"
+  },
+  {
+   "id": "Q115",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Handwritten Sheet Sequence Trick: Sum of an arithmetic sequence with n terms from first term a₁ to last term aₙ =",
+   "prompt": "Handwritten Sheet Sequence Trick: Sum of an arithmetic sequence with n terms from first term a₁ to last term aₙ =",
+   "formula": "Sum = (n ÷ 2) × (first term + last term) — works for ANY evenly spaced sequence!",
+   "example": "",
+   "choices": [
+    "n × (a₁ + aₙ)",
+    "(n ÷ 2) × (a₁ + aₙ)",
+    "(aₙ − a₁) ÷ 2",
+    "n² × a₁"
+   ],
+   "correctIndex": 1,
+   "explanation": "Sum = (n ÷ 2) × (first term + last term) — works for ANY evenly spaced sequence!"
+  },
+  {
+   "id": "Q116",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Ex (Ch 0): Evaluate  5 + 7(11 − 8)² + 6 ÷ 3 − 4",
+   "prompt": "Al-Muaser Ex (Ch 0): Evaluate  5 + 7(11 − 8)² + 6 ÷ 3 − 4",
+   "formula": "66 — Brackets/Exponents: 7(9)=63; Division: 6÷3=2; Add/Sub left-to-right: 5 + 63 + 2 − 4 = 66",
+   "example": "",
+   "choices": [
+    "66",
+    "106",
+    "54",
+    "70"
+   ],
+   "correctIndex": 0,
+   "explanation": "66 — Brackets/Exponents: 7(9)=63; Division: 6÷3=2; Add/Sub left-to-right: 5 + 63 + 2 − 4 = 66"
+  },
+  {
+   "id": "Q117",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Ex (Ch 0): Find the sum of  44 + 55 + 66 + 77 + 88 + 99",
+   "prompt": "Al-Muaser Ex (Ch 0): Find the sum of  44 + 55 + 66 + 77 + 88 + 99",
+   "formula": "429 — Factor out 11: 11 × (4 + 5 + 6 + 7 + 8 + 9) = 11 × 39 = 429",
+   "example": "",
+   "choices": [
+    "390",
+    "429 (factor out 11: 11 × (4+5+6+7+8+9) = 11 × 39)",
+    "440",
+    "418"
+   ],
+   "correctIndex": 1,
+   "explanation": "429 — Factor out 11: 11 × (4 + 5 + 6 + 7 + 8 + 9) = 11 × 39 = 429"
+  },
+  {
+   "id": "Q118",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Ex (Ch 0): What is the tens digit of  3475 × 6132 ?",
+   "prompt": "Al-Muaser Ex (Ch 0): What is the tens digit of  3475 × 6132 ?",
+   "formula": "0 — Multiply only the tens & units digits: 75 × 32 = 2,400 → tens digit is 0",
+   "example": "",
+   "choices": [
+    "3",
+    "7",
+    "9",
+    "0 (multiply last two digits: 75 × 32 = 2400 → tens digit is 0)"
+   ],
+   "correctIndex": 3,
+   "explanation": "0 — Multiply only the tens & units digits: 75 × 32 = 2,400 → tens digit is 0"
+  },
+  {
+   "id": "Q119",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Ex (Ch 0): In the sequence 5, 6, 7, ..., 25, compare Value 1: sum of odds  vs.  Value 2: sum of evens.",
+   "prompt": "Al-Muaser Ex (Ch 0): In the sequence 5, 6, 7, ..., 25, compare Value 1: sum of odds  vs.  Value 2: sum of evens.",
+   "formula": "Value 1 is greater — sequence starts at odd (5) and ends at odd (25), so there is an extra odd number!",
+   "example": "",
+   "choices": [
+    "Value 1 is greater (starts AND ends on odd 25)",
+    "Value 2 is greater",
+    "Equal",
+    "Insufficient"
+   ],
+   "correctIndex": 0,
+   "explanation": "Value 1 is greater — sequence starts at odd (5) and ends at odd (25), so there is an extra odd number!"
+  },
+  {
+   "id": "Q120",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Ex (Ch 0): How many integers are there FROM 3.5 TO 41.5 ?",
+   "prompt": "Al-Muaser Ex (Ch 0): How many integers are there FROM 3.5 TO 41.5 ?",
+   "formula": "38 — First integer is 4, last integer is 41 → 41 − 4 + 1 = 38",
+   "example": "",
+   "choices": [
+    "37",
+    "38 (integers from 4 to 41 inclusive: 41 − 4 + 1 = 38)",
+    "39",
+    "36"
+   ],
+   "correctIndex": 1,
+   "explanation": "38 — First integer is 4, last integer is 41 → 41 − 4 + 1 = 38"
+  },
+  {
+   "id": "Q121",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Ex (Ch 0): A league has 16 players, and each player plays 3 matches against each opponent. Total matches =",
+   "prompt": "Al-Muaser Ex (Ch 0): A league has 16 players, and each player plays 3 matches against each opponent. Total matches =",
+   "formula": "360 matches — Pairs = 16 × 15 ÷ 2 = 120; multiply by 3 meetings = 360",
+   "example": "",
+   "choices": [
+    "120",
+    "240",
+    "360  [16 × 15 ÷ 2 × 3 = 120 × 3]",
+    "480"
+   ],
+   "correctIndex": 2,
+   "explanation": "360 matches — Pairs = 16 × 15 ÷ 2 = 120; multiply by 3 meetings = 360"
+  },
+  {
+   "id": "Q122",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Ex (Ch 0): Waleed paints a room in 2 hours, his friend in 3 hours. Together, how many MINUTES do they take?",
+   "prompt": "Al-Muaser Ex (Ch 0): Waleed paints a room in 2 hours, his friend in 3 hours. Together, how many MINUTES do they take?",
+   "formula": "72 minutes — Time = (2 × 3) ÷ (2 + 3) = 6/5 hours = 1.2 × 60 = 72 minutes",
+   "example": "",
+   "choices": [
+    "60 minutes",
+    "72 minutes  [1/t = 1/2 + 1/3 = 5/6 → t = 6/5 hrs × 60 = 72 min]",
+    "90 minutes",
+    "150 minutes"
+   ],
+   "correctIndex": 1,
+   "explanation": "72 minutes — Time = (2 × 3) ÷ (2 + 3) = 6/5 hours = 1.2 × 60 = 72 minutes"
+  },
+  {
+   "id": "Q123",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Ex (Ch 0): A road is 1 km long with signs placed every 50 m (including start). How many signs are there?",
+   "prompt": "Al-Muaser Ex (Ch 0): A road is 1 km long with signs placed every 50 m (including start). How many signs are there?",
+   "formula": "21 signs (Note: Al-Muaser's text wrote 1000÷50 = 20 without start sign, or 21 with start sign — always check if start sign is included!)",
+   "example": "",
+   "choices": [
+    "19",
+    "20",
+    "21  [1000 ÷ 50 + 1 = 21 signs]",
+    "50"
+   ],
+   "correctIndex": 2,
+   "explanation": "21 signs (Note: Al-Muaser's text wrote 1000÷50 = 20 without start sign, or 21 with start sign — always check if start sign is included!)"
+  },
+  {
+   "id": "Q124",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Ex (Ch 0): If the time is 9:20, what is the angle between the hour and minute hands?",
+   "prompt": "Al-Muaser Ex (Ch 0): If the time is 9:20, what is the angle between the hour and minute hands?",
+   "formula": "160° — |30(9) − 5.5(20)| = |270 − 110| = 160°",
+   "example": "",
+   "choices": [
+    "150°",
+    "160°  [|9×30 − 20×5.5| = |270 − 110| = 160°]",
+    "170°",
+    "140°"
+   ],
+   "correctIndex": 1,
+   "explanation": "160° — |30(9) − 5.5(20)| = |270 − 110| = 160°"
+  },
+  {
+   "id": "Q125",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Ex (Ch 0): A box has red (x/10), black (x/5), and yellow (1/10) balls. Find x.",
+   "prompt": "Al-Muaser Ex (Ch 0): A box has red (x/10), black (x/5), and yellow (1/10) balls. Find x.",
+   "formula": "3 — Total probability = 1 → (x + 2x + 1) ÷ 10 = 1 → 3x = 9 → x = 3",
+   "example": "",
+   "choices": [
+    "1",
+    "2",
+    "3  [(x + 2x + 1)/10 = 1 → 3x + 1 = 10 → x = 3]",
+    "4"
+   ],
+   "correctIndex": 2,
+   "explanation": "3 — Total probability = 1 → (x + 2x + 1) ÷ 10 = 1 → 3x = 9 → x = 3"
+  },
+  {
+   "id": "Q126",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Ex (Ch 0): The mode of 8, 8, x, 9, 9, 9 is 9, and their sum is 62. Find x.",
+   "prompt": "Al-Muaser Ex (Ch 0): The mode of 8, 8, x, 9, 9, 9 is 9, and their sum is 62. Find x.",
+   "formula": "19 — Sum of the five known numbers = 43 → x = 62 − 43 = 19",
+   "example": "",
+   "choices": [
+    "17",
+    "18",
+    "19  [8 + 8 + 9 + 9 + 9 = 43 → 62 − 43 = 19]",
+    "20"
+   ],
+   "correctIndex": 2,
+   "explanation": "19 — Sum of the five known numbers = 43 → x = 62 − 43 = 19"
+  },
+  {
+   "id": "Q127",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Ex (Ch 0): A man gave his sister ¼ of his money, then lost ½ of the remainder, leaving 3 SR. Total initially?",
+   "prompt": "Al-Muaser Ex (Ch 0): A man gave his sister ¼ of his money, then lost ½ of the remainder, leaving 3 SR. Total initially?",
+   "formula": "8 SR — Test options! ¼ of 8 = 2 (remainder 6); ½ of 6 = 3 left!",
+   "example": "",
+   "choices": [
+    "8 SR  [¼ of 8 = 2 left 6; ½ of 6 = 3 left 3]",
+    "9 SR",
+    "10 SR",
+    "12 SR"
+   ],
+   "correctIndex": 0,
+   "explanation": "8 SR — Test options! ¼ of 8 = 2 (remainder 6); ½ of 6 = 3 left!"
+  },
+  {
+   "id": "Q128",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Ex (Ch 0): Suleiman earns 500 SR more than Mohammed, who earns 700 SR less than Khalid (6,500 SR). Suleiman's salary?",
+   "prompt": "Al-Muaser Ex (Ch 0): Suleiman earns 500 SR more than Mohammed, who earns 700 SR less than Khalid (6,500 SR). Suleiman's salary?",
+   "formula": "6,300 SR — Mohammed = 6,500 − 700 = 5,800; Suleiman = 5,800 + 500 = 6,300",
+   "example": "",
+   "choices": [
+    "6,000 SR",
+    "6,300 SR  [Mohammed = 6500 − 700 = 5800; Suleiman = 5800 + 500 = 6300]",
+    "6,700 SR",
+    "7,700 SR"
+   ],
+   "correctIndex": 1,
+   "explanation": "6,300 SR — Mohammed = 6,500 − 700 = 5,800; Suleiman = 5,800 + 500 = 6,300"
+  },
+  {
+   "id": "Q129",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Ex (Ch 0): If y > 1 and 0 < x < 1, which expression is GREATEST: y/x, x/y, (x/y)², or (y/x)²?",
+   "prompt": "Al-Muaser Ex (Ch 0): If y > 1 and 0 < x < 1, which expression is GREATEST: y/x, x/y, (x/y)², or (y/x)²?",
+   "formula": "(y/x)² — Plug in y = 2, x = ½: y/x = 4, and (y/x)² = 16!",
+   "example": "",
+   "choices": [
+    "y/x",
+    "x/y",
+    "(x/y)²",
+    "(y/x)²  [Test y=2, x=½ → (2 ÷ ½)² = 4² = 16]"
+   ],
+   "correctIndex": 3,
+   "explanation": "(y/x)² — Plug in y = 2, x = ½: y/x = 4, and (y/x)² = 16!"
+  },
+  {
+   "id": "Q130",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Ex (Ch 0): If x + y = 5 and xy = 1, find x² + y².",
+   "prompt": "Al-Muaser Ex (Ch 0): If x + y = 5 and xy = 1, find x² + y².",
+   "formula": "23 — Use (x + y)² = x² + 2xy + y² → 25 = x² + 2(1) + y² → x² + y² = 23",
+   "example": "",
+   "choices": [
+    "25",
+    "24",
+    "23  [(x + y)² − 2xy = 25 − 2 = 23]",
+    "21"
+   ],
+   "correctIndex": 2,
+   "explanation": "23 — Use (x + y)² = x² + 2xy + y² → 25 = x² + 2(1) + y² → x² + y² = 23"
+  },
+  {
+   "id": "Q131",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Ex (Ch 0): 3 lamps flash every 3, 8, and 12 hours. How many times do they flash together within 80 hours?",
+   "prompt": "Al-Muaser Ex (Ch 0): 3 lamps flash every 3, 8, and 12 hours. How many times do they flash together within 80 hours?",
+   "formula": "3 times — LCM(3, 8, 12) = 24 hours → within 80 hours they meet at 24h, 48h, and 72h (3 times)",
+   "example": "",
+   "choices": [
+    "2 times",
+    "3 times  [LCM(3, 8, 12) = 24 hrs → 80 ÷ 24 = 3.33 → 3 times]",
+    "4 times",
+    "6 times"
+   ],
+   "correctIndex": 1,
+   "explanation": "3 times — LCM(3, 8, 12) = 24 hours → within 80 hours they meet at 24h, 48h, and 72h (3 times)"
+  },
+  {
+   "id": "Q132",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Ex (Ch 1): Compare Value 1: 0.2 × 0.2 × 0.002   vs.   Value 2: 0.0000008",
+   "prompt": "Al-Muaser Ex (Ch 1): Compare Value 1: 0.2 × 0.2 × 0.002   vs.   Value 2: 0.0000008",
+   "formula": "Value 1 is greater — 2×2×2 = 8 with 5 decimal places = 0.00008 (100× larger than 0.0000008)",
+   "example": "",
+   "choices": [
+    "Value 1 is greater (0.0000800 > 0.0000008)",
+    "Value 2 is greater",
+    "Equal",
+    "Insufficient"
+   ],
+   "correctIndex": 0,
+   "explanation": "Value 1 is greater — 2×2×2 = 8 with 5 decimal places = 0.00008 (100× larger than 0.0000008)"
+  },
+  {
+   "id": "Q133",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Ex (Ch 1): Approximate  (3.87 × 1.004) ÷ 2.011",
+   "prompt": "Al-Muaser Ex (Ch 1): Approximate  (3.87 × 1.004) ÷ 2.011",
+   "formula": "2 — Round to clean whole numbers: (4 × 1) ÷ 2 = 2",
+   "example": "",
+   "choices": [
+    "1",
+    "2  [(4 × 1) ÷ 2 = 2]",
+    "3",
+    "4"
+   ],
+   "correctIndex": 1,
+   "explanation": "2 — Round to clean whole numbers: (4 × 1) ÷ 2 = 2"
+  },
+  {
+   "id": "Q134",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Ex (Ch 1): Simplify  (4√18 − √8) ÷ 5√2",
+   "prompt": "Al-Muaser Ex (Ch 1): Simplify  (4√18 − √8) ÷ 5√2",
+   "formula": "2 — 4√(9×2) − √(4×2) = 12√2 − 2√2 = 10√2; divide by 5√2 = 2",
+   "example": "",
+   "choices": [
+    "1",
+    "2  [(12√2 − 2√2) ÷ 5√2 = 10√2 ÷ 5√2 = 2]",
+    "5",
+    "√2"
+   ],
+   "correctIndex": 1,
+   "explanation": "2 — 4√(9×2) − √(4×2) = 12√2 − 2√2 = 10√2; divide by 5√2 = 2"
+  },
+  {
+   "id": "Q135",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Ex (Ch 1): Rationalize and simplify  6 ÷ (√2 − 1)",
+   "prompt": "Al-Muaser Ex (Ch 1): Rationalize and simplify  6 ÷ (√2 − 1)",
+   "formula": "6√2 + 6 — Multiply by conjugate (√2 + 1): denominator becomes 2 − 1 = 1",
+   "example": "",
+   "choices": [
+    "6√2 − 6",
+    "6√2 + 6  [multiply top & bottom by (√2 + 1) → 6(√2 + 1) ÷ (2 − 1)]",
+    "3√2 + 3",
+    "6√2"
+   ],
+   "correctIndex": 1,
+   "explanation": "6√2 + 6 — Multiply by conjugate (√2 + 1): denominator becomes 2 − 1 = 1"
+  },
+  {
+   "id": "Q136",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Ex (Ch 1): Compare Value 1: ∛(9⁹)   vs.   Value 2: ⁵√(4²⁵)",
+   "prompt": "Al-Muaser Ex (Ch 1): Compare Value 1: ∛(9⁹)   vs.   Value 2: ⁵√(4²⁵)",
+   "formula": "Value 2 is greater — 9^(9/3) = 9³ = 729; 4^(25/5) = 4⁵ = 1024",
+   "example": "",
+   "choices": [
+    "Value 1 is greater",
+    "Value 2 is greater (9³ = 729  vs.  4⁵ = 1024)",
+    "Equal",
+    "Insufficient"
+   ],
+   "correctIndex": 1,
+   "explanation": "Value 2 is greater — 9^(9/3) = 9³ = 729; 4^(25/5) = 4⁵ = 1024"
+  },
+  {
+   "id": "Q137",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Ex (Ch 1): If 3^(x + 1) = 7^(x + 1), what is the value of  1 ÷ (x + 5) ?",
+   "prompt": "Al-Muaser Ex (Ch 1): If 3^(x + 1) = 7^(x + 1), what is the value of  1 ÷ (x + 5) ?",
+   "formula": "1/4 — Different bases with equal exponents means exponent = 0 → x = −1 → 1 ÷ 4",
+   "example": "",
+   "choices": [
+    "1/6",
+    "1/4  [x + 1 = 0 → x = −1 → 1 ÷ (−1 + 5) = 1/4]",
+    "1/5",
+    "−1"
+   ],
+   "correctIndex": 1,
+   "explanation": "1/4 — Different bases with equal exponents means exponent = 0 → x = −1 → 1 ÷ 4"
+  },
+  {
+   "id": "Q138",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Ex (Ch 1): Evaluate  (−2)² × (−2)³ + (−3)⁴ ÷ (−3)³",
+   "prompt": "Al-Muaser Ex (Ch 1): Evaluate  (−2)² × (−2)³ + (−3)⁴ ÷ (−3)³",
+   "formula": "−35 — Add powers when multiplying (−2)⁵ = −32; subtract powers when dividing (−3)¹ = −3",
+   "example": "",
+   "choices": [
+    "35",
+    "−35  [(−2)⁵ + (−3)¹ = −32 − 3 = −35]",
+    "−29",
+    "29"
+   ],
+   "correctIndex": 1,
+   "explanation": "−35 — Add powers when multiplying (−2)⁵ = −32; subtract powers when dividing (−3)¹ = −3"
+  },
+  {
+   "id": "Q139",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Ex (Ch 1): A car leaves at 90 km/h; 1 hour later a second car leaves at 120 km/h. Hours for 2nd car to catch up?",
+   "prompt": "Al-Muaser Ex (Ch 1): A car leaves at 90 km/h; 1 hour later a second car leaves at 120 km/h. Hours for 2nd car to catch up?",
+   "formula": "3 hours — Catch-up time = (90 × 1) ÷ (120 − 90) = 3 hours",
+   "example": "",
+   "choices": [
+    "2 hours",
+    "3 hours  [(90 × 1) ÷ (120 − 90) = 90 ÷ 30 = 3 hours]",
+    "4 hours",
+    "2.5 hours"
+   ],
+   "correctIndex": 1,
+   "explanation": "3 hours — Catch-up time = (90 × 1) ÷ (120 − 90) = 3 hours"
+  },
+  {
+   "id": "Q140",
+   "chapter": "Arithmetic & Number Sense",
+   "title": "Al-Muaser Ex (Ch 1): A car travels at 44 km/h with wheel radius 0.7 m. How many turns does the wheel make in 1 hour? (π = 22/7)",
+   "prompt": "Al-Muaser Ex (Ch 1): A car travels at 44 km/h with wheel radius 0.7 m. How many turns does the wheel make in 1 hour? (π = 22/7)",
+   "formula": "10,000 turns — 44 km = 44,000 m; circumference = 2 × (22/7) × 0.7 = 4.4 m → 44,000 ÷ 4.4 = 10,000",
+   "example": "",
+   "choices": [
+    "1,000",
+    "10,000  [44,000 m ÷ (2 × 22/7 × 0.7) = 44,000 ÷ 4.4 = 10,000]",
+    "100,000",
+    "4,400"
+   ],
+   "correctIndex": 1,
+   "explanation": "10,000 turns — 44 km = 44,000 m; circumference = 2 × (22/7) × 0.7 = 4.4 m → 44,000 ÷ 4.4 = 10,000"
+  },
+  {
+   "id": "Q141",
+   "chapter": "Algebra",
+   "title": "Al-Muaser Ex (Ch 2): What percentage is 1 cm out of 2 meters?",
+   "prompt": "Al-Muaser Ex (Ch 2): What percentage is 1 cm out of 2 meters?",
+   "formula": "0.5% (½%) — Convert 2 m = 200 cm first! 1 ÷ 200 × 100 = 0.5%",
+   "example": "",
+   "choices": [
+    "0.5% (½%)  [1 cm ÷ 200 cm × 100 = 0.5%]",
+    "1%",
+    "2%",
+    "5%"
+   ],
+   "correctIndex": 0,
+   "explanation": "0.5% (½%) — Convert 2 m = 200 cm first! 1 ÷ 200 × 100 = 0.5%"
+  },
+  {
+   "id": "Q142",
+   "chapter": "Algebra",
+   "title": "Al-Muaser Ex (Ch 2): 12 people have food for 10 days. If 3 more people join, how long will the food last?",
+   "prompt": "Al-Muaser Ex (Ch 2): 12 people have food for 10 days. If 3 more people join, how long will the food last?",
+   "formula": "8 days — More people = fewer days (Inverse): 12 × 10 ÷ 15 = 8 days",
+   "example": "",
+   "choices": [
+    "12.5 days",
+    "8 days  [Inverse proportion: (12 × 10) ÷ 15 = 120 ÷ 15 = 8 days]",
+    "7 days",
+    "9 days"
+   ],
+   "correctIndex": 1,
+   "explanation": "8 days — More people = fewer days (Inverse): 12 × 10 ÷ 15 = 8 days"
+  },
+  {
+   "id": "Q143",
+   "chapter": "Algebra",
+   "title": "Al-Muaser Ex (Ch 2): Group mean weight is 50 kg. Adding a 62 kg child raises the mean to 52 kg. How many children initially?",
+   "prompt": "Al-Muaser Ex (Ch 2): Group mean weight is 50 kg. Adding a 62 kg child raises the mean to 52 kg. How many children initially?",
+   "formula": "5 children — Each of the x children gains 2 kg from the 10 kg surplus (62 − 52 = 10 → 10 ÷ 2 = 5)",
+   "example": "",
+   "choices": [
+    "4",
+    "5  [50x + 62 = 52(x + 1) → 2x = 10 → x = 5]",
+    "6",
+    "7"
+   ],
+   "correctIndex": 1,
+   "explanation": "5 children — Each of the x children gains 2 kg from the 10 kg surplus (62 − 52 = 10 → 10 ÷ 2 = 5)"
+  },
+  {
+   "id": "Q144",
+   "chapter": "Geometry",
+   "title": "Al-Muaser Ex (Ch 3): A rhombus has side 10 cm and one diagonal 12 cm. Find the length of the OTHER diagonal.",
+   "prompt": "Al-Muaser Ex (Ch 3): A rhombus has side 10 cm and one diagonal 12 cm. Find the length of the OTHER diagonal.",
+   "formula": "16 cm — Diagonals bisect at 90°: half-diagonal = 6, hypotenuse = 10 → other half = 8 → full = 16 cm",
+   "example": "",
+   "choices": [
+    "8 cm",
+    "16 cm  [Half-diagonals form (6, 8, 10) right triangle → 8 × 2 = 16 cm]",
+    "20 cm",
+    "14 cm"
+   ],
+   "correctIndex": 1,
+   "explanation": "16 cm — Diagonals bisect at 90°: half-diagonal = 6, hypotenuse = 10 → other half = 8 → full = 16 cm"
+  },
+  {
+   "id": "Q145",
+   "chapter": "Geometry",
+   "title": "Al-Muaser Ex (Ch 3): Five identical squares side-by-side form a rectangle of perimeter 72. Find the side of one square.",
+   "prompt": "Al-Muaser Ex (Ch 3): Five identical squares side-by-side form a rectangle of perimeter 72. Find the side of one square.",
+   "formula": "6 — A 1 × 5 strip of squares has 5 + 5 + 1 + 1 = 12 outer edges → 72 ÷ 12 = 6",
+   "example": "",
+   "choices": [
+    "4",
+    "6  [Outer perimeter = 12 square sides → 72 ÷ 12 = 6]",
+    "8",
+    "9"
+   ],
+   "correctIndex": 1,
+   "explanation": "6 — A 1 × 5 strip of squares has 5 + 5 + 1 + 1 = 12 outer edges → 72 ÷ 12 = 6"
+  },
+  {
+   "id": "Q146",
+   "chapter": "Geometry",
+   "title": "Al-Muaser Ex (Ch 3): A regular hexagon and a circle both have diameter (long diagonal) = 8. Compare Circle circumference vs. Hexagon perimeter.",
+   "prompt": "Al-Muaser Ex (Ch 3): A regular hexagon and a circle both have diameter (long diagonal) = 8. Compare Circle circumference vs. Hexagon perimeter.",
+   "formula": "Circle circumference is greater — Hexagon side = ½(8) = 4 → Perimeter = 24; Circle = 8 × 3.14 = 25.12",
+   "example": "",
+   "choices": [
+    "Circle circumference is greater (8π ≈ 25.12  vs.  6 × 4 = 24)",
+    "Hexagon perimeter is greater",
+    "Equal",
+    "Insufficient"
+   ],
+   "correctIndex": 0,
+   "explanation": "Circle circumference is greater — Hexagon side = ½(8) = 4 → Perimeter = 24; Circle = 8 × 3.14 = 25.12"
+  },
+  {
+   "id": "Q147",
+   "chapter": "Geometry",
+   "title": "Al-Muaser Ex (Ch 3): Compare Value 1: Volume of a 2 cm cube  vs.  Value 2: Volume of 60 small cubes of edge 0.5 cm.",
+   "prompt": "Al-Muaser Ex (Ch 3): Compare Value 1: Volume of a 2 cm cube  vs.  Value 2: Volume of 60 small cubes of edge 0.5 cm.",
+   "formula": "Value 1 is greater — Big cube = 2³ = 8 cm³; 60 small cubes = 60 × (½)³ = 60 ÷ 8 = 7.5 cm³",
+   "example": "",
+   "choices": [
+    "Value 1 is greater (8 cm³  vs.  60 × 0.125 = 7.5 cm³)",
+    "Value 2 is greater",
+    "Equal",
+    "Insufficient"
+   ],
+   "correctIndex": 0,
+   "explanation": "Value 1 is greater — Big cube = 2³ = 8 cm³; 60 small cubes = 60 × (½)³ = 60 ÷ 8 = 7.5 cm³"
+  }
+ ]
+}

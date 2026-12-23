@@ -1,11 +1,11 @@
 {
-  "name": "gatver",
-  "description": "GAT Verbal quiz studio with AI tutor, statistics, and PocketBase sync",
+  "name": "quaver",
+  "description": "GAT Quantitative quiz studio with AI tutor, FSRS flashcards, whiteboard, and study planner",
   "author": "Anonyoumss",
   "private": true,
-  "version": "2.0.0",
+  "version": "2.0.1",
   "type": "module",
-  "desktopName": "gatver",
+  "desktopName": "quaver",
   "main": "electron/main.cjs",
   "scripts": {
     "dev": "vite",
@@ -19,6 +19,7 @@
     "@fontsource-variable/plus-jakarta-sans": "5.3.1",
     "@fontsource-variable/roboto-flex": "5.3.2",
     "animejs": "^4.0.0",
+    "katex": "^0.16.11",
     "motion": "^12.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
@@ -26,6 +27,7 @@
   "devDependencies": {
     "@capacitor/android": "^9.2.0",
     "@capacitor/cli": "^9.2.0",
+    "@types/katex": "^0.16.8",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^4.3.4",
@@ -35,8 +37,8 @@
     "vite": "^6.0.11"
   },
   "build": {
-    "appId": "com.anonyoumss.gatver",
-    "productName": "GATVer",
+    "appId": "com.anonyoumss.quaver",
+    "productName": "QuaVer",
     "files": [
       "dist/**/*",
       "electron/main.cjs",

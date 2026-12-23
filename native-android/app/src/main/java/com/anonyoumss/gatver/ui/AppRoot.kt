@@ -30,6 +30,8 @@ sealed interface Screen {
     data object Practice : Screen
     data object Sections : Screen
     data object Mocks : Screen
+    data object Flashcards : Screen
+    data object Diagnostic : Screen
     data object Stats : Screen
     data object History : Screen
     data object Mistakes : Screen
@@ -70,6 +72,7 @@ class GatAppState(val store: Store) {
     var mistakes by mutableStateOf(store.mistakes)
     var pausedQuizzes by mutableStateOf(store.pausedQuizzes)
     var plan by mutableStateOf(store.plan)
+    var fsrsCards by mutableStateOf(store.fsrsCards)
 
     var screen by mutableStateOf<Screen>(Screen.Practice)
     var moreSheetOpen by mutableStateOf(false)
@@ -80,6 +83,7 @@ class GatAppState(val store: Store) {
         mistakes = store.mistakes
         pausedQuizzes = store.pausedQuizzes
         plan = store.plan
+        fsrsCards = store.fsrsCards
         profile = store.profile
         settings = store.settings
     }
@@ -124,6 +128,24 @@ class GatAppState(val store: Store) {
         store.addAttempt(attempt)
         plan = autoCheckPlanTasks(store.plan, attempt)
         store.plan = plan
+
+        // FSRS: every answered question updates its card.
+        val nextCards = fsrsCards.toMutableMap()
+        var fsrsChanged = false
+        for ((qid, chosen) in qs.answers) {
+            val q = Bank.questionsById[qid] ?: continue
+            val prev = nextCards[qid]
+            val correct = chosen == q.correctLabel
+            val grade = com.anonyoumss.gatver.fsrs.gradeFromResult(correct, (prev?.reps ?: 0) > 0)
+            val next = com.anonyoumss.gatver.fsrs.reviewCard(prev, grade).copy(id = qid)
+            nextCards[qid] = next
+            fsrsChanged = true
+        }
+        if (fsrsChanged) {
+            fsrsCards = nextCards
+            store.fsrsCards = fsrsCards
+        }
+
         store.removePaused(session.id)
         refresh()
         qs.resultAttempt = attempt
@@ -212,6 +234,8 @@ fun AppRoot(store: Store) {
                         Screen.Practice -> PracticeScreen(app)
                         Screen.Sections -> SectionsScreen(app)
                         Screen.Mocks -> MocksScreen(app)
+                        Screen.Flashcards -> FlashcardsScreen(app)
+                        Screen.Diagnostic -> DiagnosticScreen(app)
                         Screen.Stats -> StatsScreen(app)
                         Screen.History -> HistoryScreen(app)
                         Screen.Mistakes -> MistakesScreen(app)
@@ -242,6 +266,8 @@ private val PRIMARY_DESTS = listOf(
 )
 
 private val MORE_DESTS = listOf(
+    NavDest(Screen.Flashcards, "style", "Flashcards"),
+    NavDest(Screen.Diagnostic, "biotech", "Diagnostic"),
     NavDest(Screen.Stats, "bar_chart", "Statistics"),
     NavDest(Screen.History, "history_edu", "Test History"),
     NavDest(Screen.Reader, "article", "Reader"),

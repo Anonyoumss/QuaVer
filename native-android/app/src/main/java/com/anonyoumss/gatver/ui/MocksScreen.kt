@@ -13,14 +13,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.anonyoumss.gatver.data.*
-import com.anonyoumss.gatver.quiz.buildMock48
+import com.anonyoumss.gatver.quiz.buildMock44
 
-/** Full 48-question mock exams. */
+/** Full 44-question Quantitative mock exams. */
 @Composable
 fun MocksScreen(app: GatAppState) {
     val timed = app.settings.timedMode
     val scores = remember(app.attempts) {
-        app.attempts.filter { it.kind == QuizModeKind.mock48 && it.mockIndex != null }
+        app.attempts.filter { it.kind == QuizModeKind.mock44 && it.mockIndex != null }
             .groupBy { it.mockIndex!! }
             .mapValues { (_, list) ->
                 Pair(list.first().accuracy, list.maxOf { it.accuracy })
@@ -35,16 +35,16 @@ fun MocksScreen(app: GatAppState) {
             Column {
                 Text("Full Mock Exams",
                     style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                Text("48 questions across all modules · closest to the real GAT",
+                Text("44 questions across all chapters · closest to the real GAT",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
 
-        items(17) { i ->
+        items(8) { i ->
             Card(
                 modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
-                    .clickable { app.startQuiz(buildMock48(i, timed)) },
+                    .clickable { app.startQuiz(buildMock44(i, timed)) },
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             ) {
                 Row(
@@ -56,10 +56,10 @@ fun MocksScreen(app: GatAppState) {
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text("Mock Exam ${i + 1}", fontWeight = FontWeight.SemiBold)
-                        val sc = scores[i]
+                        val sc = scores[i + 1]
                         Text(
                             buildString {
-                                append("48 questions · ${if (timed) "48 min" else "Untimed"}")
+                                append("44 questions · ${if (timed) "50 min" else "Untimed"}")
                                 if (sc != null) append(" · Best ${sc.second}% · Last ${sc.first}%")
                             },
                             style = MaterialTheme.typography.labelSmall,

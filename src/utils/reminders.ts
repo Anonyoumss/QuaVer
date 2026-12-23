@@ -57,8 +57,8 @@ export function reminderFor(input: ReminderInput): [string, string] | null {
   const dayOfYear = Math.floor(
     (Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / 86400000
   );
-  candidates.push(['GATVer', MOTIVATION[dayOfYear % MOTIVATION.length]]);
-  candidates.push(['GATVer', MOTIVATION[(dayOfYear * 7 + 3) % MOTIVATION.length]]);
+  candidates.push(['QuaVer', MOTIVATION[dayOfYear % MOTIVATION.length]]);
+  candidates.push(['QuaVer', MOTIVATION[(dayOfYear * 7 + 3) % MOTIVATION.length]]);
 
   return candidates[Math.floor(Math.random() * candidates.length)];
 }
@@ -79,7 +79,7 @@ export function maybeNotify(
   if (key === lastFiredKey) return;
   lastFiredKey = key;
   try {
-    const notif = { body: msg[1], icon: '/icon.svg', tag: 'gatver-reminder' };
+    const notif = { body: msg[1], icon: '/icon.svg', tag: 'quaver-reminder' };
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.ready
         .then((reg) => reg.showNotification(msg[0], notif))

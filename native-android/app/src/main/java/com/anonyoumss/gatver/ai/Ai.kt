@@ -104,14 +104,14 @@ private fun friendlyError(provider: String, status: Int, body: String): String =
 }
 
 suspend fun getQuestionHint(settings: AppSettings, q: Question): String {
-    val prompt = "You are a helpful GAT Verbal tutor. Give a short 1-2 sentence hint for this ${q.type} question WITHOUT revealing the final answer letter.\n\nQuestion: ${q.promptText}\nChoices:\n" +
+    val prompt = "You are a helpful GAT Quantitative tutor. Give a short 1-2 sentence hint for this ${q.type} question WITHOUT revealing the final answer letter.\n\nQuestion: ${q.promptText}\nChoices:\n" +
         q.choices.joinToString("\n") { "${it.label}) ${it.text}" }
     return callAi(settings, prompt)
 }
 
 suspend fun explainAnswer(settings: AppSettings, q: Question): String {
     val correctText = q.choices.firstOrNull { it.label == q.correctLabel }?.text ?: ""
-    val prompt = "You are a GAT Verbal tutor. Explain in 2-4 short sentences WHY \"${q.correctLabel}) $correctText\" is the correct answer to this question. Question: ${q.promptText}\nChoices:\n" +
+    val prompt = "You are a GAT Quantitative tutor. Explain in 2-4 short sentences WHY \"${q.correctLabel}) $correctText\" is the correct answer to this question. Question: ${q.promptText}\nChoices:\n" +
         q.choices.joinToString("\n") { "${it.label}) ${it.text}" }
     return callAi(settings, prompt)
 }
@@ -137,7 +137,7 @@ suspend fun generateMistakeStory(settings: AppSettings, items: List<MistakeStory
         "${items.indexOf(it) + 1}. [${it.type}] \"${it.question.take(220)}\" — picked ${it.picked}, correct ${it.correct}" +
             (if (it.misses > 1) " (missed ${it.misses}x)" else "")
     }
-    val prompt = "You are a warm, encouraging GAT Verbal tutor. A student just missed these questions:\n\n$list\n\n" +
+    val prompt = "You are a warm, encouraging GAT Quantitative tutor. A student just missed these questions:\n\n$list\n\n" +
         "Write a short story (about 200-300 words) that explains the PATTERNS behind their mistakes — e.g. which question types they struggle with, which relationships or vocabulary keep tripping them up — and ends with 2-3 concrete tips. Weave the actual mistakes into the story naturally. Do not use bullet points; write flowing prose."
     return callAi(settings, prompt)
 }

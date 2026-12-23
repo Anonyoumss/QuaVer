@@ -95,7 +95,7 @@ export async function getQuestionHint(
   apiKey: string,
   question: Question
 ): Promise<string> {
-  const prompt = `You are a helpful GAT Verbal tutor. Give a short 1-2 sentence hint for this ${question.type} question WITHOUT revealing the final answer letter.\n\nQuestion: ${question.promptText}\nChoices:\n${question.choices
+  const prompt = `You are a helpful GAT Quantitative tutor. Give a short 1-2 sentence hint for this quantitative reasoning question WITHOUT revealing the final answer letter.\n\nQuestion: ${question.promptText}\nChoices:\n${question.choices
     .map((c) => `${c.label}) ${c.text}`)
     .join('\n')}`;
   return callAi(provider, model, apiKey, prompt);
@@ -125,7 +125,7 @@ export interface MistakeStoryItem {
 
 /**
  * Generates a short narrative explaining the patterns behind a set of
- * missed GAT Verbal questions — used on quiz results and the Mistakes page.
+ * missed GAT Quantitative questions — used on quiz results and the Mistakes page.
  */
 export async function generateMistakeStory(
   provider: 'gemini' | 'openai',
@@ -140,7 +140,7 @@ export async function generateMistakeStory(
         `${i + 1}. [${it.type}] "${it.question.slice(0, 220)}" — picked ${it.picked}, correct ${it.correct}${it.misses && it.misses > 1 ? ` (missed ${it.misses}x)` : ''}`
     )
     .join('\n');
-  const prompt = `You are a warm, encouraging GAT Verbal tutor. A student just missed these questions:
+  const prompt = `You are a warm, encouraging GAT Quantitative tutor. A student just missed these questions:
 
 ${list}
 

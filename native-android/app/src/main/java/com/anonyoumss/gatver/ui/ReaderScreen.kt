@@ -22,14 +22,12 @@ import com.anonyoumss.gatver.data.*
 private data class ReaderSection(val label: String, val types: List<QuestionType>)
 
 private val READER_SECTIONS = listOf(
-    ReaderSection("A · ANALOGY", listOf(QuestionType.analogy)),
-    ReaderSection("B · SENTENCE COMPLETION", listOf(QuestionType.sentence_completion)),
-    ReaderSection("C · CONTEXTUAL ERROR", listOf(QuestionType.contextual_error)),
-    ReaderSection("D · READING COMPREHENSION", listOf(QuestionType.reading)),
+    ReaderSection("Multiple Choice", listOf(QuestionType.mcq)),
+    ReaderSection("Quantitative Comparison", listOf(QuestionType.comparison)),
 )
 
 @Composable
-private fun ReaderQuestionCard(q: Question, passage: Passage?) {
+private fun ReaderQuestionCard(q: Question) {
     var picked by remember(q.id) { mutableStateOf<String?>(null) }
     var showHint by remember(q.id) { mutableStateOf(false) }
     val answered = picked != null
@@ -50,26 +48,15 @@ private fun ReaderQuestionCard(q: Question, passage: Passage?) {
                 ) { Text("${q.number}", color = MaterialTheme.colorScheme.onPrimary,
                     fontWeight = FontWeight.Bold, fontSize = 11.sp) }
                 Column(Modifier.weight(1f)) {
-                    Text(
-                        htmlToAnnotated(q.promptHtml.ifBlank { q.promptText }),
+                    MathText(
+                        q.promptText.ifBlank { q.promptHtml },
                         style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
                     )
+                    q.imageUrl?.let { url ->
+                        QuestionImage(url, Modifier.fillMaxWidth().padding(top = 4.dp))
+                    }
                     if (q.flagged) Text("⚑ CHECK", color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
-                }
-            }
-
-            passage?.let { p ->
-                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
-                    Column(Modifier.padding(10.dp)) {
-                        Text(p.title, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            htmlToAnnotated(p.bodyHtml, highlightRefs = true,
-                                highlightColor = MaterialTheme.colorScheme.tertiaryContainer),
-                            style = MaterialTheme.typography.bodySmall,
-                        )
-                    }
                 }
             }
 
@@ -100,7 +87,8 @@ private fun ReaderQuestionCard(q: Question, passage: Passage?) {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text("${c.label})", fontWeight = FontWeight.Bold, modifier = Modifier.width(26.dp))
-                    Text(c.text, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
+                    MathText(c.text, modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.bodySmall)
                     if (answered && isCorrect) MaterialIcon(Icons.CheckCircle, sizeSp = 16,
                         tint = MaterialTheme.colorScheme.primary)
                     if (answered && isPicked && !isCorrect) MaterialIcon(Icons.Cancel, sizeSp = 16,
@@ -109,11 +97,11 @@ private fun ReaderQuestionCard(q: Question, passage: Passage?) {
             }
 
             Row(verticalAlignment = Alignment.CenterVertically) {
-                if (!answered && (q.note != null || q.relationship != null)) {
+                if (!answered && !q.explanation.isNullOrBlank()) {
                     TextButton(onClick = { showHint = !showHint }, contentPadding = PaddingValues(0.dp)) {
                         MaterialIcon(Icons.Lightbulb, sizeSp = 14)
                         Spacer(Modifier.width(4.dp))
-                        Text(if (showHint) "Hide hint" else "Hint", style = MaterialTheme.typography.labelSmall)
+                        Text(if (showHint) "Hide explanation" else "Explanation", style = MaterialTheme.typography.labelSmall)
                     }
                 }
                 if (answered) {
@@ -125,14 +113,11 @@ private fun ReaderQuestionCard(q: Question, passage: Passage?) {
                 }
             }
             if (answered || showHint) {
-                val rel = q.relationship?.removePrefix("Relationship:")?.trim()
-                val note = q.note
-                if (!rel.isNullOrEmpty() || !note.isNullOrEmpty()) {
+                q.explanation?.takeIf { it.isNotBlank() }?.let {
                     Text(
-                        listOfNotNull(rel, note).joinToString(" — "),
+                        it,
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
                     )
                 }
             }
@@ -140,12 +125,11 @@ private fun ReaderQuestionCard(q: Question, passage: Passage?) {
     }
 }
 
-/** Interactive question reader — browse modules, tap answers, get hints. */
+/** Interactive question reader — browse chapters, tap answers, check explanations. */
 @Composable
 fun ReaderScreen(app: GatAppState) {
     var moduleId by remember { mutableStateOf(Bank.modules.first().id) }
     val mod = Bank.moduleById(moduleId) ?: Bank.modules.first()
-    val passageById = remember(mod.id) { mod.passages.associateBy { it.id } }
     var showKey by remember(moduleId) { mutableStateOf(false) }
 
     LazyColumn(
@@ -156,7 +140,7 @@ fun ReaderScreen(app: GatAppState) {
         item {
             Column {
                 Text("Interactive Reader", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                Text("Tap an answer to check it · Hint reveals clues",
+                Text("Tap an answer to check it · Explanation shows the worked solution",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
@@ -177,7 +161,7 @@ fun ReaderScreen(app: GatAppState) {
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        AssistChip(onClick = {}, label = { Text("Module ${mod.number}") })
+                        AssistChip(onClick = {}, label = { Text("Chapter ${mod.number}") })
                         mod.score?.let { AssistChip(onClick = {}, label = { Text("Score $it") }) }
                         if (mod.flaggedCount > 0) AssistChip(onClick = {}, label = { Text("⚑ ${mod.flaggedCount}") })
                     }
@@ -212,20 +196,7 @@ fun ReaderScreen(app: GatAppState) {
                     }
                 }
             }
-            if (sec.types == listOf(QuestionType.reading)) {
-                // Group reading questions by passage.
-                val groups = qs.groupBy { it.passageId }
-                groups.forEach { (pid, groupQs) ->
-                    item(key = "passage-$pid") {
-                        ReaderQuestionCard(groupQs.first(), passageById[pid])
-                    }
-                    items(groupQs.drop(1), key = { it.id }) { q ->
-                        ReaderQuestionCard(q, null)
-                    }
-                }
-            } else {
-                items(qs, key = { it.id }) { q -> ReaderQuestionCard(q, null) }
-            }
+            items(qs, key = { it.id }) { q -> ReaderQuestionCard(q) }
             item(key = "key-${sec.label}") {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     TextButton(onClick = { showKey = !showKey }, contentPadding = PaddingValues(0.dp)) {

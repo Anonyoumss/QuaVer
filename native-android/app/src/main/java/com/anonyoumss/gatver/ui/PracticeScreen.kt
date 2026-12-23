@@ -36,7 +36,7 @@ fun PracticeScreen(app: GatAppState) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("GATVer", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                    Text("QuaVer", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                     Text(
                         "${Bank.allQuestions.size} questions · ${Bank.modules.size} modules",
                         style = MaterialTheme.typography.bodySmall,

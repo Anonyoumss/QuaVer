@@ -11,7 +11,7 @@ if (location.protocol !== 'file:' && 'serviceWorker' in navigator) {
     navigator.serviceWorker
       .register(new URL('sw.js', appBaseUrl), { scope: appBaseUrl.pathname })
       .catch((error: unknown) => {
-        console.error('GATVer could not enable offline support.', error);
+        console.error('QuaVer could not enable offline support.', error);
       });
   });
 }

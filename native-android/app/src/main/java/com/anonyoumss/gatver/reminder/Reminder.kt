@@ -104,8 +104,8 @@ object Reminder {
             }
         }
         val dayOfYear = LocalDate.now().dayOfYear
-        candidates += "GATVer" to MOTIVATION[dayOfYear % MOTIVATION.size]
-        candidates += "GATVer" to MOTIVATION[(dayOfYear * 7 + 3) % MOTIVATION.size]
+        candidates += "QuaVer" to MOTIVATION[dayOfYear % MOTIVATION.size]
+        candidates += "QuaVer" to MOTIVATION[(dayOfYear * 7 + 3) % MOTIVATION.size]
 
         return candidates.random()
     }

@@ -1,5 +1,6 @@
 import type {
   AppSettings,
+  FsrsCard,
   MistakeRecord,
   PausedQuizState,
   QuizAttempt,
@@ -9,14 +10,15 @@ import type {
 import { DEFAULT_GEMINI_MODEL, DEFAULT_OPENAI_MODEL } from './ai';
 
 const KEYS = {
-  profile: 'gatver_profile_v1',
-  attempts: 'gatver_attempts_v1',
-  mistakes: 'gatver_mistakes_v1',
-  plan: 'gatver_plan_v1',
-  paused: 'gatver_paused_quiz_v1',
-  pausedList: 'gatver_paused_quizzes_v2',
-  settings: 'gatver_settings_v1',
-  deviceId: 'gatver_device_id_v1',
+  profile: 'quaver_profile_v1',
+  attempts: 'quaver_attempts_v1',
+  mistakes: 'quaver_mistakes_v1',
+  plan: 'quaver_plan_v1',
+  paused: 'quaver_paused_quiz_v1',
+  pausedList: 'quaver_paused_quizzes_v2',
+  settings: 'quaver_settings_v1',
+  deviceId: 'quaver_device_id_v1',
+  fsrs: 'quaver_fsrs_v1',
 };
 
 export interface ExportBundle {
@@ -27,6 +29,7 @@ export interface ExportBundle {
   mistakes: Record<string, MistakeRecord>;
   plan: StudyPlan | null;
   pausedQuizzes?: PausedQuizState[];
+  fsrsCards?: Record<string, FsrsCard>;
 }
 
 /** Stable anonymous device id used as the cloud-sync key. */
@@ -180,6 +183,19 @@ export function savePlan(plan: StudyPlan): void {
   localStorage.setItem(KEYS.plan, JSON.stringify(plan));
 }
 
+export function loadFsrsCards(): Record<string, FsrsCard> {
+  try {
+    const raw = localStorage.getItem(KEYS.fsrs);
+    return raw ? (JSON.parse(raw) as Record<string, FsrsCard>) : {};
+  } catch {
+    return {};
+  }
+}
+
+export function saveFsrsCards(cards: Record<string, FsrsCard>): void {
+  localStorage.setItem(KEYS.fsrs, JSON.stringify(cards));
+}
+
 export function exportAllData(): ExportBundle {
   return {
     version: 2,
@@ -189,6 +205,7 @@ export function exportAllData(): ExportBundle {
     mistakes: loadMistakes(),
     plan: loadPlan(),
     pausedQuizzes: loadPausedQuizzes(),
+    fsrsCards: loadFsrsCards(),
   };
 }
 
@@ -198,4 +215,5 @@ export function importAllData(bundle: ExportBundle): void {
   if (bundle.mistakes) saveMistakes(bundle.mistakes);
   if (bundle.plan) savePlan(bundle.plan);
   if (Array.isArray(bundle.pausedQuizzes)) savePausedQuizzes(bundle.pausedQuizzes);
+  if (bundle.fsrsCards) saveFsrsCards(bundle.fsrsCards);
 }

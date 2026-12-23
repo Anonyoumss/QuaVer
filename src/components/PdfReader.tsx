@@ -3,12 +3,11 @@ import { motion } from 'motion/react';
 import type { GatModule, Question, QuestionType } from '../types/gat';
 import { gatBank } from '../utils/quizGenerator';
 import { MaterialIcon } from './common/MaterialIcon';
+import { MathText } from './MathText';
 
 const SECTION_ORDER: { key: QuestionType; label: string }[] = [
-  { key: 'analogy', label: 'A · ANALOGY' },
-  { key: 'sentence_completion', label: 'B · SENTENCE COMPLETION' },
-  { key: 'contextual_error', label: 'C · CONTEXTUAL ERROR' },
-  { key: 'reading', label: 'D · READING COMPREHENSION' },
+  { key: 'mcq', label: 'MULTIPLE CHOICE' },
+  { key: 'comparison', label: 'QUANTITATIVE COMPARISON' },
 ];
 
 function ReaderCard({ q }: { q: Question }) {
@@ -41,11 +40,12 @@ function ReaderCard({ q }: { q: Question }) {
           {q.number}
         </span>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div
-            className="q-prompt"
-            style={{ fontWeight: 600, fontSize: '0.92rem' }}
-            dangerouslySetInnerHTML={{ __html: q.promptHtml || q.promptText }}
-          />
+          <div className="q-prompt" style={{ fontWeight: 600, fontSize: '0.92rem' }}>
+            <MathText text={q.promptHtml || q.promptText} />
+          </div>
+          {q.imageUrl && (
+            <img src={q.imageUrl} alt="diagram" style={{ maxWidth: '100%', borderRadius: 8, marginTop: 6, border: '1px solid var(--md-sys-color-outline-variant)', background: '#fff' }} />
+          )}
           {q.flagged && (
             <span className="chip chip-danger" style={{ marginTop: 4, fontSize: '0.7rem' }}>
               ⚑ CHECK
@@ -91,7 +91,7 @@ function ReaderCard({ q }: { q: Question }) {
               }}
             >
               <b style={{ flex: 'none' }}>{c.label})</b>
-              <span>{c.text}</span>
+              <span><MathText text={c.text} /></span>
               {answered && isCorrect && <MaterialIcon name="check_circle" size={15} />}
               {answered && isPicked && !isCorrect && <MaterialIcon name="cancel" size={15} />}
             </button>
@@ -127,8 +127,6 @@ function SectionBlock({ mod, type }: { mod: GatModule; type: QuestionType }) {
   const questions = mod.questions.filter((q) => q.type === type);
   if (questions.length === 0) return null;
 
-  // For reading: group by passage and attach passage html to each question card.
-  const passageById = new Map(mod.passages.map((p) => [p.id, p]));
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -147,47 +145,9 @@ function SectionBlock({ mod, type }: { mod: GatModule; type: QuestionType }) {
         <span style={{ fontSize: '0.78rem', opacity: 0.85 }}>Questions {questions[0].number} – {questions[questions.length - 1].number}</span>
       </div>
 
-      {type === 'reading' ? (
-        // Group consecutive questions by passage for context.
-        (() => {
-          const groups: { pid: string | null; qs: Question[] }[] = [];
-          for (const q of questions) {
-            const last = groups[groups.length - 1];
-            if (last && last.pid === q.passageId) last.qs.push(q);
-            else groups.push({ pid: q.passageId, qs: [q] });
-          }
-          return groups.map((g, gi) => {
-            const passage = g.pid ? passageById.get(g.pid) : undefined;
-            return (
-              <div key={gi} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                {passage && (
-                  <div className="card" style={{ padding: '12px 14px' }}>
-                    <span className="chip" style={{ marginBottom: 6 }}>Reading Passage</span>
-                    <h4 style={{ margin: '4px 0 8px' }}>{passage.title}</h4>
-                    <div
-                      className="passage-body"
-                      style={{ fontSize: '0.9rem', lineHeight: 1.6 }}
-                      dangerouslySetInnerHTML={{ __html: passage.bodyHtml }}
-                    />
-                    {passage.underlinedWords && passage.underlinedWords.length > 0 && (
-                      <div style={{ marginTop: 8, fontSize: '0.75rem', color: 'var(--md-sys-color-on-surface-variant)' }}>
-                        Underlined: {passage.underlinedWords.join(' · ')}
-                      </div>
-                    )}
-                  </div>
-                )}
-                <div className="grid-2" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 10 }}>
-                  {g.qs.map((q) => <ReaderCard key={q.id} q={q} />)}
-                </div>
-              </div>
-            );
-          });
-        })()
-      ) : (
-        <div className="grid-2" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 10 }}>
-          {questions.map((q) => <ReaderCard key={q.id} q={q} />)}
-        </div>
-      )}
+      <div className="grid-2" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 10 }}>
+        {questions.map((q) => <ReaderCard key={q.id} q={q} />)}
+      </div>
 
       <button className="btn btn-ghost" style={{ alignSelf: 'flex-start', fontSize: '0.8rem' }} onClick={() => setShowKey((v) => !v)}>
         <MaterialIcon name={showKey ? 'visibility_off' : 'visibility'} size={14} /> {showKey ? 'Hide answer key' : 'Show answer key'}

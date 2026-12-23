@@ -58,7 +58,7 @@ suspend fun gistUpload(token: String, gistId: String, backupJson: String): Resul
                 else Result.failure(Exception("GitHub ${code}: ${text.take(120)}"))
             } else {
                 val body = buildJsonObject {
-                    put("description", "GATVer backup")
+                    put("description", "QuaVer backup")
                     put("public", false)
                     put("files", fileJson)
                 }.toString()

@@ -6,6 +6,8 @@ import kotlinx.serialization.json.Json
 object Bank {
     lateinit var bank: GatBank
         private set
+    var flashcards: FlashcardDeck = FlashcardDeck()
+        private set
     var motivation: List<Quote> = emptyList()
         private set
     val modules: List<GatModule> get() = bank.modules
@@ -19,18 +21,23 @@ object Bank {
         modules.flatMap { it.passages }.associateBy { it.id }
     }
 
+    private var appContext: Context? = null
+
     val TYPE_LABELS = mapOf(
-        QuestionType.analogy to "Verbal Analogies",
-        QuestionType.sentence_completion to "Sentence Completion",
-        QuestionType.contextual_error to "Contextual Error",
-        QuestionType.reading to "Reading Comprehension",
+        QuestionType.mcq to "Multiple Choice",
+        QuestionType.comparison to "Quantitative Comparison",
     )
 
     fun typeLabel(t: QuestionType): String = TYPE_LABELS[t] ?: t.name
 
     fun init(context: Context) {
+        appContext = context.applicationContext
         if (!::bank.isInitialized) {
-            context.assets.open("gatBank.json").use { init(it.bufferedReader()) }
+            context.assets.open("quantBank.json").use { init(it.bufferedReader()) }
+        }
+        if (flashcards.cards.isEmpty()) {
+            val fjson = context.assets.open("flashcards.json").bufferedReader().use { it.readText() }
+            flashcards = Json { ignoreUnknownKeys = true }.decodeFromString(FlashcardDeck.serializer(), fjson)
         }
         if (motivation.isEmpty()) {
             val mjson = context.assets.open("motivation.json").bufferedReader().use { it.readText() }
@@ -46,4 +53,17 @@ object Bank {
     }
 
     fun moduleById(id: String): GatModule? = modules.firstOrNull { it.id == id }
+
+    /** Resolve a question's imageUrl ("/quant-images/x.png") to an asset path. */
+    fun imageAssetPath(imageUrl: String?): String? {
+        if (imageUrl.isNullOrBlank()) return null
+        val name = imageUrl.substringAfterLast('/')
+        return "quant-images/$name"
+    }
+
+    fun openImage(imageUrl: String?): java.io.InputStream? {
+        val path = imageAssetPath(imageUrl) ?: return null
+        val ctx = appContext ?: return null
+        return try { ctx.assets.open(path) } catch (_: Exception) { null }
+    }
 }

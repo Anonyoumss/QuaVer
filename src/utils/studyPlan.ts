@@ -10,10 +10,12 @@ export function generateStudyPlan(
   examDateISO: string,
   dailyHours: number,
   attempts: QuizAttempt[] = [],
-  mistakes: Record<string, MistakeRecord> = {}
+  mistakes: Record<string, MistakeRecord> = {},
+  startDateISO?: string
 ): StudyPlan {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  const start = startDateISO ? new Date(startDateISO + 'T00:00:00') : new Date();
+  start.setHours(0, 0, 0, 0);
+  const today = new Date(start);
   const exam = new Date(examDateISO + 'T00:00:00');
   const diffMs = exam.getTime() - today.getTime();
   const totalDays = Math.max(3, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
@@ -47,7 +49,7 @@ export function generateStudyPlan(
       const dayOffset = Math.floor((idx / gatBank.modules.length) * bandSize);
       assignDay(bandStart + dayOffset, {
         id: `plan-mod-${mod.number}-p${pass}`,
-        title: `Module ${mod.number}: ${mod.title} (Pass ${pass}/3)`,
+        title: `Chapter ${mod.number}: ${mod.title} (Pass ${pass}/3)`,
         kind: 'module',
         targetId: mod.id,
         passNumber: pass,
@@ -57,28 +59,44 @@ export function generateStudyPlan(
     });
   }
 
-  // Interleave 14 Official 24-Question Parts
-  for (let i = 1; i <= 14; i++) {
-    const dayIdx = Math.floor(((i - 1) / 14) * totalDays);
+  // Interleave official 22-question quantitative sections
+  const SECTION_COUNT = 14;
+  for (let i = 1; i <= SECTION_COUNT; i++) {
+    const dayIdx = Math.floor(((i - 1) / SECTION_COUNT) * totalDays);
     assignDay(dayIdx, {
       id: `plan-part-${i}`,
-      title: `Official GAT Section ${i} (24 Questions)`,
-      kind: 'part24',
+      title: `Official GAT Quant Section ${i} (22 Questions)`,
+      kind: 'part22',
       targetId: String(i),
       estimatedMinutes: 25,
       completed: false,
     });
   }
 
-  // Interleave 17 Full 48-Question Mock Tests
-  for (let i = 1; i <= 17; i++) {
-    const dayIdx = Math.floor(((i - 1) / 17) * totalDays);
+  // Interleave full quantitative mocks
+  const MOCK_COUNT = 8;
+  for (let i = 1; i <= MOCK_COUNT; i++) {
+    const dayIdx = Math.floor(((i - 1) / MOCK_COUNT) * totalDays);
     assignDay(dayIdx, {
       id: `plan-mock-${i}`,
-      title: `Full Verbal Mock Test ${i} (48 Questions)`,
-      kind: 'mock48',
+      title: `Full Quantitative Mock ${i} (44 Questions)`,
+      kind: 'mock44',
       targetId: String(i),
       estimatedMinutes: 50,
+      completed: false,
+    });
+  }
+
+  // Weekly flashcard formula reviews
+  const flashSlots = Math.max(1, Math.floor(totalDays / 7));
+  for (let f = 1; f <= flashSlots; f++) {
+    const dayIdx = Math.floor(((f - 0.5) / flashSlots) * totalDays);
+    assignDay(dayIdx, {
+      id: `plan-flash-${f}`,
+      title: `Formula Flashcard Review (FSRS)`,
+      kind: 'flashcards',
+      targetId: 'all',
+      estimatedMinutes: 15,
       completed: false,
     });
   }
@@ -104,6 +122,7 @@ export function generateStudyPlan(
 
   return {
     examDate: examDateISO,
+    startDate: today.toISOString().slice(0, 10),
     dailyHours,
     createdAt: new Date().toISOString(),
     generatedBy: 'spaced',
@@ -162,27 +181,55 @@ export async function generateAiStudyPlan(
   examDateISO: string,
   dailyHours: number,
   attempts: QuizAttempt[],
-  mistakes: Record<string, MistakeRecord>
+  mistakes: Record<string, MistakeRecord>,
+  startDateISO?: string
 ): Promise<StudyPlan> {
-  const basePlan = generateStudyPlan(examDateISO, dailyHours, attempts, mistakes);
+  const basePlan = generateStudyPlan(examDateISO, dailyHours, attempts, mistakes, startDateISO);
+  const planStartISO = startDateISO || new Date().toISOString().slice(0, 10);
+  const todayISO = new Date().toISOString().slice(0, 10);
+  const daysUntilExam = Math.max(
+    1,
+    Math.ceil(
+      (new Date(examDateISO + 'T00:00:00').getTime() - new Date(planStartISO + 'T00:00:00').getTime()) /
+        (1000 * 60 * 60 * 24)
+    )
+  );
   const summary = {
+    today: todayISO,
+    startDate: planStartISO,
     examDate: examDateISO,
+    daysUntilExam,
     dailyHours,
+    chapters: gatBank.modules.map((m) => ({ id: m.id, title: m.title, questions: m.questions.length })),
     completedAttempts: attempts.length,
     totalMistakes: Object.keys(mistakes).length,
     repeatMistakes: Object.values(mistakes).filter((m) => m.missCount >= 2).length,
   };
 
-  const prompt = `You are a GAT Verbal study coach. Given this student state: ${JSON.stringify(
-    summary
-  )}, return a JSON array of up to 12 priority study task objects with fields: dayIndex (number >=1), title (string), kind ("module"|"part24"|"mock48"|"mistakes"), targetId (string, e.g. "mod-1" or "1"), estimatedMinutes (number). Return ONLY valid JSON array, no markdown.`;
+  const prompt = `You are an expert GAT Quantitative study coach. Today's real date is ${todayISO} — use it for all scheduling; do NOT assume any other year. The student is preparing for the Saudi GAT Quantitative section (official format: 22 questions in 25 minutes).
+
+Student state: ${JSON.stringify(summary)}
+
+HARD CONSTRAINTS:
+- The plan MUST start on ${planStartISO} (dayIndex 1) and end on ${examDateISO} — that is exactly ${daysUntilExam} days. NEVER use a dayIndex greater than ${daysUntilExam}.
+- Produce AT LEAST ${Math.min(daysUntilExam, 30)} tasks and cover EVERY dayIndex from 1 to ${daysUntilExam} with at least one task — do not stop early or skip days.
+- Keep titles SHORT (under 60 characters) so the full JSON fits in one response.
+
+Create a COMPLETE study plan covering EVERY day from the start date to the exam date — no artificial cap on the number of tasks. Return a JSON array of task objects, one per planned study session, with fields:
+- dayIndex (number >=1, day 1 = ${planStartISO}; MUST be <= ${daysUntilExam})
+- title (short descriptive string, under 60 chars)
+- kind (one of "module" | "part22" | "mock44" | "mistakes" | "flashcards" | "lesson")
+- targetId (module id like "mod-q1".."mod-q5", lesson id like "mod-q2:equations", or "all" for mistakes/flashcards)
+- estimatedMinutes (number)
+
+Distribute chapters across early days, interleave official sections and mocks through the middle, schedule flashcard reviews weekly, and reserve the final days for mocks and mistake review. Return ONLY a valid JSON array, no markdown, no commentary.`;
 
   const rawText = await callAi(provider, model, apiKey, prompt);
 
   const parsed = extractJsonArray(rawText) as Array<{
     dayIndex: number;
     title: string;
-    kind: 'module' | 'part24' | 'mock48' | 'mistakes';
+    kind: 'module' | 'part22' | 'mock44' | 'mistakes' | 'flashcards' | 'lesson';
     targetId: string;
     estimatedMinutes: number;
   }> | null;
@@ -191,25 +238,46 @@ export async function generateAiStudyPlan(
     return basePlan;
   }
 
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const aiTasks: StudyTask[] = parsed.map((item, idx) => {
-    const d = new Date(today);
-    d.setDate(today.getDate() + Math.max(0, (item.dayIndex || 1) - 1));
-    return {
-      id: `ai-task-${idx}-${Date.now()}`,
-      dayIndex: Math.max(1, item.dayIndex || 1),
-      dateISO: d.toISOString().slice(0, 10),
-      title: item.title,
-      kind: item.kind || 'module',
-      targetId: item.targetId || 'mod-1',
-      estimatedMinutes: item.estimatedMinutes || 35,
-      completed: false,
-    };
-  });
+  const start = new Date(planStartISO + 'T00:00:00');
+  start.setHours(0, 0, 0, 0);
+  const validKinds = new Set(['module', 'part22', 'mock44', 'mistakes', 'flashcards', 'lesson']);
+  const aiTasks: StudyTask[] = parsed
+    .filter((item) => item && typeof item.dayIndex === 'number')
+    .map((item, idx) => {
+      // Clamp dayIndex into [1, daysUntilExam] so a runaway model can't
+      // schedule tasks years past the exam.
+      const dayIndex = Math.max(1, Math.min(daysUntilExam, Math.round(item.dayIndex)));
+      const d = new Date(start);
+      d.setDate(start.getDate() + dayIndex - 1);
+      return {
+        id: `ai-task-${idx}-${Date.now()}`,
+        dayIndex,
+        dateISO: d.toISOString().slice(0, 10),
+        title: String(item.title || 'Study task').slice(0, 90),
+        kind: (validKinds.has(item.kind) ? item.kind : 'module') as StudyTask['kind'],
+        targetId: String(item.targetId || 'mod-q1'),
+        estimatedMinutes: Math.min(240, Math.max(5, Number(item.estimatedMinutes) || 35)),
+        completed: false,
+      };
+    });
+
+  // If the model returned too few tasks to cover the timeline, top up with
+  // spaced-repetition tasks for any uncovered days so no day is empty.
+  const covered = new Set(aiTasks.map((t) => t.dayIndex));
+  if (aiTasks.length < Math.min(daysUntilExam, 60)) {
+    const fallback = generateStudyPlan(examDateISO, dailyHours, attempts, mistakes, planStartISO);
+    for (const ft of fallback.tasks) {
+      if (!covered.has(ft.dayIndex) && aiTasks.length < daysUntilExam) {
+        aiTasks.push({ ...ft, id: `ai-fill-${ft.id}`, completed: false });
+        covered.add(ft.dayIndex);
+      }
+    }
+    aiTasks.sort((a, b) => a.dayIndex - b.dayIndex);
+  }
 
   return {
     examDate: examDateISO,
+    startDate: start.toISOString().slice(0, 10),
     dailyHours,
     createdAt: new Date().toISOString(),
     generatedBy: 'ai',
@@ -225,31 +293,14 @@ export function autoCheckPlanTasks(
   let updated = false;
   const tasks = plan.tasks.map((t) => {
     if (t.completed || updated) return t;
-    if (
-      attempt.kind === 'module' &&
-      t.kind === 'module' &&
-      t.targetId === attempt.moduleId
-    ) {
-      updated = true;
-      return { ...t, completed: true };
-    }
-    if (
-      attempt.kind === 'part24' &&
-      t.kind === 'part24' &&
-      t.targetId === String(attempt.partIndex)
-    ) {
-      updated = true;
-      return { ...t, completed: true };
-    }
-    if (
-      attempt.kind === 'mock48' &&
-      t.kind === 'mock48' &&
-      t.targetId === String(attempt.mockIndex)
-    ) {
-      updated = true;
-      return { ...t, completed: true };
-    }
-    if (attempt.kind === 'mistakes' && t.kind === 'mistakes') {
+    const match =
+      (attempt.kind === 'module' && t.kind === 'module' && t.targetId === attempt.moduleId) ||
+      (attempt.kind === 'part22' && t.kind === 'part22' && t.targetId === String(attempt.partIndex)) ||
+      (attempt.kind === 'mock44' && t.kind === 'mock44' && t.targetId === String(attempt.mockIndex)) ||
+      (attempt.kind === 'mistakes' && t.kind === 'mistakes') ||
+      (attempt.kind === 'lesson' && t.kind === 'lesson' &&
+        t.targetId === `${attempt.moduleId}:${attempt.lessonId}`);
+    if (match) {
       updated = true;
       return { ...t, completed: true };
     }

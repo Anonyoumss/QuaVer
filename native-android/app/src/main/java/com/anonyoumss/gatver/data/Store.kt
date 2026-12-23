@@ -10,7 +10,7 @@ import java.util.UUID
 /** localStorage-equivalent persistence via SharedPreferences + JSON. */
 class Store(context: Context) {
     private val prefs: SharedPreferences =
-        context.getSharedPreferences("gatver_store", Context.MODE_PRIVATE)
+        context.getSharedPreferences("quaver_store", Context.MODE_PRIVATE)
     private val json = Json {
         ignoreUnknownKeys = true
         encodeDefaults = true
@@ -97,6 +97,11 @@ class Store(context: Context) {
         pausedQuizzes = next
         return next
     }
+
+    // ---- FSRS card states (questions + formula flashcards) ----
+    var fsrsCards: Map<String, FsrsCard>
+        get() = read("fsrs_cards", emptyMap())
+        set(v) = write("fsrs_cards", v)
 
     companion object {
         val DEFAULT_SETTINGS = AppSettings()
