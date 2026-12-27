@@ -52,8 +52,6 @@ fun SettingsScreen(app: GatAppState) {
     var testResult by remember { mutableStateOf<String?>(null) }
     var testing by remember { mutableStateOf(false) }
     var importMsg by remember { mutableStateOf<String?>(null) }
-    var gistToken by remember { mutableStateOf(settings.githubToken) }
-    var gistId by remember { mutableStateOf(settings.githubGistId) }
     var syncMsg by remember { mutableStateOf<String?>(null) }
     var syncLoading by remember { mutableStateOf(false) }
     var notifDenied by remember { mutableStateOf(false) }
@@ -111,7 +109,7 @@ fun SettingsScreen(app: GatAppState) {
                     Section.Ai -> "AI Features"
                     Section.Reminders -> "Reminders"
                     Section.Backup -> "Backup & Sync"
-                    Section.Sync -> "GitHub Backup"
+                    Section.Sync -> "Cloud Sync (Firebase)"
                     Section.About -> "About"
                     null -> ""
                 },
@@ -367,81 +365,29 @@ fun SettingsScreen(app: GatAppState) {
                 Section.Sync -> {
                     item {
                         DetailCard {
-                            OutlinedTextField(
-                                value = gistToken,
-                                onValueChange = { gistToken = it },
-                                label = { Text("GitHub token (gist scope)") },
-                                visualTransformation = PasswordVisualTransformation(),
-                                singleLine = true,
-                                modifier = Modifier.fillMaxWidth(),
+                            Text(
+                                "Firebase Auth (Google Sign-In) + Cloud Firestore",
+                                style = MaterialTheme.typography.titleSmall,
+                            )
+                            Spacer(Modifier.height(6.dp))
+                            Text(
+                                "Supabase and GitHub Gist sync have been removed. Add google-services.json to native-android/app/ and rebuild to enable Google Sign-In & Firestore sync across Web and Android.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                             Spacer(Modifier.height(8.dp))
-                            OutlinedTextField(
-                                value = gistId,
-                                onValueChange = { gistId = it },
-                                label = { Text("Gist ID (leave empty to create)") },
-                                singleLine = true,
-                                modifier = Modifier.fillMaxWidth(),
+                            Text(
+                                "Until google-services.json is added, all progress stays saved locally and you can use Export/Import JSON under Backup.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
-                                Button(onClick = {
-                                    settings = settings.copy(githubToken = gistToken.trim(), githubGistId = gistId.trim())
-                                    persist()
-                                }, modifier = Modifier.weight(1f)) { Text("Save") }
-                                OutlinedButton(
-                                    onClick = {
-                                        if (gistToken.isBlank()) { syncMsg = "Add a GitHub token first."; return@OutlinedButton }
-                                        syncLoading = true; syncMsg = null
-                                        scope.launch {
-                                            val res = com.anonyoumss.gatver.sync.gistUpload(
-                                                gistToken.trim(), gistId.trim(), buildBackupJson(app))
-                                            res.onSuccess { id ->
-                                                gistId = id
-                                                settings = settings.copy(githubToken = gistToken.trim(), githubGistId = id)
-                                                persist()
-                                                syncMsg = "Backup uploaded to gist $id"
-                                            }
-                                            res.onFailure { syncMsg = "Upload failed: ${it.message}" }
-                                            syncLoading = false
-                                        }
-                                    },
-                                    enabled = !syncLoading,
-                                    modifier = Modifier.weight(1f),
-                                ) {
-                                    if (syncLoading) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
-                                    else MaterialIcon(Icons.byName("upload") ?: 0, sizeSp = 16)
-                                    Spacer(Modifier.width(4.dp))
-                                    Text("Upload")
-                                }
-                                OutlinedButton(
-                                    onClick = {
-                                        if (gistToken.isBlank() || gistId.isBlank()) { syncMsg = "Need token + gist ID to download."; return@OutlinedButton }
-                                        syncLoading = true; syncMsg = null
-                                        scope.launch {
-                                            val res = com.anonyoumss.gatver.sync.gistDownload(gistToken.trim(), gistId.trim())
-                                            res.onSuccess { content ->
-                                                try {
-                                                    importBackup(context, app, content)
-                                                    app.refresh()
-                                                    syncMsg = "Backup downloaded and imported."
-                                                } catch (e: Exception) { syncMsg = "Import failed: ${e.message}" }
-                                            }
-                                            res.onFailure { syncMsg = "Download failed: ${it.message}" }
-                                            syncLoading = false
-                                        }
-                                    },
-                                    enabled = !syncLoading,
-                                    modifier = Modifier.weight(1f),
-                                ) {
-                                    MaterialIcon(Icons.byName("download") ?: 0, sizeSp = 16)
-                                    Spacer(Modifier.width(4.dp))
-                                    Text("Download")
-                                }
-                            }
                             syncMsg?.let {
-                                Text(it, style = MaterialTheme.typography.bodySmall,
+                                Text(
+                                    it,
+                                    style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.padding(top = 6.dp))
+                                    modifier = Modifier.padding(top = 6.dp),
+                                )
                             }
                         }
                     }
@@ -505,7 +451,7 @@ private fun SettingsMenu(onOpen: (Section) -> Unit) {
         item { SettingsRow("auto_awesome", "AI Features", "Gemini / OpenAI hints and plans") { onOpen(Section.Ai) } }
         item { SettingsRow("notifications", "Reminders", "Daily motivational study nudge") { onOpen(Section.Reminders) } }
         item { SettingsRow("download", "Backup & Sync", "Export or import your data") { onOpen(Section.Backup) } }
-        item { SettingsRow("sync", "GitHub Backup", "Sync via private GitHub Gist") { onOpen(Section.Sync) } }
+        item { SettingsRow("cloud_sync", "Cloud Sync (Firebase)", "Google Sign-In & Firestore sync") { onOpen(Section.Sync) } }
         item { SettingsRow("info", "About", "Version and app info") { onOpen(Section.About) } }
     }
 }

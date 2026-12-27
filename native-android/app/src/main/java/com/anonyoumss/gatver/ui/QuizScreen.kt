@@ -402,10 +402,71 @@ private fun QuestionBody(app: GatAppState, qs: QuizRuntimeState, q: Question, to
                         }
                     }
                     Spacer(Modifier.height(6.dp))
-                    MathText(
-                        q.promptHtml.ifBlank { q.promptText },
-                        style = MaterialTheme.typography.bodyLarge,
-                    )
+                    if (q.type == QuestionType.comparison && !q.comparisonValue1.isNullOrBlank() && !q.comparisonValue2.isNullOrBlank()) {
+                        if (!q.comparisonStem.isNullOrBlank()) {
+                            MathText(q.comparisonStem!!, style = MaterialTheme.typography.bodyLarge)
+                            Spacer(Modifier.height(10.dp))
+                        }
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
+                                .clip(RoundedCornerShape(12.dp)),
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f))
+                                        .padding(vertical = 6.dp, horizontal = 8.dp),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Text(
+                                        "VALUE 1 (QUANTITY A)",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.primary,
+                                    )
+                                }
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(12.dp),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    MathText(q.comparisonValue1!!, style = MaterialTheme.typography.bodyMedium)
+                                }
+                            }
+                            VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                            Column(modifier = Modifier.weight(1f)) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f))
+                                        .padding(vertical = 6.dp, horizontal = 8.dp),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Text(
+                                        "VALUE 2 (QUANTITY B)",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.primary,
+                                    )
+                                }
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(12.dp),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    MathText(q.comparisonValue2!!, style = MaterialTheme.typography.bodyMedium)
+                                }
+                            }
+                        }
+                    } else {
+                        MathText(
+                            q.promptHtml.ifBlank { q.promptText },
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
+                    }
                 }
             }
             // diagram image (tap to zoom)

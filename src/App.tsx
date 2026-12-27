@@ -22,6 +22,7 @@ import {
   buildLessonQuiz,
   buildMistakeQuiz,
   buildMock44,
+  buildFreePracticeQuiz,
   buildModuleQuiz,
   buildPart22,
   buildReviewQuiz,
@@ -71,15 +72,23 @@ import {
 } from './utils/storage';
 import {
   backendEnabled,
-  deviceUid,
-  flushQueue,
+  firebaseConfigured,
   pullAll,
+  pushAll,
+  signInWithEmail,
+  signInWithGoogle,
+  signOutUser,
+  signUpWithEmail,
+  subscribeAuth,
   syncAttempt,
   syncMistakes,
   syncPlan,
   syncProfile,
   track,
+  type AuthUserInfo,
 } from './utils/backend';
+import initialProgressRaw from './data/initialProgress.json';
+import { FreePracticeView } from './components/FreePracticeView';
 import {
   autoCheckPlanTasks,
   generateAiStudyPlan,
@@ -96,11 +105,12 @@ import { GEMINI_MODELS, OPENAI_MODELS, DEFAULT_GEMINI_MODEL, DEFAULT_OPENAI_MODE
 import { M3Select } from './components/common/M3Select';
 import { MathText } from './components/MathText';
 
-type TabId = 'home' | 'modules' | 'parts' | 'mocks' | 'flashcards' | 'diagnostic' | 'mistakes' | 'plan' | 'stats' | 'history' | 'settings' | 'reader';
+type TabId = 'home' | 'modules' | 'free_practice' | 'parts' | 'mocks' | 'flashcards' | 'diagnostic' | 'mistakes' | 'plan' | 'stats' | 'history' | 'settings' | 'reader';
 
 const NAV_ITEMS: { id: TabId; label: string; icon: string }[] = [
   { id: 'home', label: 'Home', icon: 'home' },
   { id: 'modules', label: 'Modules', icon: 'menu_book' },
+  { id: 'free_practice', label: 'Free Practice', icon: 'tune' },
   { id: 'parts', label: 'GAT Sections', icon: 'list' },
   { id: 'mocks', label: 'Mock Tests', icon: 'sports_score' },
   { id: 'flashcards', label: 'Flashcards', icon: 'style' },
@@ -156,7 +166,9 @@ export function App() {
   const [mistakes, setMistakes] = useState<Record<string, MistakeRecord>>({});
   const [plan, setPlan] = useState<StudyPlan | null>(null);
   const [settings, setSettings] = useState<AppSettings>(() => loadSettings());
-  const autoSyncGistId = useRef(settings.githubGistId);
+  const [authUser, setAuthUser] = useState<AuthUserInfo | null>(null);
+  const initialCorrectIds = useMemo(() => new Set<string>(initialProgressRaw.correctIds), []);
+  const initialWrongIds = useMemo(() => new Set<string>(initialProgressRaw.wrongIds), []);
 
   const [examDateInput, setExamDateInput] = useState(() => {
     const d = new Date();
@@ -199,7 +211,9 @@ export function App() {
   }, []);
   const settingsAll = isDesktop && settingsSection === null;
   const [legalModal, setLegalModal] = useState<'tos' | 'privacy' | null>(null);
-  const [gistStatus, setGistStatus] = useState<string | null>(null);
+  const [cloudStatus, setCloudStatus] = useState<string | null>(null);
+  const [authEmail, setAuthEmail] = useState('');
+  const [authPassword, setAuthPassword] = useState('');
   const [aiTestStatus, setAiTestStatus] = useState<string | null>(null);
   const [aiTesting, setAiTesting] = useState(false);
 
@@ -275,13 +289,24 @@ export function App() {
     return () => window.clearInterval(id);
   }, [settings.remindersEnabled, pausedList, attempts, profile, plan]);
 
-  // Backend: flush queued analytics + pull remote sync once on mount.
+  // Firebase Auth listener + pull remote sync once signed in.
+  useEffect(() => {
+    const unsub = subscribeAuth((u) => {
+      setAuthUser(u);
+      if (u) {
+        setCloudStatus(`Signed in as ${u.email ?? u.displayName ?? u.uid}`);
+        void handleCloudPull(true);
+      }
+    });
+    return unsub;
+  }, []);
+
+  // Backend: track open + pull remote sync if already signed in.
   const syncedRef = useRef(false);
   useEffect(() => {
     if (syncedRef.current) return;
     syncedRef.current = true;
     track(settings, 'app_open');
-    void flushQueue(settings);
     if (!backendEnabled(settings)) return;
     void pullAll(settings).then((snap) => {
       if (!snap) return;
@@ -483,60 +508,114 @@ export function App() {
     }
   }
 
-  async function handleSyncToGist() {
-    if (!settings.githubToken.trim()) {
-      setGistStatus('Enter a GitHub Personal Access Token (gist scope) first.');
+  async function handleCloudPush() {
+    if (!authUser) {
+      setCloudStatus('Sign in with Google first.');
       return;
     }
-    setGistStatus('Syncing...');
-    const payload = exportAllData();
-    const files = {
-      'quaver-backup.json': {
-        content: JSON.stringify(payload, null, 2),
-      },
-    };
+    setCloudStatus('Syncing to Firestore...');
     try {
-      const url = settings.githubGistId.trim()
-        ? `https://api.github.com/gists/${settings.githubGistId.trim()}`
-        : 'https://api.github.com/gists';
-      const method = settings.githubGistId.trim() ? 'PATCH' : 'POST';
-      const res = await fetch(url, {
-        method,
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${settings.githubToken.trim()}`,
-        },
-        body: JSON.stringify({
-          description: 'QuaVer Backup',
-          public: false,
-          files,
-        }),
+      await pushAll({
+        attempts,
+        mistakes,
+        plan,
+        profile,
+        fsrsCards,
       });
-      if (!res.ok) throw new Error(`GitHub API ${res.status}`);
-      const data = await res.json();
-      if (data.id && data.id !== settings.githubGistId) {
-        setSettings((s) => ({ ...s, githubGistId: data.id }));
-      }
-      setGistStatus(`Synced to Gist (${data.id}).`);
+      setCloudStatus(`Synced to cloud at ${new Date().toLocaleTimeString()}.`);
     } catch (err) {
-      setGistStatus(err instanceof Error ? err.message : 'Sync failed.');
+      setCloudStatus(err instanceof Error ? err.message : 'Cloud sync failed.');
     }
   }
 
-  useEffect(() => {
-    const gistId = settings.githubGistId.trim();
-    const token = settings.githubToken.trim();
-    const destinationAlreadyConfigured = gistId && autoSyncGistId.current.trim() === gistId;
-    autoSyncGistId.current = gistId;
-    if (!token || !gistId) return;
+  async function handleCloudPull(silent = false) {
+    if (!silent) setCloudStatus('Pulling from Firestore...');
+    const snap = await pullAll(settings);
+    if (!snap) {
+      if (!silent) setCloudStatus('No cloud backup found yet for this account.');
+      return;
+    }
+    if (snap.attempts.length > 0) {
+      setAttempts((prev) => {
+        const seen = new Set(prev.map((a) => a.id));
+        const merged = [...prev, ...snap.attempts.filter((a) => !seen.has(a.id))];
+        merged.sort((a, b) => b.completedAt.localeCompare(a.completedAt));
+        saveAttempts(merged);
+        return merged;
+      });
+    }
+    setMistakes((prev) => {
+      const next = { ...prev, ...snap.mistakes };
+      saveMistakes(next);
+      return next;
+    });
+    if (snap.plan) {
+      savePlan(snap.plan);
+      setPlan(snap.plan);
+    }
+    if (snap.profile) {
+      saveProfile(snap.profile);
+      setProfile(snap.profile);
+    }
+    if (snap.fsrsCards && Object.keys(snap.fsrsCards).length > 0) {
+      setFsrsCards((prev) => {
+        const next = { ...prev, ...snap.fsrsCards };
+        saveFsrsCards(next);
+        return next;
+      });
+    }
+    if (!silent) setCloudStatus('Pulled latest progress from Firestore.');
+  }
 
-    const syncWhenOnline = () => {
-      if (navigator.onLine) void handleSyncToGist();
-    };
-    window.addEventListener('online', syncWhenOnline);
-    if (destinationAlreadyConfigured) syncWhenOnline();
-    return () => window.removeEventListener('online', syncWhenOnline);
-  }, [settings.githubToken, settings.githubGistId]);
+  async function handleGoogleSignIn() {
+    setCloudStatus('Opening Google Sign-In...');
+    try {
+      const user = await signInWithGoogle();
+      setAuthUser(user);
+      setCloudStatus(`Signed in as ${user.email ?? user.displayName ?? user.uid}.`);
+    } catch (err) {
+      setCloudStatus(err instanceof Error ? err.message : 'Google Sign-In failed.');
+    }
+  }
+
+  async function handleEmailAuth(mode: 'signin' | 'signup') {
+    if (!authEmail.trim() || !authPassword) {
+      setCloudStatus('Enter email and password.');
+      return;
+    }
+    setCloudStatus(mode === 'signup' ? 'Creating account...' : 'Signing in...');
+    try {
+      const user =
+        mode === 'signup'
+          ? await signUpWithEmail(authEmail, authPassword)
+          : await signInWithEmail(authEmail, authPassword);
+      setAuthUser(user);
+      setAuthPassword('');
+      setCloudStatus(`Signed in as ${user.email ?? user.uid}.`);
+    } catch (err) {
+      setCloudStatus(err instanceof Error ? err.message : 'Authentication failed.');
+    }
+  }
+
+  async function handleImportInitialMistakes() {
+    const now = new Date().toISOString();
+    const next = { ...mistakes };
+    for (const id of initialProgressRaw.wrongIds) {
+      if (!next[id]) {
+        next[id] = { questionId: id, missCount: 1, lastMissedAt: now, lastSelectedLabel: '' };
+      }
+    }
+    setMistakes(next);
+    saveMistakes(next);
+    syncMistakes(settings, next);
+    setCloudStatus(`Imported ${initialProgressRaw.wrongIds.length} initial mistakes${authUser ? ' and synced to Firestore' : ' locally'}.`);
+  }
+
+  async function handleSignOut() {
+    await signOutUser();
+    setAuthUser(null);
+    setCloudStatus('Signed out.');
+  }
 
   function handleExportJson() {
     const bundle = exportAllData();
@@ -1331,6 +1410,38 @@ ${body}
                 </div>
               )}
 
+              {tab === 'free_practice' && (
+                <FreePracticeView
+                  questions={allQuestions}
+                  mistakes={mistakes}
+                  initialCorrectIds={initialCorrectIds}
+                  initialWrongIds={initialWrongIds}
+                  onRecordAnswer={(q, selectedLabel, isCorrect) => {
+                    const now = new Date().toISOString();
+                    setMistakes((prev) => {
+                      const next = { ...prev };
+                      if (!isCorrect) {
+                        const existing = next[q.id];
+                        next[q.id] = {
+                          questionId: q.id,
+                          missCount: (existing?.missCount ?? 0) + 1,
+                          lastMissedAt: now,
+                          lastSelectedLabel: selectedLabel,
+                        };
+                      } else if (next[q.id]) {
+                        delete next[q.id];
+                      }
+                      saveMistakes(next);
+                      syncMistakes(settings, next);
+                      return next;
+                    });
+                  }}
+                  onStartQuiz={(filtered, label) => {
+                    setActiveSession(buildFreePracticeQuiz(filtered, label));
+                  }}
+                />
+              )}
+
               {tab === 'flashcards' && (
                 <FlashcardsView
                   fsrsCards={fsrsCards}
@@ -1998,10 +2109,10 @@ ${body}
                         style={{ padding: '4px 10px', fontSize: '0.75rem' }}
                         data-tip="Your anonymous device ID — same ID syncs your data across devices"
                         onClick={() => {
-                          void navigator.clipboard?.writeText(deviceUid());
+                          void navigator.clipboard?.writeText(authUser?.uid ?? 'local');
                         }}
                       >
-                        ID: {deviceUid().slice(0, 8)}…
+                        ID: {authUser ? `${authUser.uid.slice(0, 8)}…` : 'Local'}
                       </button>
                     </div>
                   </div>
@@ -2360,7 +2471,7 @@ ${body}
                             style={{ width: '100%', padding: '8px 10px', borderRadius: 8, border: '1px solid var(--md-sys-color-outline)', background: 'var(--md-sys-color-background)', color: 'var(--md-sys-color-on-surface)' }}
                           />
                           <div style={{ fontSize: '0.78rem', marginTop: 6, color: 'var(--md-sys-color-on-surface-variant)' }}>
-                            Anonymous device ID: <code>{deviceUid()}</code> — this is how your progress follows you across devices. No login required.
+                            {authUser ? <>Signed in as <code>{authUser.email ?? authUser.uid}</code> — synced with Firebase.</> : 'Not signed in — progress is saved locally on this device.'}
                           </div>
                         </div>
                       )}
@@ -2481,9 +2592,9 @@ ${body}
                             <MaterialIcon name="download" size={16} />Backup &amp; Sync
                           </strong>
                           <p style={{ margin: '0 0 8px', color: 'var(--md-sys-color-on-surface-variant)', fontSize: '0.88rem' }}>
-                            Your progress is saved on this device while offline. After you create a private Gist with Sync Gist, changes upload automatically when your connection returns.
+                            Your progress is saved locally on this device and synced with Firebase Auth (Google Sign-In) + Cloud Firestore when configured.
                           </p>
-                          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
+                          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
                             <button className="btn" onClick={handleExportJson}>Export JSON</button>
                             <label className="btn">
                               Import JSON
@@ -2495,23 +2606,57 @@ ${body}
                               />
                             </label>
                           </div>
-                          <div style={{ display: 'flex', gap: 8 }}>
-                            <input
-                              type="password"
-                              placeholder="GitHub Token (gist scope)"
-                              value={settings.githubToken}
-                              onChange={(e) =>
-                                setSettings((s) => ({ ...s, githubToken: e.target.value }))
-                              }
-                              style={{ flex: 1, padding: '8px 10px', borderRadius: 8, border: '1px solid var(--md-sys-color-outline)', background: 'var(--md-sys-color-background)', color: 'var(--md-sys-color-on-surface)' }}
-                            />
-                            <button className="btn btn-tonal" onClick={handleSyncToGist}>
-                              Sync Gist
-                            </button>
-                          </div>
-                          {gistStatus && (
+                          {!firebaseConfigured() ? (
+                            <p style={{ margin: 0, fontSize: '0.84rem', color: 'var(--md-sys-color-on-surface-variant)' }}>
+                              Firebase is not configured yet. Add your <code>VITE_FIREBASE_*</code> keys to <code>.env.local</code> to enable Google Sign-In &amp; Firestore cloud sync.
+                            </p>
+                          ) : authUser ? (
+                            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+                              <span style={{ fontSize: '0.86rem', fontWeight: 600 }}>
+                                {authUser.displayName ?? authUser.email}
+                              </span>
+                              <button className="btn btn-tonal" onClick={handleCloudPush}>Push to Cloud</button>
+                              <button className="btn" onClick={() => void handleCloudPull(false)}>Pull from Cloud</button>
+                              <button className="btn" onClick={() => void handleImportInitialMistakes()}>Import 72 Mistakes</button>
+                              <button className="btn" onClick={() => void handleSignOut()}>Sign Out</button>
+                            </div>
+                          ) : (
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                                <input
+                                  type="email"
+                                  placeholder="Email"
+                                  value={authEmail}
+                                  onChange={(e) => setAuthEmail(e.target.value)}
+                                  style={{ flex: 1, minWidth: 160, padding: '8px 12px', borderRadius: 999, border: '1px solid var(--md-sys-color-outline)', background: 'var(--md-sys-color-background)', color: 'var(--md-sys-color-on-surface)' }}
+                                />
+                                <input
+                                  type="password"
+                                  placeholder="Password"
+                                  value={authPassword}
+                                  onChange={(e) => setAuthPassword(e.target.value)}
+                                  style={{ flex: 1, minWidth: 140, padding: '8px 12px', borderRadius: 999, border: '1px solid var(--md-sys-color-outline)', background: 'var(--md-sys-color-background)', color: 'var(--md-sys-color-on-surface)' }}
+                                />
+                              </div>
+                              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                                <button className="btn btn-primary" onClick={() => void handleEmailAuth('signin')}>
+                                  Sign In
+                                </button>
+                                <button className="btn btn-tonal" onClick={() => void handleEmailAuth('signup')}>
+                                  Create Account
+                                </button>
+                                <button className="btn" onClick={() => void handleGoogleSignIn()}>
+                                  Sign in with Google
+                                </button>
+                                <button className="btn" onClick={() => void handleImportInitialMistakes()}>
+                                  Seed 72 Mistakes
+                                </button>
+                              </div>
+                            </div>
+                          )}
+                          {cloudStatus && (
                             <div style={{ fontSize: '0.82rem', marginTop: 6, color: 'var(--md-sys-color-on-surface-variant)' }}>
-                              {gistStatus}
+                              {cloudStatus}
                             </div>
                           )}
                         </div>

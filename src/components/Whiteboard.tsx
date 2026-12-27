@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { MaterialIcon } from './common/MaterialIcon';
 
-type Tool = 'pen' | 'highlighter' | 'eraser' | 'line' | 'rect' | 'ellipse' | 'text' | 'select';
+type Tool = 'pen' | 'highlighter' | 'eraser' | 'line' | 'rect' | 'ellipse' | 'text';
 
 interface Stroke {
   tool: Tool;
@@ -16,7 +16,7 @@ interface Props {
   onClose: () => void;
 }
 
-const COLORS = ['#1a1a1a', '#d32f2f', '#1976d2', '#2e7d32', '#f9a825', '#7b1fa2'];
+const COLORS = ['#ef4444', '#0ea5e9', '#16a34a', '#f59e0b', '#a855f7', '#0f172a', '#ffffff'];
 const TOOLS: { id: Tool; icon: string; label: string }[] = [
   { id: 'pen', icon: 'edit', label: 'Pen' },
   { id: 'highlighter', icon: 'border_color', label: 'Highlighter' },
@@ -28,57 +28,66 @@ const TOOLS: { id: Tool; icon: string; label: string }[] = [
 ];
 
 /**
- * Transparent overlay whiteboard — draw math working, text, lines and
- * shapes on top of any quiz question (WayScriber-style).
+ * Full-screen transparent overlay whiteboard — draw math working directly
+ * over the question with zero background dimming so the prompt stays clear.
  */
 export function Whiteboard({ open, onClose }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const wrapRef = useRef<HTMLDivElement>(null);
   const [tool, setTool] = useState<Tool>('pen');
   const [color, setColor] = useState(COLORS[0]);
   const [size, setSize] = useState(3);
   const [strokes, setStrokes] = useState<Stroke[]>([]);
-  const [undoCount, setUndoCount] = useState(0);
   const drawing = useRef<Stroke | null>(null);
-  const textInput = useRef<{ x: number; y: number } | null>(null);
+  const textPosRef = useRef<{ x: number; y: number } | null>(null);
   const [textDraft, setTextDraft] = useState('');
   const [showTextInput, setShowTextInput] = useState(false);
+  const [toolbarCollapsed, setToolbarCollapsed] = useState(false);
 
-  const redraw = useCallback(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const drawSingleStroke = useCallback((ctx: CanvasRenderingContext2D, s: Stroke) => {
+    if (!s || !s.points || s.points.length === 0) return;
+    if (s.tool === 'text') {
+      if (!s.text) return;
+      ctx.save();
+      ctx.font = `600 ${Math.max(16, s.size * 5)}px 'Plus Jakarta Sans', system-ui, sans-serif`;
+      ctx.fillStyle = s.color;
+      ctx.fillText(s.text, s.points[0].x, s.points[0].y);
+      ctx.restore();
+      return;
+    }
+
+    ctx.save();
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    for (const s of strokes) {
-      if (s.tool === 'text' && s.text) {
-        ctx.font = `${Math.max(16, s.size * 6)}px 'Plus Jakarta Sans', sans-serif`;
-        ctx.fillStyle = s.color;
-        ctx.fillText(s.text, s.points[0].x, s.points[0].y);
-        continue;
-      }
-      if (s.points.length === 0) continue;
-      ctx.strokeStyle = s.tool === 'highlighter' ? s.color + '66' : s.tool === 'eraser' ? '#ffffff' : s.color;
-      ctx.fillStyle = ctx.strokeStyle;
-      ctx.lineWidth = s.tool === 'highlighter' ? s.size * 4 : s.size;
-      ctx.globalCompositeOperation = s.tool === 'eraser' ? 'destination-out' : 'source-over';
-      ctx.beginPath();
-      if (s.tool === 'line' || s.tool === 'rect' || s.tool === 'ellipse') {
-        const a = s.points[0];
-        const b = s.points[s.points.length - 1];
-        if (s.tool === 'line') {
-          ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
-        } else if (s.tool === 'rect') {
-          ctx.rect(Math.min(a.x, b.x), Math.min(a.y, b.y), Math.abs(b.x - a.x), Math.abs(b.y - a.y));
-        } else {
-          ctx.ellipse((a.x + b.x) / 2, (a.y + b.y) / 2, Math.abs(b.x - a.x) / 2, Math.abs(b.y - a.y) / 2, 0, 0, Math.PI * 2);
-        }
-        ctx.stroke();
+    ctx.strokeStyle = s.tool === 'highlighter' ? `${s.color}55` : s.tool === 'eraser' ? '#000000' : s.color;
+    ctx.lineWidth = s.tool === 'highlighter' ? s.size * 5 : s.tool === 'eraser' ? s.size * 6 : s.size;
+    ctx.globalCompositeOperation = s.tool === 'eraser' ? 'destination-out' : 'source-over';
+    ctx.beginPath();
+
+    if (s.tool === 'line' || s.tool === 'rect' || s.tool === 'ellipse') {
+      const a = s.points[0];
+      const b = s.points[s.points.length - 1];
+      if (s.tool === 'line') {
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+      } else if (s.tool === 'rect') {
+        ctx.rect(Math.min(a.x, b.x), Math.min(a.y, b.y), Math.abs(b.x - a.x), Math.abs(b.y - a.y));
       } else {
-        ctx.moveTo(s.points[0].x, s.points[0].y);
-        if (s.points.length === 1) ctx.lineTo(s.points[0].x + 0.1, s.points[0].y);
+        ctx.ellipse(
+          (a.x + b.x) / 2,
+          (a.y + b.y) / 2,
+          Math.max(0.5, Math.abs(b.x - a.x) / 2),
+          Math.max(0.5, Math.abs(b.y - a.y) / 2),
+          0,
+          0,
+          Math.PI * 2
+        );
+      }
+      ctx.stroke();
+    } else {
+      ctx.moveTo(s.points[0].x, s.points[0].y);
+      if (s.points.length === 1) {
+        ctx.lineTo(s.points[0].x + 0.1, s.points[0].y);
+      } else {
         for (let i = 1; i < s.points.length; i++) {
           const p = s.points[i];
           const prev = s.points[i - 1];
@@ -86,215 +95,371 @@ export function Whiteboard({ open, onClose }: Props) {
         }
         const last = s.points[s.points.length - 1];
         ctx.lineTo(last.x, last.y);
-        ctx.stroke();
       }
-      ctx.globalCompositeOperation = 'source-over';
+      ctx.stroke();
     }
-  }, [strokes]);
+    ctx.restore();
+  }, []);
 
-  // Resize canvas to wrapper and redraw.
-  useEffect(() => {
-    const wrap = wrapRef.current;
+  const redraw = useCallback((preview?: Stroke | null) => {
     const canvas = canvasRef.current;
-    if (!wrap || !canvas) return;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (const s of strokes) {
+      drawSingleStroke(ctx, s);
+    }
+    if (preview) {
+      drawSingleStroke(ctx, preview);
+    }
+  }, [strokes, drawSingleStroke]);
+
+  // Fit canvas to full viewport whenever opened or resized.
+  useEffect(() => {
+    if (!open) return;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
     const fit = () => {
-      const r = wrap.getBoundingClientRect();
-      canvas.width = Math.max(1, Math.floor(r.width));
-      canvas.height = Math.max(1, Math.floor(r.height));
-      redraw();
+      canvas.width = Math.max(1, window.innerWidth);
+      canvas.height = Math.max(1, window.innerHeight);
+      redraw(drawing.current);
     };
     fit();
-    const ro = new ResizeObserver(fit);
-    ro.observe(wrap);
-    return () => ro.disconnect();
-  }, [redraw]);
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, [open, redraw]);
 
-  useEffect(() => { redraw(); }, [redraw, undoCount]);
+  useEffect(() => {
+    if (open) redraw();
+  }, [open, strokes, redraw]);
 
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === 'z') {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
         e.preventDefault();
         setStrokes((prev) => prev.slice(0, -1));
       } else if (e.key === 'Escape') {
-        onClose();
+        if (showTextInput) {
+          setShowTextInput(false);
+          textPosRef.current = null;
+        } else {
+          onClose();
+        }
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
+  }, [open, showTextInput, onClose]);
 
   if (!open) return null;
 
-  const pos = (e: React.PointerEvent) => {
-    const r = canvasRef.current!.getBoundingClientRect();
+  const getPos = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return { x: e.clientX, y: e.clientY };
+    const r = canvas.getBoundingClientRect();
     return { x: e.clientX - r.left, y: e.clientY - r.top };
   };
 
-  const onPointerDown = (e: React.PointerEvent) => {
+  const onPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (tool === 'text') {
-      textInput.current = pos(e);
+      textPosRef.current = getPos(e);
       setTextDraft('');
       setShowTextInput(true);
       return;
     }
-    (e.target as HTMLElement).setPointerCapture(e.pointerId);
-    drawing.current = {
-      tool, color, size,
-      points: [pos(e)],
-    };
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch { /* ignore unsupported pointer capture */ }
+    const startPt = getPos(e);
+    drawing.current = { tool, color, size, points: [startPt] };
+    redraw(drawing.current);
   };
 
-  const onPointerMove = (e: React.PointerEvent) => {
+  const onPointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (!drawing.current) return;
-    const p = pos(e);
-    if (drawing.current.tool === 'pen' || drawing.current.tool === 'highlighter' || drawing.current.tool === 'eraser') {
+    const p = getPos(e);
+    if (drawing.current.tool === 'line' || drawing.current.tool === 'rect' || drawing.current.tool === 'ellipse') {
+      drawing.current.points = [drawing.current.points[0], p];
+      redraw(drawing.current);
+    } else {
       drawing.current.points.push(p);
-      // Live preview: draw incrementally on canvas.
       const canvas = canvasRef.current;
       const ctx = canvas?.getContext('2d');
-      if (ctx && drawing.current.points.length > 1) {
+      if (ctx && drawing.current.points.length >= 2) {
         const pts = drawing.current.points;
         const prev = pts[pts.length - 2];
-        ctx.strokeStyle = drawing.current.tool === 'highlighter' ? drawing.current.color + '66' : drawing.current.tool === 'eraser' ? '#fff' : drawing.current.color;
-        ctx.lineWidth = drawing.current.tool === 'highlighter' ? drawing.current.size * 4 : drawing.current.size;
+        ctx.save();
         ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle =
+          drawing.current.tool === 'highlighter'
+            ? `${drawing.current.color}55`
+            : drawing.current.tool === 'eraser'
+              ? '#000000'
+              : drawing.current.color;
+        ctx.lineWidth =
+          drawing.current.tool === 'highlighter'
+            ? drawing.current.size * 5
+            : drawing.current.tool === 'eraser'
+              ? drawing.current.size * 6
+              : drawing.current.size;
         ctx.globalCompositeOperation = drawing.current.tool === 'eraser' ? 'destination-out' : 'source-over';
         ctx.beginPath();
         ctx.moveTo(prev.x, prev.y);
         ctx.lineTo(p.x, p.y);
         ctx.stroke();
-        ctx.globalCompositeOperation = 'source-over';
-      }
-    } else {
-      drawing.current.points = [drawing.current.points[0], p];
-      // Redraw all + preview
-      setStrokes((prev) => [...prev]);
-      redraw();
-      // draw current preview
-      const canvas = canvasRef.current;
-      const ctx = canvas?.getContext('2d');
-      const s = drawing.current;
-      if (ctx && s.points.length === 2) {
-        const [a, b] = s.points;
-        ctx.strokeStyle = s.color;
-        ctx.lineWidth = s.size;
-        ctx.beginPath();
-        if (s.tool === 'line') { ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); }
-        else if (s.tool === 'rect') ctx.rect(Math.min(a.x,b.x), Math.min(a.y,b.y), Math.abs(b.x-a.x), Math.abs(b.y-a.y));
-        else ctx.ellipse((a.x+b.x)/2,(a.y+b.y)/2,Math.abs(b.x-a.x)/2,Math.abs(b.y-a.y)/2,0,0,Math.PI*2);
-        ctx.stroke();
+        ctx.restore();
       }
     }
   };
 
-  const onPointerUp = () => {
-    if (drawing.current) {
-      if (drawing.current.points.length > 0) {
-        setStrokes((prev) => [...prev, drawing.current!]);
-      }
-      drawing.current = null;
-      redraw();
+  const finishStroke = () => {
+    const active = drawing.current;
+    drawing.current = null;
+    if (active && active.points.length > 0) {
+      setStrokes((prev) => [...prev, active]);
     }
   };
 
   const commitText = () => {
-    if (textInput.current && textDraft.trim()) {
-      setStrokes((prev) => [...prev, { tool: 'text', color, size, points: [textInput.current!], text: textDraft.trim() }]);
+    const pt = textPosRef.current;
+    const trimmed = textDraft.trim();
+    if (pt && trimmed) {
+      setStrokes((prev) => [...prev, { tool: 'text', color, size, points: [pt], text: trimmed }]);
     }
     setShowTextInput(false);
-    textInput.current = null;
+    textPosRef.current = null;
     setTextDraft('');
   };
 
   return (
     <div
       style={{
-        position: 'fixed', inset: 0, zIndex: 80,
-        background: 'rgba(10, 15, 18, 0.55)',
-        display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16,
+        position: 'fixed',
+        inset: 0,
+        width: '100vw',
+        height: '100vh',
+        zIndex: 1200,
+        background: 'transparent',
+        pointerEvents: 'auto',
       }}
-      onClick={onClose}
     >
+      {/* Full-viewport transparent drawing surface */}
+      <canvas
+        ref={canvasRef}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={finishStroke}
+        onPointerCancel={finishStroke}
+        style={{
+          position: 'fixed',
+          inset: 0,
+          width: '100vw',
+          height: '100vh',
+          background: 'transparent',
+          touchAction: 'none',
+          cursor: tool === 'text' ? 'text' : tool === 'eraser' ? 'cell' : 'crosshair',
+        }}
+      />
+
+      {/* Inline text box */}
+      {showTextInput && textPosRef.current && (
+        <input
+          autoFocus
+          value={textDraft}
+          onChange={(e) => setTextDraft(e.target.value)}
+          onBlur={commitText}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') commitText();
+            if (e.key === 'Escape') {
+              setShowTextInput(false);
+              textPosRef.current = null;
+            }
+          }}
+          placeholder="Type note…"
+          style={{
+            position: 'fixed',
+            left: Math.min(textPosRef.current.x, window.innerWidth - 200),
+            top: Math.max(68, textPosRef.current.y - 20),
+            fontSize: 16,
+            padding: '6px 12px',
+            borderRadius: 999,
+            border: '2px solid var(--md-sys-color-primary, #0f766e)',
+            background: 'var(--md-sys-color-surface, rgba(255,255,255,0.92))',
+            color: 'var(--md-sys-color-on-surface, #0f172a)',
+            zIndex: 1220,
+            minWidth: 160,
+            boxShadow: '0 8px 24px rgba(0,0,0,0.18)',
+          }}
+        />
+      )}
+
+      {/* Floating M3 Expressive pill toolbar */}
       <div
-        className="card"
-        style={{ width: '100%', maxWidth: 900, height: '85vh', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}
-        onClick={(e) => e.stopPropagation()}
+        style={{
+          position: 'fixed',
+          top: 12,
+          left: '50%',
+          transform: 'translateX(-50%)',
+          zIndex: 1210,
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 6,
+          maxWidth: 'calc(100vw - 24px)',
+          padding: toolbarCollapsed ? '6px 10px' : '8px 12px',
+          borderRadius: 999,
+          background: 'rgba(15, 23, 42, 0.78)',
+          backdropFilter: 'blur(12px)',
+          WebkitBackdropFilter: 'blur(12px)',
+          border: '1px solid rgba(255, 255, 255, 0.16)',
+          boxShadow: '0 10px 30px rgba(0, 0, 0, 0.28)',
+          color: '#f8fafc',
+        }}
       >
-        {/* Toolbar */}
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', padding: '10px 12px', borderBottom: '1px solid var(--md-sys-color-outline-variant)' }}>
-          {TOOLS.map((t) => (
+        <button
+          type="button"
+          onClick={() => setToolbarCollapsed((v) => !v)}
+          title={toolbarCollapsed ? 'Show tools' : 'Hide tools'}
+          style={{
+            border: 'none',
+            borderRadius: 999,
+            width: 34,
+            height: 34,
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            background: 'rgba(255,255,255,0.12)',
+            color: '#fff',
+            cursor: 'pointer',
+          }}
+        >
+          <MaterialIcon name={toolbarCollapsed ? 'draw' : 'expand_less'} size={18} />
+        </button>
+
+        {!toolbarCollapsed && (
+          <>
+            {TOOLS.map((t) => {
+              const active = tool === t.id;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setTool(t.id)}
+                  title={t.label}
+                  style={{
+                    border: 'none',
+                    borderRadius: 999,
+                    width: 34,
+                    height: 34,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    background: active ? 'var(--md-sys-color-primary, #14b8a6)' : 'transparent',
+                    color: '#fff',
+                    cursor: 'pointer',
+                    transition: 'transform 0.12s, background 0.15s',
+                  }}
+                >
+                  <MaterialIcon name={t.icon} size={18} />
+                </button>
+              );
+            })}
+
+            <span style={{ width: 1, height: 22, background: 'rgba(255,255,255,0.2)', margin: '0 2px' }} />
+
+            {COLORS.map((c) => (
+              <button
+                key={c}
+                type="button"
+                onClick={() => setColor(c)}
+                title={`Color ${c}`}
+                style={{
+                  width: 20,
+                  height: 20,
+                  borderRadius: '50%',
+                  background: c,
+                  border: color === c ? '2.5px solid #fff' : '1px solid rgba(255,255,255,0.35)',
+                  transform: color === c ? 'scale(1.15)' : 'scale(1)',
+                  cursor: 'pointer',
+                }}
+              />
+            ))}
+
+            <input
+              type="range"
+              min={1}
+              max={10}
+              value={size}
+              onChange={(e) => setSize(Number(e.target.value))}
+              title="Brush size"
+              style={{ width: 64, accentColor: '#14b8a6' }}
+            />
+
             <button
-              key={t.id}
-              className={`btn ${tool === t.id ? 'btn-primary' : 'btn-ghost'}`}
-              style={{ padding: '6px 8px', minWidth: 38 }}
-              onClick={() => setTool(t.id)}
-              title={t.label}
-              data-tip={t.label}
-            >
-              <MaterialIcon name={t.icon} size={17} />
-            </button>
-          ))}
-          <span style={{ width: 1, height: 24, background: 'var(--md-sys-color-outline-variant)' }} />
-          {COLORS.map((c) => (
-            <button
-              key={c}
-              onClick={() => setColor(c)}
+              type="button"
+              onClick={() => setStrokes((p) => p.slice(0, -1))}
+              title="Undo (Ctrl+Z)"
               style={{
-                width: 22, height: 22, borderRadius: '50%', background: c,
-                border: color === c ? '2px solid var(--md-sys-color-primary)' : '1px solid var(--md-sys-color-outline)',
+                border: 'none',
+                borderRadius: 999,
+                width: 34,
+                height: 34,
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                background: 'rgba(255,255,255,0.1)',
+                color: '#fff',
                 cursor: 'pointer',
               }}
-            />
-          ))}
-          <input
-            type="range" min={1} max={12} value={size}
-            onChange={(e) => setSize(Number(e.target.value))}
-            style={{ width: 80 }}
-            title="Thickness"
-          />
-          <span style={{ flex: 1 }} />
-          <button className="btn btn-ghost" onClick={() => setStrokes((p) => p.slice(0, -1))} data-tip="Undo (Ctrl+Z)">
-            <MaterialIcon name="undo" size={17} />
-          </button>
-          <button className="btn btn-ghost" onClick={() => setStrokes([])} data-tip="Clear all">
-            <MaterialIcon name="delete_sweep" size={17} />
-          </button>
-          <button className="btn btn-primary" onClick={onClose}>
-            <MaterialIcon name="check" size={16} /> Done
-          </button>
-        </div>
+            >
+              <MaterialIcon name="undo" size={17} />
+            </button>
 
-        {/* Canvas */}
-        <div ref={wrapRef} style={{ position: 'relative', flex: 1, background: 'transparent' }}>
-          <canvas
-            ref={canvasRef}
-            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', touchAction: 'none', cursor: tool === 'text' ? 'text' : 'crosshair' }}
-            onPointerDown={onPointerDown}
-            onPointerMove={onPointerMove}
-            onPointerUp={onPointerUp}
-            onPointerLeave={onPointerUp}
-          />
-          {showTextInput && textInput.current && (
-            <input
-              autoFocus
-              value={textDraft}
-              onChange={(e) => setTextDraft(e.target.value)}
-              onBlur={commitText}
-              onKeyDown={(e) => { if (e.key === 'Enter') commitText(); if (e.key === 'Escape') setShowTextInput(false); }}
-              placeholder="Type math text…"
+            <button
+              type="button"
+              onClick={() => setStrokes([])}
+              title="Clear canvas"
               style={{
-                position: 'absolute',
-                left: textInput.current.x, top: textInput.current.y - 24,
-                fontSize: 18, padding: '4px 8px', borderRadius: 8,
-                border: '1.5px solid var(--md-sys-color-primary)',
-                background: 'var(--md-sys-color-surface)', color: 'var(--md-sys-color-on-surface)',
-                zIndex: 5, minWidth: 160,
+                border: 'none',
+                borderRadius: 999,
+                width: 34,
+                height: 34,
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                background: 'rgba(239,68,68,0.22)',
+                color: '#fca5a5',
+                cursor: 'pointer',
               }}
-            />
-          )}
-        </div>
+            >
+              <MaterialIcon name="delete_sweep" size={17} />
+            </button>
+          </>
+        )}
+
+        <button
+          type="button"
+          onClick={onClose}
+          style={{
+            border: 'none',
+            borderRadius: 999,
+            padding: '7px 16px',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 6,
+            background: '#14b8a6',
+            color: '#042f2e',
+            fontWeight: 700,
+            fontSize: 13,
+            cursor: 'pointer',
+          }}
+        >
+          <MaterialIcon name="close" size={16} /> Done
+        </button>
       </div>
     </div>
   );

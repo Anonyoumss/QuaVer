@@ -7,6 +7,14 @@ import { getQuestionHint, callAi, generateMistakeStory } from '../utils/ai';
 import { ProgressRing } from './ProgressRing';
 import { MaterialIcon } from './common/MaterialIcon';
 import { MathText } from './MathText';
+import { ComparisonTable } from './ComparisonTable';
+import {
+  launchConfetti,
+  playCorrectSound,
+  playGoalCompleteFanfare,
+  playIncorrectSound,
+  recordMilestoneAnswer,
+} from '../utils/feedback';
 import { Whiteboard } from './Whiteboard';
 import { ExplanationPanel } from './ExplanationPanel';
 
@@ -275,7 +283,12 @@ export function QuizRunner({
 
   function handleSelect(label: string) {
     if (submittedAttempt || isPaused || !currentQ) return;
-    setAnswers((prev) => ({ ...prev, [currentQ.id]: label }));
+    const norm = label.toLowerCase();
+    const isFirstPick = answers[currentQ.id] === undefined;
+    if (norm === currentQ.correctLabel.toLowerCase()) playCorrectSound();
+    else playIncorrectSound();
+    if (isFirstPick) recordMilestoneAnswer();
+    setAnswers((prev) => ({ ...prev, [currentQ.id]: norm }));
   }
 
   function handleSaveAndPause() {
@@ -292,10 +305,12 @@ export function QuizRunner({
   function handleSubmit() {
     let correct = 0;
     for (const q of session.questions) {
-      if (answers[q.id] === q.correctLabel) {
+      if ((answers[q.id] ?? '').toLowerCase() === q.correctLabel.toLowerCase()) {
         correct++;
       }
     }
+    playGoalCompleteFanfare();
+    launchConfetti();
     const accuracy =
       session.questions.length > 0
         ? Math.round((correct / session.questions.length) * 100)
@@ -706,7 +721,15 @@ export function QuizRunner({
             className="q-prompt"
             style={{ fontSize: '1.08rem', fontWeight: 500, marginBottom: 16 }}
           >
+            {currentQ.type === 'comparison' && currentQ.comparisonValue1 && currentQ.comparisonValue2 ? (
+            <ComparisonTable
+              stem={currentQ.comparisonStem}
+              value1={currentQ.comparisonValue1}
+              value2={currentQ.comparisonValue2}
+            />
+          ) : (
             <MathText text={currentQ.promptHtml || currentQ.promptText} />
+          )}
           </div>
 
           {currentQ.imageUrl && (

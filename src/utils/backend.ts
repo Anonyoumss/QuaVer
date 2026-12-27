@@ -1,81 +1,247 @@
+import { initializeApp, getApps, type FirebaseApp } from 'firebase/app';
+import { getAnalytics, isSupported as isAnalyticsSupported } from 'firebase/analytics';
+import {
+  createUserWithEmailAndPassword,
+  getAuth,
+  GoogleAuthProvider,
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  signOut,
+  type Auth,
+  type User,
+} from 'firebase/auth';
+import {
+  doc,
+  getDoc,
+  getFirestore,
+  setDoc,
+  type Firestore,
+} from 'firebase/firestore';
 import type {
   AppSettings,
+  FsrsCard,
   MistakeRecord,
   QuizAttempt,
   StudyPlan,
   UserProfile,
 } from '../types/gat';
 
-/** Backend sync + anonymous analytics.
+/** Firebase Auth (Google Sign-In + Email/Password) + Analytics + Cloud Firestore sync.
  *
- *  Works with Supabase (or any PostgREST-compatible API). Configure once via
- *  .env (VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY) or in Settings.
- *  The anon key is safe to expose — Row Level Security in schema.sql restricts
- *  every row to the anonymous device_id generated on first launch.
- *
- *  All functions are fire-and-forget: the app stays 100% functional offline,
- *  and queued events flush on the next online session. */
+ *  Default web config points to the user's QuaVer Firebase project (`quaver-4ff58`).
+ *  Environment variables (`VITE_FIREBASE_*`) override these defaults if provided. */
 
-export interface BackendConfig {
-  url: string;
-  anonKey: string;
+const firebaseConfig = {
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || 'AIzaSyDe8jgucIAugcah8AD-mQSRNmYKlhdOCsY',
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || 'quaver-4ff58.firebaseapp.com',
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || 'quaver-4ff58',
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || 'quaver-4ff58.firebasestorage.app',
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || '864352962354',
+  appId: import.meta.env.VITE_FIREBASE_APP_ID || '1:864352962354:web:d9ca6d8825cf8efafc392b',
+  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID || 'G-YFVV30QTBR',
+};
+
+let appInstance: FirebaseApp | null = null;
+let authInstance: Auth | null = null;
+let dbInstance: Firestore | null = null;
+let analyticsInitStarted = false;
+
+export function firebaseConfigured(): boolean {
+  return Boolean(firebaseConfig.apiKey && firebaseConfig.projectId && firebaseConfig.appId);
 }
 
-const ENV_URL = import.meta.env.VITE_SUPABASE_URL ?? '';
-const ENV_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY ?? '';
-
-export function backendConfig(settings?: AppSettings): BackendConfig | null {
-  const url = (settings?.supabaseUrl ?? ENV_URL).trim().replace(/\/+$/, '');
-  const anonKey = (settings?.supabaseAnonKey ?? ENV_KEY).trim();
-  if (!url || !anonKey) return null;
-  return { url, anonKey };
+export function backendEnabled(_settings?: AppSettings): boolean {
+  return firebaseConfigured();
 }
 
-export function backendEnabled(settings?: AppSettings): boolean {
-  return backendConfig(settings) !== null;
-}
-
-/* ---------------- device id ---------------- */
-
-const LS_DEVICE = 'quaver_device_uid_v1';
-
-export function deviceUid(): string {
-  if (typeof window === 'undefined') return 'ssr';
-  let id = localStorage.getItem(LS_DEVICE);
-  if (!id) {
-    id = crypto.randomUUID();
-    localStorage.setItem(LS_DEVICE, id);
+function getFirebase(): { app: FirebaseApp; auth: Auth; db: Firestore } | null {
+  if (!firebaseConfigured()) return null;
+  if (!appInstance) {
+    appInstance = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+    authInstance = getAuth(appInstance);
+    dbInstance = getFirestore(appInstance);
   }
-  return id;
+  if (!analyticsInitStarted && typeof window !== 'undefined') {
+    analyticsInitStarted = true;
+    void isAnalyticsSupported()
+      .then((ok) => {
+        if (ok && appInstance) getAnalytics(appInstance);
+      })
+      .catch(() => {});
+  }
+  return { app: appInstance, auth: authInstance!, db: dbInstance! };
 }
 
-/* ---------------- low-level REST ---------------- */
+export interface AuthUserInfo {
+  uid: string;
+  email: string | null;
+  displayName: string | null;
+  photoURL: string | null;
+}
 
-async function rest<T = unknown>(
-  cfg: BackendConfig,
-  path: string,
-  init?: RequestInit
-): Promise<T | null> {
+function toUserInfo(u: User | null): AuthUserInfo | null {
+  if (!u) return null;
+  return {
+    uid: u.uid,
+    email: u.email,
+    displayName: u.displayName,
+    photoURL: u.photoURL,
+  };
+}
+
+export function subscribeAuth(cb: (user: AuthUserInfo | null) => void): () => void {
+  const fb = getFirebase();
+  if (!fb) {
+    cb(null);
+    return () => {};
+  }
+  return onAuthStateChanged(fb.auth, (u) => cb(toUserInfo(u)));
+}
+
+export async function signInWithGoogle(): Promise<AuthUserInfo> {
+  const fb = getFirebase();
+  if (!fb) {
+    throw new Error('Firebase is not configured.');
+  }
+  const provider = new GoogleAuthProvider();
+  const res = await signInWithPopup(fb.auth, provider);
+  return toUserInfo(res.user)!;
+}
+
+export async function signInWithEmail(email: string, password: string): Promise<AuthUserInfo> {
+  const fb = getFirebase();
+  if (!fb) {
+    throw new Error('Firebase is not configured.');
+  }
+  const res = await signInWithEmailAndPassword(fb.auth, email.trim(), password);
+  return toUserInfo(res.user)!;
+}
+
+export async function signUpWithEmail(email: string, password: string): Promise<AuthUserInfo> {
+  const fb = getFirebase();
+  if (!fb) {
+    throw new Error('Firebase is not configured.');
+  }
+  const res = await createUserWithEmailAndPassword(fb.auth, email.trim(), password);
+  return toUserInfo(res.user)!;
+}
+
+export async function signOutUser(): Promise<void> {
+  const fb = getFirebase();
+  if (!fb) return;
+  await signOut(fb.auth);
+}
+
+export function currentUserUid(): string | null {
+  const fb = getFirebase();
+  return fb?.auth.currentUser?.uid ?? null;
+}
+
+/* ---------------- Firestore per-user sync ---------------- */
+
+function userDocRef(uid: string) {
+  const fb = getFirebase();
+  if (!fb) return null;
+  return doc(fb.db, 'quaver_users', uid);
+}
+
+export interface RemoteSnapshot {
+  attempts: QuizAttempt[];
+  mistakes: Record<string, MistakeRecord>;
+  plan: StudyPlan | null;
+  profile: UserProfile | null;
+  fsrsCards?: Record<string, FsrsCard>;
+  updatedAt?: string;
+}
+
+export async function pushAll(snapshot: RemoteSnapshot): Promise<boolean> {
+  const uid = currentUserUid();
+  if (!uid) return false;
+  const ref = userDocRef(uid);
+  if (!ref) return false;
+  await setDoc(
+    ref,
+    {
+      ...snapshot,
+      updatedAt: new Date().toISOString(),
+    },
+    { merge: true }
+  );
+  return true;
+}
+
+export async function pullAll(_settings?: AppSettings): Promise<RemoteSnapshot | null> {
+  const uid = currentUserUid();
+  if (!uid) return null;
+  const ref = userDocRef(uid);
+  if (!ref) return null;
   try {
-    const res = await fetch(`${cfg.url}/rest/v1/${path}`, {
-      ...init,
-      headers: {
-        apikey: cfg.anonKey,
-        Authorization: `Bearer ${cfg.anonKey}`,
-        'Content-Type': 'application/json',
-        Prefer: 'return=minimal',
-        ...(init?.headers ?? {}),
-      },
-    });
-    if (!res.ok) return null;
-    const text = await res.text();
-    return (text ? JSON.parse(text) : null) as T;
+    const snap = await getDoc(ref);
+    if (!snap.exists()) return null;
+    const data = snap.data() as Partial<RemoteSnapshot>;
+    return {
+      attempts: Array.isArray(data.attempts) ? data.attempts : [],
+      mistakes: data.mistakes && typeof data.mistakes === 'object' ? data.mistakes : {},
+      plan: data.plan ?? null,
+      profile: data.profile ?? null,
+      fsrsCards: data.fsrsCards ?? {},
+      updatedAt: data.updatedAt,
+    };
   } catch {
     return null;
   }
 }
 
-/* ---------------- analytics events ---------------- */
+export function syncAttempt(_settings: AppSettings, attempt: QuizAttempt): void {
+  const uid = currentUserUid();
+  if (!uid) return;
+  const fb = getFirebase();
+  if (!fb) return;
+  void setDoc(
+    doc(fb.db, 'quaver_users', uid, 'attempts', attempt.id),
+    { ...attempt, syncedAt: new Date().toISOString() },
+    { merge: true }
+  ).catch(() => {});
+}
+
+export function syncMistakes(_settings: AppSettings, mistakes: Record<string, MistakeRecord>): void {
+  const uid = currentUserUid();
+  if (!uid) return;
+  const ref = userDocRef(uid);
+  if (!ref) return;
+  void setDoc(
+    ref,
+    { mistakes, updatedAt: new Date().toISOString() },
+    { merge: true }
+  ).catch(() => {});
+}
+
+export function syncPlan(_settings: AppSettings, plan: StudyPlan | null): void {
+  const uid = currentUserUid();
+  if (!uid || !plan) return;
+  const ref = userDocRef(uid);
+  if (!ref) return;
+  void setDoc(
+    ref,
+    { plan, updatedAt: new Date().toISOString() },
+    { merge: true }
+  ).catch(() => {});
+}
+
+export function syncProfile(_settings: AppSettings, profile: UserProfile | null): void {
+  const uid = currentUserUid();
+  if (!uid || !profile) return;
+  const ref = userDocRef(uid);
+  if (!ref) return;
+  void setDoc(
+    ref,
+    { profile, updatedAt: new Date().toISOString() },
+    { merge: true }
+  ).catch(() => {});
+}
+
+/* ---------------- analytics no-op hook ---------------- */
 
 export type AnalyticsEvent =
   | 'app_open'
@@ -88,145 +254,10 @@ export type AnalyticsEvent =
   | 'export'
   | 'import';
 
-const LS_QUEUE = 'quaver_event_queue_v1';
-
-function queueEvent(e: Record<string, unknown>): void {
-  try {
-    const q = JSON.parse(localStorage.getItem(LS_QUEUE) ?? '[]') as unknown[];
-    q.push(e);
-    localStorage.setItem(LS_QUEUE, JSON.stringify(q.slice(-500)));
-  } catch { /* ignore */ }
-}
-
-/** Track an anonymous event. Safe to call anywhere; never throws. */
-export function track(settings: AppSettings | undefined, type: AnalyticsEvent, props: Record<string, unknown> = {}): void {
-  const cfg = backendConfig(settings);
-  const ev = {
-    device_id: deviceUid(),
-    type,
-    props,
-    created_at: new Date().toISOString(),
-  };
-  if (!cfg) {
-    queueEvent(ev);
-    return;
-  }
-  void rest(cfg, 'events', { method: 'POST', body: JSON.stringify(ev) }).then((ok) => {
-    if (ok === null) queueEvent(ev);
-  });
-  void flushQueue(settings);
-}
-
-/** Flush queued offline events. */
-export async function flushQueue(settings?: AppSettings): Promise<void> {
-  const cfg = backendConfig(settings);
-  if (!cfg) return;
-  let q: Record<string, unknown>[] = [];
-  try {
-    q = JSON.parse(localStorage.getItem(LS_QUEUE) ?? '[]');
-  } catch {
-    return;
-  }
-  if (q.length === 0) return;
-  const ok = await rest(cfg, 'events', { method: 'POST', body: JSON.stringify(q) });
-  if (ok !== null) localStorage.removeItem(LS_QUEUE);
-}
-
-/* ---------------- cross-device sync ---------------- */
-
-interface SyncRow {
-  device_id: string;
-  [k: string]: unknown;
-}
-
-async function upsertRows(
-  cfg: BackendConfig,
-  table: string,
-  conflictKey: string,
-  rows: SyncRow[]
-): Promise<boolean> {
-  if (rows.length === 0) return true;
-  const res = await rest<null>(cfg, `${table}?on_conflict=${conflictKey}`, {
-    method: 'POST',
-    headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
-    body: JSON.stringify(rows),
-  });
-  return res !== null || true; // merge upsert returns 201; treat network fail as queued
-}
-
-export function syncAttempt(settings: AppSettings, attempt: QuizAttempt): void {
-  const cfg = backendConfig(settings);
-  if (!cfg) return;
-  void upsertRows(cfg, 'sync_attempts', 'device_id,attempt_id', [{
-    device_id: deviceUid(),
-    attempt_id: attempt.id,
-    payload: attempt,
-    completed_at: attempt.completedAt,
-  }]);
-}
-
-export function syncMistakes(settings: AppSettings, mistakes: Record<string, MistakeRecord>): void {
-  const cfg = backendConfig(settings);
-  if (!cfg) return;
-  void upsertRows(cfg, 'sync_mistakes', 'device_id,question_id',
-    Object.values(mistakes).map((m) => ({
-      device_id: deviceUid(),
-      question_id: m.questionId,
-      miss_count: m.missCount,
-      last_missed_at: m.lastMissedAt,
-      last_selected_label: m.lastSelectedLabel,
-      payload: m,
-    }))
-  );
-}
-
-export function syncPlan(settings: AppSettings, plan: StudyPlan | null): void {
-  const cfg = backendConfig(settings);
-  if (!cfg || !plan) return;
-  void upsertRows(cfg, 'sync_plan', 'device_id', [{
-    device_id: deviceUid(),
-    payload: plan,
-    updated_at: new Date().toISOString(),
-  }]);
-}
-
-export function syncProfile(settings: AppSettings, profile: UserProfile | null): void {
-  const cfg = backendConfig(settings);
-  if (!cfg || !profile) return;
-  void upsertRows(cfg, 'sync_profile', 'device_id', [{
-    device_id: deviceUid(),
-    payload: profile,
-    updated_at: new Date().toISOString(),
-  }]);
-}
-
-export interface RemoteSnapshot {
-  attempts: QuizAttempt[];
-  mistakes: Record<string, MistakeRecord>;
-  plan: StudyPlan | null;
-  profile: UserProfile | null;
-}
-
-/** Pull all rows for this device across sync tables. */
-export async function pullAll(settings?: AppSettings): Promise<RemoteSnapshot | null> {
-  const cfg = backendConfig(settings);
-  if (!cfg) return null;
-  const dev = encodeURIComponent(deviceUid());
-  const [att, mis, plan, prof] = await Promise.all([
-    rest<{ payload: QuizAttempt }[]>(cfg, `sync_attempts?device_id=eq.${dev}&select=payload&order=completed_at.desc&limit=1000`),
-    rest<{ payload: MistakeRecord }[]>(cfg, `sync_mistakes?device_id=eq.${dev}&select=payload&limit=2000`),
-    rest<{ payload: StudyPlan }[]>(cfg, `sync_plan?device_id=eq.${dev}&select=payload&order=updated_at.desc&limit=1`),
-    rest<{ payload: UserProfile }[]>(cfg, `sync_profile?device_id=eq.${dev}&select=payload&order=updated_at.desc&limit=1`),
-  ]);
-  if (!att && !mis && !plan && !prof) return null;
-  const mistakes: Record<string, MistakeRecord> = {};
-  for (const r of mis ?? []) {
-    if (r.payload?.questionId) mistakes[r.payload.questionId] = r.payload;
-  }
-  return {
-    attempts: (att ?? []).map((r) => r.payload).filter(Boolean),
-    mistakes,
-    plan: plan?.[0]?.payload ?? null,
-    profile: prof?.[0]?.payload ?? null,
-  };
+export function track(
+  _settings: AppSettings | undefined,
+  _type: AnalyticsEvent,
+  _props: Record<string, unknown> = {}
+): void {
+  // Firebase Analytics initializes automatically on first getFirebase() call.
 }

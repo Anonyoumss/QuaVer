@@ -35,8 +35,16 @@ data class Question(
     val explanationSteps: List<String> = emptyList(),
     /** Local path to a diagram image (e.g. /quant-images/xyz.png). */
     val imageUrl: String? = null,
-    /** Quant chapter key (arithmetic|algebra|geometry|data|logic). */
+    /** Quant chapter key (foundations|algebra|geometry|data_analysis|logic). */
     val topic: String? = null,
+    /** Normalized problem type tags (comparison, multiple_choice, graph_table). */
+    val problemTypes: List<String> = emptyList(),
+    /** For comparison questions: stem before Quantity A / Quantity B. */
+    val comparisonStem: String? = null,
+    val comparisonValue1: String? = null,
+    val comparisonValue2: String? = null,
+    /** Initial status imported from acedit_progress.json. */
+    val initialStatus: String? = null,
     /** Sub-topic id used by the diagnostic test. */
     val lesson: String? = null,
     val lessonTitle: String? = null,
@@ -225,10 +233,7 @@ data class AppSettings(
     val aiProvider: AiProvider = AiProvider.gemini,
     val aiModel: String = "gemini-4-hydrogen",
     val aiApiKey: String = "",
-    val githubToken: String = "",
-    val githubGistId: String = "",
-    val supabaseUrl: String = "",
-    val supabaseAnonKey: String = "",
+    val firebaseEnabled: Boolean = false,
     val timedMode: Boolean = true,
     val remindersEnabled: Boolean = false,
     val readerUnlocked: Boolean = false,

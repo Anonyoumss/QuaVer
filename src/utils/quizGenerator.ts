@@ -23,8 +23,10 @@ for (const mod of gatBank.modules) {
     allPassagesById[p.id] = p;
   }
   for (const q of mod.questions) {
-    allQuestions.push(q);
-    questionsById[q.id] = q;
+    if (!questionsById[q.id]) {
+      allQuestions.push(q);
+      questionsById[q.id] = q;
+    }
   }
 }
 
@@ -107,36 +109,67 @@ function seededShuffle<T>(arr: T[], seed: number): T[] {
 }
 
 /**
- * Official GAT Quantitative section: 22 questions in 25 minutes
- * (trial test items 75-96), mixing MCQ and quantitative comparison.
+ * Official Qiyas GAT Quantitative section: 22 questions in 25 minutes.
+ * Distribution per section:
+ *   ~40% Arithmetic / Foundations / Logic (9 Qs)
+ *   ~24% Geometry (5 Qs)
+ *   ~23% Algebra (5 Qs)
+ *   ~13% Data Analysis (3 Qs)
+ *   with 4–5 Quantitative Comparison items mixed across those topics.
  */
 export function buildPart22(partIndex: number, timed: boolean): QuizSession {
-  const mcqs = allQuestions.filter((q) => q.type === 'mcq');
-  const comps = allQuestions.filter((q) => q.type === 'comparison');
-
-  const takeSpread = (arr: Question[], count: number, offset: number): Question[] => {
+  const takeFromPool = (pool: Question[], count: number, offset: number, used: Set<string>): Question[] => {
     const out: Question[] = [];
-    for (let i = 0; i < count && arr.length > 0; i++) {
-      out.push(arr[(offset + i * 7) % arr.length]);
+    if (pool.length === 0) return out;
+    let i = 0;
+    while (out.length < count && i < pool.length * 2) {
+      const q = pool[(offset + i * 5) % pool.length];
+      i++;
+      if (used.has(q.id)) continue;
+      used.add(q.id);
+      out.push(q);
     }
     return out;
   };
 
-  // Official mix: mostly MCQ with a handful of comparison items.
-  const questions = [
-    ...takeSpread(mcqs, 18, partIndex * 18),
-    ...takeSpread(comps, 4, partIndex * 4),
-  ];
+  const used = new Set<string>();
+  const arithLogic = allQuestions.filter((q) => q.topic === 'foundations' || q.topic === 'logic');
+  const geom = allQuestions.filter((q) => q.topic === 'geometry');
+  const alg = allQuestions.filter((q) => q.topic === 'algebra');
+  const data = allQuestions.filter((q) => q.topic === 'data_analysis');
+  const comps = allQuestions.filter((q) => q.type === 'comparison');
+
+  // Seed ~4 comparisons first, then fill topic quotas to hit exact Qiyas ratios.
+  const pickedComps = takeFromPool(comps, 4, partIndex * 4, used);
+  const compCountByBucket = {
+    arithLogic: pickedComps.filter((q) => q.topic === 'foundations' || q.topic === 'logic').length,
+    geom: pickedComps.filter((q) => q.topic === 'geometry').length,
+    alg: pickedComps.filter((q) => q.topic === 'algebra').length,
+    data: pickedComps.filter((q) => q.topic === 'data_analysis').length,
+  };
+
+  const questions = seededShuffle([
+    ...pickedComps,
+    ...takeFromPool(arithLogic.filter((q) => q.type !== 'comparison'), Math.max(0, 9 - compCountByBucket.arithLogic), partIndex * 9, used),
+    ...takeFromPool(geom.filter((q) => q.type !== 'comparison'), Math.max(0, 5 - compCountByBucket.geom), partIndex * 5, used),
+    ...takeFromPool(alg.filter((q) => q.type !== 'comparison'), Math.max(0, 5 - compCountByBucket.alg), partIndex * 5, used),
+    ...takeFromPool(data.filter((q) => q.type !== 'comparison'), Math.max(0, 3 - compCountByBucket.data), partIndex * 3, used),
+  ], partIndex + 17);
+
+  // Top up to 22 if any bucket was short.
+  if (questions.length < 22) {
+    questions.push(...takeFromPool(allQuestions, 22 - questions.length, partIndex * 11, used));
+  }
 
   return {
     id: `part22-${partIndex + 1}-${Date.now()}`,
     title: `GAT Quantitative Section ${partIndex + 1}`,
-    subtitle: `22 questions · Official format · ${timed ? '25 min' : 'Untimed'}`,
+    subtitle: `22 questions · Official Qiyas split · ${timed ? '25 min' : 'Untimed'}`,
     kind: 'part22',
     partIndex: partIndex + 1,
     timed,
     secondsPerQuestion: Math.round(1500 / 22), // ~68s per question over 25 min
-    questions,
+    questions: questions.slice(0, 22),
     passagesById: allPassagesById,
   };
 }
@@ -229,8 +262,23 @@ export function buildRetakeSession(attempt: QuizAttempt, timed: boolean): QuizSe
       return buildDiagnosticQuiz('all', 5);
     case 'mistakes':
     case 'review':
+    case 'free_practice':
       return buildMistakeQuiz(Object.keys(attempt.answers ?? {}), timed, false);
   }
+}
+
+/** Build a Free Practice session from filtered questions (preserves caller order). */
+export function buildFreePracticeQuiz(questions: Question[], title = 'Free Practice'): QuizSession {
+  return {
+    id: `free-${Date.now()}`,
+    title,
+    subtitle: `${questions.length} questions · Untimed · Instant feedback`,
+    kind: 'free_practice',
+    timed: false,
+    secondsPerQuestion: 90,
+    questions,
+    passagesById: allPassagesById,
+  };
 }
 
 export function buildMistakeQuiz(

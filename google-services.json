@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "864352962354",
+    "project_id": "quaver-4ff58",
+    "storage_bucket": "quaver-4ff58.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:864352962354:android:793a09ec57a22d91fc392b",
+        "android_client_info": {
+          "package_name": "com.anonyoumss.quaver"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "864352962354-5v1h3o8fghkrgs3mp3vhfriqc7f8qubt.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB5Zitsu8hnshuek2Tk1Cq3IAC9KZki9Jk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "864352962354-5v1h3o8fghkrgs3mp3vhfriqc7f8qubt.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,290 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model — QuaVer (Firebase project: quaver-4ff58)
+// ===============================================================
+//
+// Collection: quaver_users
+// Document ID: {uid} (must match authenticated user's Firebase Auth UID)
+// Fields (all optional on write to support setDoc(..., { merge: true })):
+//   - attempts: list (optional, max 500 items) - synced QuizAttempt history
+//   - mistakes: map (optional, max 5000 keys) - questionId -> MistakeRecord map
+//   - plan: map | null (optional) - StudyPlan object:
+//       - examDate: string (required, 1..32 chars)
+//       - startDate: string (optional, 1..32 chars)
+//       - dailyHours: number (required, > 0 and <= 24)
+//       - createdAt: string (required, ISO 8601 date string, 19..40 chars)
+//       - generatedBy: string (optional, 'spaced' | 'ai')
+//       - tasks: list (required, max 1000 items)
+//   - profile: map | null (optional) - UserProfile object:
+//       - createdAt: string (required, ISO 8601 date string, 19..40 chars)
+//       - streakDays: number (required, 0..10000)
+//       - lastActiveDate: string | null (required, if string 1..32 chars)
+//       - displayName: string (optional, 0..100 chars)
+//       - activeDates: list (optional, max 2000 items)
+//       - longestStreak: number (optional, 0..10000)
+//   - fsrsCards: map (optional, max 5000 keys) - cardId -> FsrsCard map
+//   - updatedAt: string (optional, ISO 8601 date string, 19..40 chars)
+//
+// Subcollection: quaver_users/{uid}/attempts
+// Document ID: {attemptId} (must match document's `id` field)
+// Fields:
+//   - id: string (required, immutable, == attemptId, 1..128 chars)
+//   - sessionId: string (required, 1..128 chars)
+//   - title: string (required, 1..200 chars)
+//   - kind: string (required, enum of QuizModeKind)
+//   - moduleId: string (optional, 1..128 chars)
+//   - typeFilter: string (optional, 'mcq' | 'comparison')
+//   - lessonId: string (optional, 1..128 chars)
+//   - partIndex: number (optional, 0..1000)
+//   - mockIndex: number (optional, 0..1000)
+//   - timed: bool (required)
+//   - startedAt: string (required, immutable, ISO 8601 date string, 19..40 chars)
+//   - completedAt: string (required, ISO 8601 date string, 19..40 chars)
+//   - durationSeconds: number (required, 0..604800)
+//   - totalQuestions: number (required, 0..500)
+//   - correctCount: number (required, 0..totalQuestions)
+//   - accuracy: number (required, 0..100)
+//   - answers: map (required, max 500 keys)
+//   - syncedAt: string (optional, ISO 8601 date string, 19..40 chars)
+//
+// Note: Default deny applies to all other paths and collections.
+// Note: No parent-exists() check on attempts subcollection because syncAttempt()
+//       may write an attempt before the first pushAll() creates quaver_users/{uid}.
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user owns the document path
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Validate required fields exist on the resulting document
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    // Validate that the document/map contains only allowed keys
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    // Validate that specified fields did not change on update
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // Verify UID field (if present) matches authenticated user on create
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == request.auth.uid;
+    }
+
+    // Verify UID field (if present) is not modified on update
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == resource.data.uid;
+    }
+
+    // Validate string with length bounds
+    function isValidStringValue(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    // Validate optional string inside a map
+    function isValidOptionalStringIn(data, field, minLen, maxLen) {
+      return !(field in data) || isValidStringValue(data[field], minLen, maxLen);
+    }
+
+    // Validate optional number range inside a map
+    function isValidOptionalNumberIn(data, field, minVal, maxVal) {
+      return !(field in data) ||
+        (data[field] is number && data[field] >= minVal && data[field] <= maxVal);
+    }
+
+    // Validate ISO 8601 date string format (YYYY-MM-DDTHH:MM:SS...)
+    function isValidDateString(dateStr) {
+      return dateStr is string &&
+        dateStr.size() >= 19 &&
+        dateStr.size() <= 40 &&
+        dateStr.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.*Z?$");
+    }
+
+    // ===============================================================
+    // Domain Validators (Used in BOTH create and update)
+    // ===============================================================
+
+    function isValidStudyPlan(plan) {
+      return plan == null || (
+        plan is map &&
+        hasOnlyAllowedFields(plan, [
+          'examDate',
+          'startDate',
+          'dailyHours',
+          'createdAt',
+          'generatedBy',
+          'tasks'
+        ]) &&
+        hasRequiredFields(plan, ['examDate', 'dailyHours', 'createdAt', 'tasks']) &&
+        isValidStringValue(plan.examDate, 1, 32) &&
+        isValidOptionalStringIn(plan, 'startDate', 1, 32) &&
+        plan.dailyHours is number && plan.dailyHours > 0 && plan.dailyHours <= 24 &&
+        isValidDateString(plan.createdAt) &&
+        (!('generatedBy' in plan) || plan.generatedBy in ['spaced', 'ai']) &&
+        plan.tasks is list && plan.tasks.size() <= 1000
+      );
+    }
+
+    function isValidUserProfile(profile) {
+      return profile == null || (
+        profile is map &&
+        hasOnlyAllowedFields(profile, [
+          'createdAt',
+          'streakDays',
+          'lastActiveDate',
+          'displayName',
+          'activeDates',
+          'longestStreak'
+        ]) &&
+        hasRequiredFields(profile, ['createdAt', 'streakDays', 'lastActiveDate']) &&
+        isValidDateString(profile.createdAt) &&
+        profile.streakDays is number && profile.streakDays >= 0 && profile.streakDays <= 10000 &&
+        (profile.lastActiveDate == null || isValidStringValue(profile.lastActiveDate, 1, 32)) &&
+        isValidOptionalStringIn(profile, 'displayName', 0, 100) &&
+        (!('activeDates' in profile) || (profile.activeDates is list && profile.activeDates.size() <= 2000)) &&
+        isValidOptionalNumberIn(profile, 'longestStreak', 0, 10000)
+      );
+    }
+
+    function isValidUserSyncDoc(data) {
+      return data is map &&
+        hasOnlyAllowedFields(data, [
+          'attempts',
+          'mistakes',
+          'plan',
+          'profile',
+          'fsrsCards',
+          'updatedAt'
+        ]) &&
+        (!('attempts' in data) || (data.attempts is list && data.attempts.size() <= 500)) &&
+        (!('mistakes' in data) || (data.mistakes is map && data.mistakes.size() <= 5000)) &&
+        (!('plan' in data) || isValidStudyPlan(data.plan)) &&
+        (!('profile' in data) || isValidUserProfile(data.profile)) &&
+        (!('fsrsCards' in data) || (data.fsrsCards is map && data.fsrsCards.size() <= 5000)) &&
+        (!('updatedAt' in data) || isValidDateString(data.updatedAt));
+    }
+
+    function isValidAttempt(data, attemptId) {
+      let validKinds = [
+        'module',
+        'module_type',
+        'part22',
+        'mock44',
+        'mistakes',
+        'review',
+        'diagnostic',
+        'lesson',
+        'free_practice'
+      ];
+      return data is map &&
+        hasOnlyAllowedFields(data, [
+          'id',
+          'sessionId',
+          'title',
+          'kind',
+          'moduleId',
+          'typeFilter',
+          'lessonId',
+          'partIndex',
+          'mockIndex',
+          'timed',
+          'startedAt',
+          'completedAt',
+          'durationSeconds',
+          'totalQuestions',
+          'correctCount',
+          'accuracy',
+          'answers',
+          'syncedAt'
+        ]) &&
+        hasRequiredFields(data, [
+          'id',
+          'sessionId',
+          'title',
+          'kind',
+          'timed',
+          'startedAt',
+          'completedAt',
+          'durationSeconds',
+          'totalQuestions',
+          'correctCount',
+          'accuracy',
+          'answers'
+        ]) &&
+        isValidStringValue(data.id, 1, 128) &&
+        data.id == attemptId &&
+        isValidStringValue(data.sessionId, 1, 128) &&
+        isValidStringValue(data.title, 1, 200) &&
+        data.kind is string && data.kind in validKinds &&
+        isValidOptionalStringIn(data, 'moduleId', 1, 128) &&
+        (!('typeFilter' in data) || data.typeFilter in ['mcq', 'comparison']) &&
+        isValidOptionalStringIn(data, 'lessonId', 1, 128) &&
+        isValidOptionalNumberIn(data, 'partIndex', 0, 1000) &&
+        isValidOptionalNumberIn(data, 'mockIndex', 0, 1000) &&
+        data.timed is bool &&
+        isValidDateString(data.startedAt) &&
+        isValidDateString(data.completedAt) &&
+        data.durationSeconds is number && data.durationSeconds >= 0 && data.durationSeconds <= 604800 &&
+        data.totalQuestions is number && data.totalQuestions >= 0 && data.totalQuestions <= 500 &&
+        data.correctCount is number && data.correctCount >= 0 && data.correctCount <= data.totalQuestions &&
+        data.accuracy is number && data.accuracy >= 0 && data.accuracy <= 100 &&
+        data.answers is map && data.answers.size() <= 500 &&
+        (!('syncedAt' in data) || isValidDateString(data.syncedAt));
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /quaver_users/{uid} {
+      // Strictly owner-only read/write to prevent PII or study data exposure
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid) &&
+        uidUnchanged() &&
+        isValidUserSyncDoc(request.resource.data);
+      allow update: if isOwner(uid) &&
+        uidNotModified() &&
+        isValidUserSyncDoc(request.resource.data);
+      allow delete: if isOwner(uid);
+
+      match /attempts/{attemptId} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) &&
+          uidUnchanged() &&
+          isValidAttempt(request.resource.data, attemptId);
+        allow update: if isOwner(uid) &&
+          uidNotModified() &&
+          areImmutableFieldsUnchanged(['id', 'startedAt']) &&
+          isValidAttempt(request.resource.data, attemptId);
+        allow delete: if isOwner(uid);
+      }
+    }
+
+    // Default deny all other paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

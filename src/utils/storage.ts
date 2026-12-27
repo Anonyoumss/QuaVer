@@ -51,10 +51,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   // VITE_GEMINI_API_KEY lets a self-hosted build ship a preconfigured key;
   // anything saved in Settings always wins over this fallback.
   aiApiKey: import.meta.env.VITE_GEMINI_API_KEY ?? '',
-  githubToken: '',
-  githubGistId: '',
-  supabaseUrl: import.meta.env.VITE_SUPABASE_URL ?? '',
-  supabaseAnonKey: import.meta.env.VITE_SUPABASE_ANON_KEY ?? '',
+  firebaseEnabled: false,
   remindersEnabled: false,
 };
 

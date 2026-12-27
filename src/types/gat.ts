@@ -36,8 +36,18 @@ export interface Question {
   explanationSteps?: string[];
   /** Local path to a diagram image (e.g. /quant-images/xyz.png). */
   imageUrl?: string | null;
-  /** Quant chapter key (arithmetic|algebra|geometry|data|logic). */
+  /** Quant chapter key (foundations|algebra|geometry|data_analysis|logic). */
   topic?: string;
+  /** Normalized problem type tags (e.g. comparison, multiple_choice, graph_table). */
+  problemTypes?: string[];
+  /** For comparison questions: stem text before Quantity A / Quantity B. */
+  comparisonStem?: string | null;
+  /** For comparison questions: Quantity A expression/value. */
+  comparisonValue1?: string | null;
+  /** For comparison questions: Quantity B expression/value. */
+  comparisonValue2?: string | null;
+  /** Initial status imported from acedit_progress.json. */
+  initialStatus?: 'wrong' | 'correct' | 'unsolved';
   /** Sub-topic id used by the diagnostic test. */
   lesson?: string;
   lessonTitle?: string;
@@ -102,7 +112,8 @@ export type QuizModeKind =
   | 'mistakes'
   | 'review'
   | 'diagnostic'
-  | 'lesson';
+  | 'lesson'
+  | 'free_practice';
 
 export interface QuizSession {
   id: string;
@@ -233,10 +244,7 @@ export interface AppSettings {
   aiProvider: 'gemini' | 'openai';
   aiModel: string;
   aiApiKey: string;
-  githubToken: string;
-  githubGistId: string;
-  supabaseUrl?: string;
-  supabaseAnonKey?: string;
+  firebaseEnabled?: boolean;
   remindersEnabled?: boolean;
   /** Unlocked by entering the reader code in Settings. */
   readerUnlocked?: boolean;

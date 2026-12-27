@@ -12,7 +12,7 @@ object Bank {
         private set
     val modules: List<GatModule> get() = bank.modules
     val allQuestions: List<Question> by lazy {
-        modules.flatMap { it.questions }
+        modules.flatMap { it.questions }.distinctBy { it.id }
     }
     val questionsById: Map<String, Question> by lazy {
         allQuestions.associateBy { it.id }

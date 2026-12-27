@@ -26,6 +26,7 @@ const KIND_LABELS: Record<QuizAttempt['kind'], string> = {
   diagnostic: 'Diagnostic',
   mistakes: 'Mistake Review',
   review: 'FSRS / Review',
+  free_practice: 'Free Practice',
 };
 
 export function HistoryPanel({ attempts, mistakes, pausedList = [], onRetake, onResumePaused, onDiscardPaused, onDeleteAttempt }: HistoryPanelProps) {
