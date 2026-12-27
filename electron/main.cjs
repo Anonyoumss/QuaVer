@@ -7,6 +7,7 @@ function createWindow() {
     height: 900,
     minWidth: 800,
     minHeight: 600,
+    icon: path.join(app.getAppPath(), 'public', 'icon-512.png'),
     autoHideMenuBar: true,
     webPreferences: {
       contextIsolation: true,

@@ -567,6 +567,38 @@ export function App() {
     if (!silent) setCloudStatus('Pulled latest progress from Firestore.');
   }
 
+  // Auto-push to Firestore whenever any user action updates progress (debounced).
+  const autoPushReadyRef = useRef(false);
+  useEffect(() => {
+    if (!authUser) return;
+    if (!autoPushReadyRef.current) {
+      autoPushReadyRef.current = true;
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      void pushAll({
+        attempts,
+        mistakes,
+        plan,
+        profile,
+        fsrsCards,
+      }).catch(() => {});
+    }, 1200);
+    return () => window.clearTimeout(timer);
+  }, [authUser, attempts, mistakes, plan, profile, fsrsCards]);
+
+  // Auto-pull from Firestore when returning to the app/tab.
+  useEffect(() => {
+    if (!authUser) return;
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') {
+        void handleCloudPull(true);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [authUser]);
+
   async function handleGoogleSignIn() {
     setCloudStatus('Opening Google Sign-In...');
     try {

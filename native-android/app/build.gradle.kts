@@ -53,7 +53,7 @@ dependencies {
     implementation("ru.noties:jlatexmath-android:0.2.0")
 
     // Firebase (BoM manages versions)
-    implementation(platform("com.google.firebase:firebase-bom:35.3.0"))
+    implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
     implementation("com.google.firebase:firebase-analytics")
     implementation("com.google.firebase:firebase-auth")
     implementation("com.google.firebase:firebase-firestore")
