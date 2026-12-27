@@ -57,7 +57,10 @@ jobs:
         with:
           tag: ${{ steps.ver.outputs.tag }}
           name: QuaVer ${{ steps.ver.outputs.tag }}
-          artifacts: release/*
+          artifacts: |
+            release/*.AppImage
+            release/*.apk
           makeLatest: true
           allowUpdates: true
+          replacesArtifacts: true
           generateReleaseNotes: true
