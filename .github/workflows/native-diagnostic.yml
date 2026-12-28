@@ -1,0 +1,31 @@
+name: Native Android dependency diagnostic
+on:
+  push:
+    branches: [work/quaver-native-kotlin-diagnosis-20261228]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Examine selected measurement dependencies
+        working-directory: native-android
+        run: |
+          ./gradlew :app:dependencyInsight --dependency play-services-measurement-impl --configuration debugCompileClasspath --no-daemon
+          ./gradlew :app:dependencyInsight --dependency firebase-analytics --configuration debugCompileClasspath --no-daemon
+      - name: Build candidate native debug APK
+        working-directory: native-android
+        run: ./gradlew :app:assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: candidate-native-debug-apk
+          path: native-android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7

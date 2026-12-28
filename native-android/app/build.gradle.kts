@@ -37,6 +37,19 @@ android {
     }
 }
 
+// Candidate alignment: must be verified with dependencyInsight and build.
+configurations.configureEach {
+    resolutionStrategy.force(
+        "com.google.firebase:firebase-analytics:22.1.2",
+        "com.google.android.gms:play-services-measurement:22.1.2",
+        "com.google.android.gms:play-services-measurement-api:22.1.2",
+        "com.google.android.gms:play-services-measurement-base:22.1.2",
+        "com.google.android.gms:play-services-measurement-impl:22.1.2",
+        "com.google.android.gms:play-services-measurement-sdk:22.1.2",
+        "com.google.android.gms:play-services-measurement-sdk-api:22.1.2"
+    )
+}
+
 dependencies {
     val composeBom = platform("androidx.compose:compose-bom:2024.12.01")
     implementation(composeBom)
