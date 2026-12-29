@@ -35,6 +35,8 @@ data class Question(
     val explanationSteps: List<String> = emptyList(),
     /** Local path to a diagram image (e.g. /quant-images/xyz.png). */
     val imageUrl: String? = null,
+    /** Local path to the original source photo or page (Module 8 reference). */
+    val referenceImageUrl: String? = null,
     /** Quant chapter key (foundations|algebra|geometry|data_analysis|logic). */
     val topic: String? = null,
     /** Normalized problem type tags (comparison, multiple_choice, graph_table). */

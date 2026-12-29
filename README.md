@@ -4,16 +4,16 @@
 
 ### The GAT Quantitative prep app that started as “just a question bank” and got completely out of hand.
 
-**1,190 question entries (899 unique). 221 diagrams. 294 formula cards. 6 AI providers with automatic fallback. A spaced-repetition engine, an animated visual lab, a study planner, and three platforms — all wrapped in Material 3 Expressive.**
+**1,190 question entries (899 unique). 236 diagrams. 294 formula cards. 6 AI providers with automatic fallback. A spaced-repetition engine, an animated visual lab, a study planner, and three platforms — all wrapped in Material 3 Expressive.**
 
 [![Deploy](https://github.com/Anonyoumss/QuaVer/actions/workflows/deploy.yml/badge.svg)](https://github.com/Anonyoumss/QuaVer/actions/workflows/deploy.yml)
 [![Release](https://github.com/Anonyoumss/QuaVer/actions/workflows/release.yml/badge.svg)](https://github.com/Anonyoumss/QuaVer/actions/workflows/release.yml)
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)](https://react.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)](https://vite.dev)
-[![Version](https://img.shields.io/badge/version-2.1.0-00696d)](https://github.com/Anonyoumss/QuaVer/releases/latest)
+[![Version](https://img.shields.io/badge/version-2.2.0-00696d)](https://github.com/Anonyoumss/QuaVer/releases/latest)
 
-**[Open QuaVer](https://anonyoumss.github.io/QuaVer/)** · **[Download v2.1.0](https://github.com/Anonyoumss/QuaVer/releases/latest)** · **[Report a bug](https://github.com/Anonyoumss/QuaVer/issues)**
+**[Open QuaVer](https://anonyoumss.github.io/QuaVer/)** · **[Download v2.2.0](https://github.com/Anonyoumss/QuaVer/releases/latest)** · **[Report a bug](https://github.com/Anonyoumss/QuaVer/issues)**
 
 </div>
 
@@ -59,7 +59,7 @@ It is built for the student who opens the app at 11 PM with 20 minutes left, and
 | AI providers with fallback | 6 |
 | Expected Questions module | 49 curated leak items, 15 clean diagrams, 49 original reference images |
 | Platforms | Web (PWA), Linux AppImage, Android (Capacitor + native Compose) |
-| Current version | 2.1.0 |
+| Current version | 2.2.0 |
 
 ---
 
@@ -198,7 +198,7 @@ firestore.rules            # Firestore security rules (deploy manually)
 ### Use it now
 - **Web:** https://anonyoumss.github.io/QuaVer/
 - **Latest release:** https://github.com/Anonyoumss/QuaVer/releases/latest
-  - `QuaVer-2.1.0.AppImage` — Linux desktop
+  - `QuaVer-2.2.0.AppImage` — Linux desktop
   - `QuaVer-debug.apk` — Android (Capacitor web build)
   - `QuaVer-native-debug.apk` — Android (native Compose build)
 

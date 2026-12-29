@@ -532,6 +532,41 @@ private fun QuestionBody(app: GatAppState, qs: QuizRuntimeState, q: Question, to
                     }
                 }
             }
+            // original source reference (Module 8 leak photo/page), tap to zoom
+            q.referenceImageUrl?.let { ref ->
+                Spacer(Modifier.height(8.dp))
+                var refZoomed by remember { mutableStateOf(false) }
+                Card(
+                    modifier = Modifier.fillMaxWidth().clickable { refZoomed = true },
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                ) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        QuestionImage(ref, Modifier.height(64.dp).width(96.dp))
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text("Original reference", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                            Text(
+                                "Tap to zoom the original page or photo",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
+                if (refZoomed) {
+                    Dialog(onDismissRequest = { refZoomed = false }) {
+                        Box(
+                            Modifier.fillMaxSize().clickable { refZoomed = false },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            QuestionImage(ref, Modifier.fillMaxWidth().padding(12.dp))
+                        }
+                    }
+                }
+            }
             Spacer(Modifier.height(10.dp))
             }
         }

@@ -68,7 +68,8 @@ app/src/main/java/com/anonyoumss/gatver/
 
 ## Features
 
-- **1,141 questions across 7 modules, 221 diagrams, 294 formula cards.**
+- **1,190 question entries across 8 modules (899 unique), 236 diagrams, 294 formula cards.**
+- **Module 8: Expected Questions** — 49 curated questions with 15 clean redrawn diagrams, and the original leak page or photo on every item (tap "Original reference" to zoom).
 - **Free Practice** — search, status/level/topic filters, instant feedback, step-by-step solution cards, mistake recording, colour-coded navigator with legend.
 - **Timed and untimed quizzes** — 22-question sections, 44-question mocks, diagnostic, mistakes review, FSRS review.
 - **Timer that behaves** — auto-pause only stops the timer (no forced overlay); reveal freezes the timer; progress saves as you answer.

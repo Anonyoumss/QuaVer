@@ -377,6 +377,36 @@ fun FreePracticeScreen(app: GatAppState) {
                             }
                         }
 
+                        q.referenceImageUrl?.let { ref ->
+                            var refOpen by remember { mutableStateOf(false) }
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(16.dp))
+                                    .background(MaterialTheme.colorScheme.surfaceContainer)
+                                    .clickable { refOpen = true }
+                                    .padding(8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                QuestionImage(ref, Modifier.height(56.dp).width(84.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Text("Original reference", fontSize = 13.sp, fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onSurface)
+                                    Text("Tap to zoom the original page or photo", fontSize = 10.sp,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            }
+                            if (refOpen) {
+                                androidx.compose.ui.window.Dialog(onDismissRequest = { refOpen = false }) {
+                                    Surface(shape = RoundedCornerShape(20.dp), color = Color.White,
+                                        modifier = Modifier.fillMaxWidth().clickable { refOpen = false }) {
+                                        QuestionImage(ref, Modifier.fillMaxWidth().padding(12.dp))
+                                    }
+                                }
+                            }
+                        }
+
                         // Choices
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             q.choices.forEach { c ->
