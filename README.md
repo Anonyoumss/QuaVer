@@ -1,117 +1,286 @@
 <div align="center">
 
-# GATVer — GAT Verbal Studio
+# QuaVer
 
-**An offline-first GAT Verbal prep platform: 14 modules (799 questions), official ETEC 24-question sections, 17 full mock tests, an AI tutor, deep statistics, and a mistake notebook — 100% offline with single-file backup.**
+### The GAT Quantitative prep app that started as “just a question bank” and got completely out of hand.
 
-[![Deploy](https://github.com/Anonyoumss/GATVer/actions/workflows/deploy.yml/badge.svg)](https://github.com/Anonyoumss/GATVer/actions/workflows/deploy.yml)
+**1,141 questions. 221 diagrams. 294 formula cards. 6 AI providers with automatic fallback. A spaced-repetition engine, an animated visual lab, a study planner, and three platforms — all wrapped in Material 3 Expressive.**
+
+[![Deploy](https://github.com/Anonyoumss/QuaVer/actions/workflows/deploy.yml/badge.svg)](https://github.com/Anonyoumss/QuaVer/actions/workflows/deploy.yml)
+[![Release](https://github.com/Anonyoumss/QuaVer/actions/workflows/release.yml/badge.svg)](https://github.com/Anonyoumss/QuaVer/actions/workflows/release.yml)
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)](https://react.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)](https://vite.dev)
+[![Version](https://img.shields.io/badge/version-2.0.4-00696d)](https://github.com/Anonyoumss/QuaVer/releases/latest)
 
-**[Live app](https://anonyoumss.github.io/GATVer/)**
+**[Open QuaVer](https://anonyoumss.github.io/QuaVer/)** · **[Download v2.0.4](https://github.com/Anonyoumss/QuaVer/releases/latest)** · **[Report a bug](https://github.com/Anonyoumss/QuaVer/issues)**
 
 </div>
 
 ---
 
-GATVer turns your GAT Verbal question bank into a realistic exam simulator and a spaced-repetition study system. Every module supports a full quiz plus 4 dedicated sub-quizzes (Analogies, Sentence Completion, Contextual Error, Reading Comprehension), alongside 24-question ETEC-proportioned Parts and 48-question Full Verbal Mock Tests.
+> “I’ll just put the questions in a spreadsheet,” I said.
+>
+> Three platforms, six AI providers, a spaced-repetition scheduler, a whiteboard, an animated visual lab and 1,141 questions later, the spreadsheet has a build pipeline.
 
-| Mode | Structure | Timing |
-|---|---|---|
-| **Modules (14)** | Full module or by question type | 1 min/Q or Untimed |
-| **24-Q Parts (14)** | Official ETEC Verbal proportions, grouped passages | 24 min or Untimed |
-| **48-Q Mocks (17)** | Full Verbal mock exams, grouped passages | 48 min or Untimed |
-| **Mistake Notebook** | All missed questions + Repeat Mistakes (2+ misses) | 1 min/Q or Untimed |
-| **Previous Tests** | Full history with per-question review & one-click retake | — |
+---
+
+## The press release nobody asked for
+
+**FOR IMMEDIATE RELEASE — Somewhere between a whiteboard and a compiler**
+
+A study app that refuses to let you lose progress, refuses to stay in one tab, and refuses to depend on a single AI key today announced that it has become a complete quantitative prep studio.
+
+QuaVer turns GAT Quantitative practice into a calm, fast, slightly addictive system: untimed free practice with instant feedback, official-shape 22-question sections, 44-question mocks, a diagnostic test, a mistake notebook that remembers everything, FSRS-powered flashcards, a study planner that actually changes when you do, and an AI tutor that lives next to the question.
+
+When one AI provider hits its limit, QuaVer quietly moves to the next key. When you switch tabs, auto-pause stops only the timer and keeps your work. When you reveal an answer, the timer freezes. When the page needs a step-by-step explanation, the AI draws it, animates it, writes the formulas in KaTeX, and publishes it so the next student can use it too.
+
+> **Analysts are baffled.** One analyst, who asked not to be named because they were busy doing a past paper, said: “It is offline-first, it has a native Android app, and the buttons are pill-shaped. I have no further questions.”
+
+*The features are real. The funding round is not. There was no funding round. There was coffee.*
+
+---
+
+## What QuaVer actually is
+
+QuaVer is a **GAT Quantitative** (Qiyas-style) exam-prep app for web, Linux desktop, and Android. It combines real exam-shaped practice, honest analytics, spaced repetition, and a multi-provider AI layer that keeps working when a free tier runs dry.
+
+It is built for the student who opens the app at 11 PM with 20 minutes left, and for the student who wants a full 44-question mock on a Saturday morning.
+
+### The numbers (measured in the repo, not in a pitch deck)
+
+| Thing | Count |
+|---|---:|
+| Modules | 7 |
+| Questions | 1,141 |
+| Topic mix | Arithmetic 129 · Algebra 360 · Geometry 264 · Data Analysis 155 · Logic 233 |
+| Worked diagrams | 221 |
+| Formula flashcards | 294 |
+| AI providers with fallback | 6 |
+| Platforms | Web (PWA), Linux AppImage, Android (Capacitor + native Compose) |
+| Current version | 2.0.4 |
+
+---
+
+## The story, told in five acts
+
+### Act I — The question bank
+It began with a simple goal: every question in one place, with correct LaTeX, clean choices, and no missing diagrams. The bank was assembled and normalised by scripts in `scripts/`, and 221 questions got their own diagrams. The result: a 1,141-question quantitative bank with topic tags, difficulty levels, comparison items, explanation steps, and exam-shaped splits.
+
+### Act II — The engine grows teeth
+A question bank is a library. A quiz engine is a gym. QuaVer learned to build **22-question Qiyas-style sections** (25 minutes, official topic mix), **44-question full mocks** (50 minutes), a **diagnostic test** that samples every lesson, a **Free Practice** mode with instant feedback, **mistake quizzes**, and a **Test Night Review** that hunts your weakest and least-practiced items.
+
+Then came the details that separate a demo from a tool:
+- **Reveal Answer** pauses the timer and keeps it paused until you move on.
+- **Auto-pause** stops only the timer. It never kicks you out. Your answers keep saving.
+- **Everything autosaves** as you go, so a browser crash is an inconvenience, not a tragedy.
+- **The navigator** shows difficulty before you reveal and green/dark red after.
+
+### Act III — Memory, not cramming
+Flashcards are scheduled with **FSRS**, not vibes. Every question you answer updates a memory card. Due cards appear when they should, and weak cards come back sooner. A study planner distributes passes, sections, and mocks from your exam date, then ticks off tasks automatically as you finish attempts. Streaks, daily reminders, quotes on pause, and a whiteboard for scratch work keep the habit alive.
+
+### Act IV — The AI gets a safety net
+One API key is a single point of failure. QuaVer treats AI keys like a relay team: add multiple keys and providers in Settings (Gemini, OpenAI, Claude, OpenRouter, Groq, DeepSeek). QuaVer tries them from top to bottom. If one hits its quota, the next one takes the baton. A multi-turn tutor chat remembers the conversation, explains in steps, and renders math with KaTeX.
+
+Then the animations got ambitious. The Animated Visual button asks the AI for a full interactive HTML lesson in **Material 3 Expressive** style: light tonal surfaces, rounded cards, pill controls, real objects from the question, 6–8 detailed steps, an interactive sandbox, auto-play, and transform-only motion for smooth frame rates. No purple AI-template gradients. Purple was banned by name. Every generated version is saved, versioned, and shared through Firestore so other students get the same visual — and anyone can generate a new version without losing the old ones.
+
+### Act V — It leaves the browser
+The same app ships as:
+- **Web / PWA** on GitHub Pages, installable and offline-ready.
+- **Linux desktop** as an Electron AppImage.
+- **Android** two ways: a Capacitor build that packages the exact web app, and a fully native Jetpack Compose app with the same question bank, FSRS, planner, AI fallback, tutor chat, and animated visuals.
+
+All three are built by GitHub Actions on every push to `main`. A push produces a Pages deploy and a GitHub Release with the AppImage and both APKs.
+
+---
+
+## Feature tour
+
+### Practice that respects your time
+- **Free Practice redesign** — progress hero, tonal filter chips (status, level, topic, format), search, instant answer feedback, step-by-step solution cards, and a colour-coded navigator with legend.
+- **Exam-shaped sessions** — 22-question sections (25 min) and 44-question mocks (50 min), timed or untimed.
+- **Diagnostic test** — samples every lesson so no topic hides from you.
+- **Mistake notebook** — logs every miss, counts repeats, and launches a review quiz.
+- **Test Night Review** — 24 questions weighted to your weakest and least-practiced items.
+- **Reveal mode with timer freeze**, flags, whiteboard, pause screen with real saving.
+- **Auto-pause that only pauses the timer** — switch tabs, come back, keep going.
+
+### AI without a single point of failure
+- **Six providers**: Google Gemini, OpenAI, Anthropic Claude, OpenRouter, Groq, DeepSeek.
+- **Ordered key fallback** in Settings: add as many keys as you like; the next one is used when one fails or hits its limit.
+- **AI Tutor chat** per question, multi-turn and persistent, with KaTeX rendering.
+- **AI hints** before revealing and detailed step-by-step explanations after.
+- **Mistake Story** on results: a short narrative about the patterns behind your misses.
+- **Animated Visuals** in Material 3 Expressive style with a shared version library.
+- **AI study plans** and connection tester. Keys stay on your device.
+
+### Memory and planning
+- **FSRS flashcards** (294 formula cards plus question cards), due-only mode, chapter filter, and practice-due quizzes.
+- **Adaptive study plan** from your exam date, with automatic task check-off and AI planning.
+- **Streaks, reminders, session milestones**, and export/import of your data.
+
+### Analytics that tell you what to do next
+Animated charts for accuracy trend, module mastery, practice volume by topic, question-type split, mistakes heatmap, day/week/month views, and per-question history. Every finished attempt is stored with full review and a one-click retake.
+
+### Design that behaves
+- **Material 3 Expressive** layout, tonal surfaces, springy motion, pill buttons.
+- **Three palettes** (Teal, Ocean, Slate) × System / Light / Dark.
+- **Bundled fonts** and **Material Symbols Rounded** icons — no network needed for the UI.
+- **KaTeX math rendering** everywhere, including AI-generated lessons.
+
+---
 
 ## Screenshots
 
-| Modules & Mastery | Statistics | Previous Tests | Settings |
-|---|---|---|---|
-| ![Modules](docs/screenshots/modules.png) | ![Statistics](docs/screenshots/stats.png) | ![Previous Tests](docs/screenshots/history.png) | ![Settings](docs/screenshots/settings.png) |
+| Modules & Mastery | Statistics | Previous Tests |
+|---|---|---|
+| ![Modules](docs/screenshots/modules.png) | ![Statistics](docs/screenshots/stats.png) | ![Previous Tests](docs/screenshots/history.png) |
 
-## Features
+| Mistakes | Settings |
+|---|---|
+| ![Mistakes](docs/screenshots/mistakes.png) | ![Settings](docs/screenshots/settings.png) |
 
-- **Clean Question Bank**: 14 modules, 799 questions, and 54 reading passages with `[Generated]` tags stripped and Contextual Error target words cleanly underlined.
-- **Grouped Reading Passages**: 24-question Parts and 48-question Mocks group reading comprehension questions by passage so you never read an entire passage for one isolated question.
-- **Mistake Notebook**: Automatically logs every wrong answer, tracks miss counts, highlights repeat mistakes (2+ misses), and launches custom review quizzes.
-- **Statistics Dashboard**: Animated charts — accuracy trend line, per-module score bars, questions-practiced-by-topic bars, question-type donut, and mistakes-per-module heatmap.
-- **Previous Tests**: Every completed attempt is stored with full per-question review. Retake any test in one click; finishing a module shows your score vs. your previous best with an improvement delta.
-- **Module Mastery**: At-a-glance status on every module (Mastered ≥85%, Good, Needs Review, Retake Advised <70%) so you instantly know what to redo.
-- **AI Tutor (Gemini / OpenAI)**: Per-question hints during quizzes and AI-generated study plans. Model picker covers Gemini 2.5 Flash → Gemini 4 Hydrogen, with a built-in connection tester. Keys are stored locally only.
-- **Adaptive Study Plan & Streaks**: Day-by-day schedule from your exam date covering all 14 modules (3 passes each), 14 parts, and 17 mock tests, with automatic task check-off — or let AI tailor it to your weak spots.
-- **Portable Persistence**: Name-only profile stored in `localStorage` with one-click JSON Export/Import backup and optional GitHub Gist sync.
-- **Offline-ready installable app**: The complete quiz app is cached after the first visit. Quiz data and progress remain available offline; AI hints/plans and cloud sync require internet.
-- **Bundled typography**: Roboto Flex and Plus Jakarta Sans ship with the app, so fonts don't need a network request.
-- **Electron desktop build**: Linux AppImage via CI (`npm run package:appimage`).
+---
 
 ## How it works
 
 ```mermaid
 flowchart LR
-    HTML["Source question-bank HTML"] -->|"scripts/parse_gat.py"| JSON["src/data/gatBank.json (799 Qs)"]
-    JSON --> Engine["Quiz Engine (Modules / 24-Q Parts / 48-Q Mocks)"]
-    Engine --> Store["localStorage (Profile, Attempts, Mistakes, Plan)"]
-    Store --> Stats["Statistics & Previous Tests"]
-    Store --> Backup["JSON Export / GitHub Gist"]
+    SRC["Source data + scripts/"] --> BANK["quantBank.json (1,141 Qs) + 221 diagrams"]
+    BANK --> ENGINE["Quiz Engine (Free Practice / Sections / Mocks / Diagnostic / FSRS)"]
+    ENGINE --> STORE["Local storage (attempts, mistakes, plan, chats, visuals)"]
+    STORE --> STATS["Analytics & History"]
+    STORE --> SYNC["Firebase sync + shared visuals"]
+    ENGINE --> AI["AI layer: 6 providers, key fallback"]
+    AI --> TUTOR["Tutor chat, hints, explanations, animated visuals"]
+    SYNC --> FIRE["Firestore (progress + quaver_visuals)"]
 ```
+
+### Project map
+
+```text
+src/
+  App.tsx                  # tabs, state, autosave, cloud sync, settings UI
+  components/
+    FreePracticeView.tsx   # M3 Expressive free practice studio
+    QuizRunner.tsx         # quiz engine UI, timer, reveal, navigator
+    ExplanationPanel.tsx   # step-by-step + Animated Visual launch row
+    AnimatedVisual.tsx     # versioned AI lessons, embed/new tab
+    AiTutorChat.tsx        # persistent multi-turn chat
+    FlashcardsView.tsx     # FSRS cards + example practice
+    MathText.tsx           # KaTeX renderer + delimiter repair
+    ...                    # stats, history, planner, reader, whiteboard, etc.
+  lib/iconCodepoints.ts    # Material Symbols codepoints (only known names render)
+  utils/
+    ai.ts                  # providers, rawChat, resolveAiEntries, runAiWithFallback
+    visuals.ts             # prompt, doc builder, repair, shared visual library
+    quizGenerator.ts       # builds every session shape
+    storage.ts             # localStorage persistence + chat/visual caches
+    backend.ts             # Firebase auth, sync, shared visuals
+    studyPlan.ts           # planner generation + auto check-off
+    fsrs.ts, stats.ts, streak.ts, feedback.ts, reminders.ts
+  data/
+    quantBank.json         # question bank (generated)
+    flashcards.json        # formula cards
+native-android/            # Jetpack Compose app (Kotlin)
+android/                   # Capacitor wrapper around dist/
+electron/                  # Electron desktop shell
+scripts/                   # bank builders, parsers, import scripts
+firestore.rules            # Firestore security rules (deploy manually)
+.github/workflows/         # Pages deploy + multi-platform release
+```
+
+---
+
+## Download & run
+
+### Use it now
+- **Web:** https://anonyoumss.github.io/QuaVer/
+- **Latest release:** https://github.com/Anonyoumss/QuaVer/releases/latest
+  - `QuaVer-2.0.4.AppImage` — Linux desktop
+  - `QuaVer-debug.apk` — Android (Capacitor web build)
+  - `QuaVer-native-debug.apk` — Android (native Compose build)
+
+### Local development
+
+```bash
+git clone https://github.com/Anonyoumss/QuaVer.git
+cd QuaVer
+npm install
+cp .env.example .env.local   # optional: preconfigure an AI key
+npm run dev                  # http://localhost:5173
+npm run build                # typecheck + production build
+```
+
+Optional environment variables (see `.env.example`): `VITE_GEMINI_API_KEY` plus Firebase web config keys for sync. Anything saved in Settings wins over the env fallback.
+
+### Desktop AppImage
+
+```bash
+npm run package:appimage
+# output: release/QuaVer-<version>.AppImage
+```
+
+### Android
+
+```bash
+# Capacitor (web app in a native shell)
+npm run build
+npx cap sync android
+cd android && ./gradlew assembleDebug
+
+# Native Compose app (needs JDK 17+ and Android SDK 36)
+cd native-android && ./gradlew :app:assembleDebug
+```
+
+---
+
+## AI setup
+
+1. Open **Settings → AI Features**.
+2. Add a key and choose its provider and model. Repeat for as many keys as you want.
+3. QuaVer tries keys from top to bottom. Move keys up or down to set the fallback order.
+4. Use **Test** to verify a key. Keys are stored locally on your device.
+5. Use **Animated Visual** in the explanation row to generate a lesson, or **Ask AI Tutor** for a chat. Both work on web and native Android.
+
+Supported providers: Google Gemini, OpenAI, Anthropic Claude, OpenRouter, Groq, DeepSeek.
+
+---
+
+## Honest fine print (the part a marketing team would cut)
+
+- **Your AI keys are yours.** AI features use your provider quota. QuaVer never ships with a shared secret key.
+- **Local data is local.** Clearing browser data without an export or Firebase sync resets progress.
+- **Shared visuals need rules deployed.** The Firestore rules in `firestore.rules` must be deployed for publishing and reading shared animated visuals. Until then, visuals stay on-device.
+- **Native Android has no cloud sync yet.** The Capacitor Android build has the full web feature set, including Firebase sync and shared visuals. The native Compose app keeps progress on-device with JSON export/import.
+- **This is a study tool, not an official exam product.** QuaVer is not affiliated with Qiyas, ETEC, or any exam authority. Always check official exam rules.
+- **The hype is exaggerated. The numbers are not.** 1,141 questions, 221 diagrams, 294 formula cards, 6 providers, 3 platforms, 1 version. All verifiable in the repo.
+
+---
 
 ## Tech stack
 
-- **Frontend**: React 19, TypeScript 5, Vite 6
-- **Desktop**: Electron (AppImage builds)
-- **AI**: Google Gemini (`generativelanguage` v1beta) or OpenAI, key stored in localStorage
-- **Animation**: `motion` (`motion/react`) for layout transitions and animated SVG charts, `animejs` for SVG progress rings
-- **Design**: Material 3 Expressive typography & layout hierarchy
-
-## Local setup
-
-```bash
-npm install
-cp .env.example .env.local   # optional: preconfigure keys/URLs
-npm run dev
-```
-
-Environment variables (all optional — see `.env.example`):
-
-| Variable | Purpose |
-|---|---|
-| `VITE_GEMINI_API_KEY` | Preconfigure a Gemini key (Settings still wins if you paste one) |
-
-## Offline use
-
-Open the deployed site once while online so the browser can cache the app, then use your browser's **Install app** or **Add to Home Screen** option. The app shell, question bank, quizzes, bundled fonts, and locally stored progress are available offline; AI hints/plans, cloud sync, and Gist sync still require internet.
-
-To sync progress across browsers without a backend, enter a GitHub token with Gist access in Settings and select **Sync Gist** once. Sync is a one-way upload; keep using Export JSON for an additional backup.
-
-To build a Linux desktop AppImage, manually run the **Build Linux AppImage** workflow from the repository's Actions tab, or run `npm ci && npm run package:appimage` locally.
-
-To rebuild the question bank from the source HTML:
-
-```bash
-python3 scripts/parse_gat.py
-```
-
-## Deploying
-
-Push to `main` and enable **Settings → Pages → Source: GitHub Actions**. The included `.github/workflows/deploy.yml` builds `dist/` and deploys to GitHub Pages automatically.
+- **Frontend:** React 19, TypeScript 5 (strict), Vite 6
+- **Styling:** hand-written CSS with Material 3 color tokens (`--md-sys-color-*`), bundled Roboto Flex + Plus Jakarta Sans, Material Symbols Rounded
+- **Motion:** `motion` (motion/react), `animejs`
+- **Math:** KaTeX 0.16
+- **AI:** fetch-based clients for Gemini, OpenAI, Anthropic, OpenRouter, Groq, DeepSeek with ordered fallback
+- **Sync:** Firebase Auth (Google) + Cloud Firestore
+- **Desktop:** Electron + electron-builder (AppImage)
+- **Android:** Capacitor 9 wrapper + native Jetpack Compose app (Kotlin, Material 3, jlatexmath, Firebase)
+- **CI/CD:** GitHub Actions → GitHub Pages + GitHub Releases
 
 ## Contributing
 
-Contributions welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) first — it covers the question schema, commit style, and how to run checks locally.
+Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) for setup, style, data rules, and release steps. If you are an AI coding agent, read [AGENTS.md](AGENTS.md) first — it contains the project’s rules, gotchas, and verification checklist.
 
-1. Fork the repo and create a branch (`git checkout -b feat/my-change`)
-2. Keep changes focused; run `npm run build` before pushing
-3. Open a PR describing what changed and why
+```bash
+# The only mandatory check before a PR
+npm run build
+```
 
-## Honest limits
+## Credits
 
-- Primary storage is `localStorage`; clearing browser data without a JSON backup or cloud sync will reset progress.
-- Gist sync uploads this device's data and does not download or merge remote edits.
-- AI features need your own API key and consume that provider's quota; free tiers are per-model and rate-limited.
-- Questions without an explicit `review-box` key in the source HTML are marked with an auto-verified key indicator in post-quiz review.
+Built with stubbornness, React, TypeScript, Vite, Electron, Capacitor, Jetpack Compose, Firebase, KaTeX, `motion`, and `animejs`.
 
-## Credits & licenses
-
-Built with React, TypeScript, Vite, Electron, `motion`, and `animejs`.
+*QuaVer is a personal study project. No venture capital was harmed in its making.*
