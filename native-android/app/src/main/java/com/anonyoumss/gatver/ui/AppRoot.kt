@@ -28,6 +28,7 @@ import com.anonyoumss.gatver.reminder.Reminder
 
 sealed interface Screen {
     data object Practice : Screen
+    data object FreePractice : Screen
     data object Sections : Screen
     data object Mocks : Screen
     data object Flashcards : Screen
@@ -232,6 +233,7 @@ fun AppRoot(store: Store) {
                 Box(Modifier.padding(padding).fillMaxSize()) {
                     when (val s = app.screen) {
                         Screen.Practice -> PracticeScreen(app)
+                        Screen.FreePractice -> FreePracticeScreen(app)
                         Screen.Sections -> SectionsScreen(app)
                         Screen.Mocks -> MocksScreen(app)
                         Screen.Flashcards -> FlashcardsScreen(app)
@@ -259,19 +261,20 @@ private data class NavDest(val screen: Screen, val icon: String, val label: Stri
 
 private val PRIMARY_DESTS = listOf(
     NavDest(Screen.Practice, "menu_book", "Practice"),
-    NavDest(Screen.Sections, "list", "Sections"),
-    NavDest(Screen.Mocks, "sports_score", "Mocks"),
+    NavDest(Screen.FreePractice, "tune", "Free"),
     NavDest(Screen.Mistakes, "error", "Mistakes"),
-    NavDest(Screen.Plan, "checklist", "Plan"),
+    NavDest(Screen.Flashcards, "style", "Cards"),
+    NavDest(Screen.Settings, "settings", "Settings"),
 )
 
 private val MORE_DESTS = listOf(
-    NavDest(Screen.Flashcards, "style", "Flashcards"),
+    NavDest(Screen.Sections, "list", "Sections"),
+    NavDest(Screen.Mocks, "sports_score", "Mocks"),
     NavDest(Screen.Diagnostic, "biotech", "Diagnostic"),
+    NavDest(Screen.Plan, "checklist", "Plan"),
     NavDest(Screen.Stats, "bar_chart", "Statistics"),
     NavDest(Screen.History, "history_edu", "Test History"),
     NavDest(Screen.Reader, "article", "Reader"),
-    NavDest(Screen.Settings, "settings", "Settings"),
 )
 
 /**

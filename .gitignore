@@ -14,3 +14,7 @@ native-android/build/
 native-android/app/build/
 native-android/local.properties
 native-android/.idea/
+
+# Firebase private service account keys (NEVER commit)
+*-firebase-adminsdk-*.json
+quaver-*-firebase-adminsdk-*.json

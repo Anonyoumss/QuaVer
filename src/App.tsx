@@ -643,6 +643,29 @@ export function App() {
     setCloudStatus(`Imported ${initialProgressRaw.wrongIds.length} initial mistakes${authUser ? ' and synced to Firestore' : ' locally'}.`);
   }
 
+  // Automatic debounced cloud push whenever user data changes while signed in.
+  const autoPushTimer = useRef<number | null>(null);
+  const autoPushReady = useRef(false);
+  useEffect(() => {
+    if (!authUser) {
+      autoPushReady.current = false;
+      return;
+    }
+    if (!autoPushReady.current) {
+      autoPushReady.current = true;
+      return;
+    }
+    if (autoPushTimer.current) window.clearTimeout(autoPushTimer.current);
+    autoPushTimer.current = window.setTimeout(() => {
+      void pushAll({ attempts, mistakes, plan, profile, fsrsCards })
+        .then(() => setCloudStatus(`Auto-synced at ${new Date().toLocaleTimeString()}`))
+        .catch(() => {});
+    }, 1500);
+    return () => {
+      if (autoPushTimer.current) window.clearTimeout(autoPushTimer.current);
+    };
+  }, [authUser, attempts, mistakes, plan, profile, fsrsCards]);
+
   async function handleSignOut() {
     await signOutUser();
     setAuthUser(null);
@@ -2649,7 +2672,7 @@ ${body}
                               </span>
                               <button className="btn btn-tonal" onClick={handleCloudPush}>Push to Cloud</button>
                               <button className="btn" onClick={() => void handleCloudPull(false)}>Pull from Cloud</button>
-                              <button className="btn" onClick={() => void handleImportInitialMistakes()}>Import 72 Mistakes</button>
+                              <button className="btn" onClick={() => void handleImportInitialMistakes()}>Import All {initialProgressRaw.wrongIds.length} Mistakes</button>
                               <button className="btn" onClick={() => void handleSignOut()}>Sign Out</button>
                             </div>
                           ) : (
@@ -2681,7 +2704,7 @@ ${body}
                                   Sign in with Google
                                 </button>
                                 <button className="btn" onClick={() => void handleImportInitialMistakes()}>
-                                  Seed 72 Mistakes
+                                  Seed All {initialProgressRaw.wrongIds.length} Mistakes
                                 </button>
                               </div>
                             </div>

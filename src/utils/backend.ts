@@ -7,6 +7,7 @@ import {
   onAuthStateChanged,
   signInWithEmailAndPassword,
   signInWithPopup,
+  signInWithRedirect,
   signOut,
   type Auth,
   type User,
@@ -105,8 +106,20 @@ export async function signInWithGoogle(): Promise<AuthUserInfo> {
     throw new Error('Firebase is not configured.');
   }
   const provider = new GoogleAuthProvider();
-  const res = await signInWithPopup(fb.auth, provider);
-  return toUserInfo(res.user)!;
+  try {
+    const res = await signInWithPopup(fb.auth, provider);
+    return toUserInfo(res.user)!;
+  } catch (err: unknown) {
+    const code = (err as { code?: string })?.code ?? '';
+    if (
+      code === 'auth/popup-blocked' ||
+      code === 'auth/operation-not-supported-in-this-environment'
+    ) {
+      await signInWithRedirect(fb.auth, provider);
+      throw new Error('Redirecting to Google Sign-In…');
+    }
+    throw err;
+  }
 }
 
 export async function signInWithEmail(email: string, password: string): Promise<AuthUserInfo> {
