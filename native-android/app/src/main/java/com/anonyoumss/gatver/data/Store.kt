@@ -103,6 +103,11 @@ class Store(context: Context) {
         get() = read("fsrs_cards", emptyMap())
         set(v) = write("fsrs_cards", v)
 
+    // ---- persisted AI tutor chats, keyed by question id ----
+    var aiChats: Map<String, List<ChatMessage>>
+        get() = read("ai_chats", emptyMap())
+        set(v) = write("ai_chats", v)
+
     companion object {
         val DEFAULT_SETTINGS = AppSettings()
     }

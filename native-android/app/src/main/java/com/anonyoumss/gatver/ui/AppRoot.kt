@@ -58,6 +58,8 @@ class QuizRuntimeState(
     var elapsedSeconds by mutableIntStateOf(initialElapsed)
     var finished by mutableStateOf(false)
     var paused by mutableStateOf(false)
+    /** Lightweight auto-pause: stops the timer without covering the quiz. */
+    var autoPaused by mutableStateOf(false)
     var revealed by mutableStateOf(false)
     var resultAttempt by mutableStateOf<QuizAttempt?>(null)
     var hintText by mutableStateOf<String?>(null)

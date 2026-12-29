@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { motion } from 'motion/react';
 import type { MistakeRecord, Question } from '../types/gat';
 import { MathText } from './MathText';
 import { ComparisonTable } from './ComparisonTable';
@@ -20,28 +21,10 @@ const TOPIC_LABELS: Record<string, string> = {
   logic: 'Logic',
 };
 
-const HALO_BY_DIFF: Record<string, { border: string; shadow: string; badgeBg: string; badgeFg: string; dot: string }> = {
-  hard: {
-    border: 'rgba(239, 68, 68, 0.55)',
-    shadow: '0 0 0 4px rgba(239, 68, 68, 0.16), 0 8px 24px rgba(239, 68, 68, 0.12)',
-    badgeBg: 'rgba(239, 68, 68, 0.15)',
-    badgeFg: '#dc2626',
-    dot: '#ef4444',
-  },
-  medium: {
-    border: 'rgba(245, 158, 11, 0.55)',
-    shadow: '0 0 0 4px rgba(245, 158, 11, 0.16), 0 8px 24px rgba(245, 158, 11, 0.12)',
-    badgeBg: 'rgba(245, 158, 11, 0.15)',
-    badgeFg: '#d97706',
-    dot: '#f59e0b',
-  },
-  easy: {
-    border: 'rgba(34, 197, 94, 0.55)',
-    shadow: '0 0 0 4px rgba(34, 197, 94, 0.16), 0 8px 24px rgba(34, 197, 94, 0.12)',
-    badgeBg: 'rgba(34, 197, 94, 0.15)',
-    badgeFg: '#16a34a',
-    dot: '#22c55e',
-  },
+const DIFF_COLOR: Record<string, string> = {
+  hard: '#dc2626',
+  medium: '#d97706',
+  easy: '#16a34a',
 };
 
 interface FreePracticeViewProps {
@@ -52,21 +35,6 @@ interface FreePracticeViewProps {
   onRecordAnswer: (q: Question, selectedLabel: string, isCorrect: boolean) => void;
   onStartQuiz: (filtered: Question[], label: string) => void;
 }
-
-/** Material 3 Expressive button helper styles */
-const m3BtnBase: React.CSSProperties = {
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  gap: 8,
-  borderRadius: 999,
-  fontWeight: 700,
-  fontSize: 13.5,
-  letterSpacing: '0.01em',
-  padding: '11px 20px',
-  cursor: 'pointer',
-  transition: 'transform 0.14s cubic-bezier(.2,.8,.2,1), background-color 0.18s, box-shadow 0.18s',
-};
 
 export function FreePracticeView({
   questions,
@@ -147,18 +115,21 @@ export function FreePracticeView({
     setShowExplanation(false);
   };
 
-  const pillChip = (active: boolean): React.CSSProperties => ({
-    padding: '7px 14px',
-    borderRadius: 999,
-    border: active ? '1.5px solid var(--md-sys-color-primary, #0f766e)' : '1px solid var(--md-sys-color-outline-variant, rgba(148,163,184,0.38))',
-    background: active ? 'var(--md-sys-color-primary, #0f766e)' : 'var(--md-sys-color-surface-container-low, transparent)',
-    color: active ? 'var(--md-sys-color-on-primary, #fff)' : 'inherit',
-    fontSize: 12.5,
-    fontWeight: 600,
-    cursor: 'pointer',
-    whiteSpace: 'nowrap',
-    transition: 'all 0.15s ease',
-  });
+  const activeFilterCount =
+    (statusFilter !== 'all' ? 1 : 0) +
+    (diffFilter !== 'all' ? 1 : 0) +
+    (topicFilter !== 'all' ? 1 : 0) +
+    (typeFilter !== 'all' ? 1 : 0) +
+    (search.trim() ? 1 : 0);
+
+  const clearFilters = () => {
+    setStatusFilter('all');
+    setDiffFilter('all');
+    setTopicFilter('all');
+    setTypeFilter('all');
+    setSearch('');
+    resetIndex();
+  };
 
   const handleSubmit = () => {
     if (!currentQ) return;
@@ -197,204 +168,247 @@ export function FreePracticeView({
   };
 
   const diff = (currentQ?.difficulty ?? 'medium').toLowerCase();
-  const halo = HALO_BY_DIFF[diff] ?? HALO_BY_DIFF.medium;
   const submitted = currentQ ? submittedAnswers[currentQ.id] : undefined;
   const isAnswered = submitted !== undefined;
   const isCorrect = isAnswered && currentQ ? submitted.toLowerCase() === currentQ.correctLabel.toLowerCase() : false;
   const selectedLabel = currentQ ? (submitted ?? draftPick[currentQ.id]) : undefined;
+  const answeredCount = counts.correct + counts.wrong;
+  const progressPct = counts.all > 0 ? Math.round((answeredCount / counts.all) * 100) : 0;
+  const solutionSteps = currentQ
+    ? (currentQ.explanationSteps?.length
+        ? currentQ.explanationSteps
+        : currentQ.explanation
+          ? [currentQ.explanation]
+          : []
+      ).filter((s) => s.trim().length > 0)
+    : [];
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 16, paddingBottom: 40 }}>
-      {/* Header row */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-        <div>
-          <h2 style={{ margin: 0, fontSize: 22, fontWeight: 800 }}>Free Practice</h2>
-          <p style={{ margin: '4px 0 0', fontSize: 13, opacity: 0.72 }}>
-            Question {filtered.length > 0 ? safeIdx + 1 : 0} of {filtered.length} · Ordered hardest → easiest
-          </p>
+    <div className="fp-root">
+      {/* Header */}
+      <div className="fp-head">
+        <div className="fp-title-wrap">
+          <span className="fp-title-icon">
+            <MaterialIcon name="tune" size={24} />
+          </span>
+          <div>
+            <h2 className="fp-title">Free Practice</h2>
+            <p className="fp-sub">
+              Question {filtered.length > 0 ? safeIdx + 1 : 0} of {filtered.length} · Hardest → easiest
+            </p>
+          </div>
         </div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+        <div className="fp-head-actions">
           <button
             type="button"
+            className={`fp-filter-btn${showFilters ? ' active' : ''}`}
             onClick={() => setShowFilters((v) => !v)}
-            style={{
-              ...m3BtnBase,
-              border: '1.5px solid var(--md-sys-color-outline-variant, rgba(148,163,184,0.4))',
-              background: showFilters ? 'var(--md-sys-color-secondary-container, rgba(20,184,166,0.16))' : 'var(--md-sys-color-surface-container, transparent)',
-              color: 'inherit',
-            }}
           >
-            <MaterialIcon name={showFilters ? 'filter_list_off' : 'filter_list'} size={18} />
-            {showFilters ? 'Hide Filters' : 'Show Filters'}
+            <MaterialIcon name="tune" size={18} />
+            Filters
+            {activeFilterCount > 0 && <span className="fp-filter-badge">{activeFilterCount}</span>}
           </button>
-          <button
+          <motion.button
             type="button"
+            className="fp-quiz-btn"
             disabled={filtered.length === 0}
+            whileHover={filtered.length ? { y: -1 } : undefined}
+            whileTap={filtered.length ? { scale: 0.96 } : undefined}
             onClick={() => onStartQuiz(filtered, `Free Practice (${filtered.length} Qs)`)}
-            style={{
-              ...m3BtnBase,
-              border: 'none',
-              background: 'var(--md-sys-color-primary, #0f766e)',
-              color: 'var(--md-sys-color-on-primary, #fff)',
-              opacity: filtered.length === 0 ? 0.5 : 1,
-            }}
           >
             <MaterialIcon name="play_arrow" size={18} filled />
             Quiz Mode ({filtered.length})
-          </button>
+          </motion.button>
         </div>
       </div>
 
-      {/* Collapsible Filter Panel */}
-      {showFilters && (
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 10,
-            padding: 16,
-            borderRadius: 20,
-            border: '1px solid var(--md-sys-color-outline-variant, rgba(148,163,184,0.3))',
-            background: 'var(--md-sys-color-surface-container-low, rgba(148,163,184,0.06))',
-          }}
-        >
-          <input
-            type="search"
-            placeholder="Search by ID (e.g. ALG-CMP-H-001) or question text…"
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              resetIndex();
-            }}
-            style={{
-              width: '100%',
-              padding: '10px 14px',
-              borderRadius: 999,
-              border: '1px solid var(--md-sys-color-outline-variant, rgba(148,163,184,0.35))',
-              background: 'var(--md-sys-color-surface, transparent)',
-              color: 'inherit',
-              fontSize: 13.5,
-            }}
-          />
-
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
-            <span style={{ fontSize: 11, fontWeight: 700, opacity: 0.65, width: 68 }}>STATUS</span>
-            <button type="button" style={pillChip(statusFilter === 'all')} onClick={() => { setStatusFilter('all'); resetIndex(); }}>
-              All ({counts.all})
-            </button>
-            <button type="button" style={pillChip(statusFilter === 'wrong')} onClick={() => { setStatusFilter('wrong'); resetIndex(); }}>
-              Mistake Bank ({counts.wrong})
-            </button>
-            <button type="button" style={pillChip(statusFilter === 'unsolved')} onClick={() => { setStatusFilter('unsolved'); resetIndex(); }}>
-              Unsolved ({counts.unsolved})
-            </button>
-            <button type="button" style={pillChip(statusFilter === 'correct')} onClick={() => { setStatusFilter('correct'); resetIndex(); }}>
-              Solved ({counts.correct})
-            </button>
+      {/* Progress hero */}
+      <div className="fp-hero">
+        <div className="fp-hero-main">
+          <span className="fp-hero-kicker">Session progress</span>
+          <div className="fp-hero-row">
+            <strong className="fp-hero-big">{progressPct}%</strong>
+            <span className="fp-hero-note">
+              {answeredCount} of {counts.all} questions answered
+            </span>
           </div>
-
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
-            <span style={{ fontSize: 11, fontWeight: 700, opacity: 0.65, width: 68 }}>DIFFICULTY</span>
-            {(['all', 'hard', 'medium', 'easy'] as DiffFilter[]).map((d) => (
-              <button key={d} type="button" style={pillChip(diffFilter === d)} onClick={() => { setDiffFilter(d); resetIndex(); }}>
-                {d === 'all' ? 'All' : d[0].toUpperCase() + d.slice(1)}
-              </button>
-            ))}
-          </div>
-
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
-            <span style={{ fontSize: 11, fontWeight: 700, opacity: 0.65, width: 68 }}>TOPIC</span>
-            <button type="button" style={pillChip(topicFilter === 'all')} onClick={() => { setTopicFilter('all'); resetIndex(); }}>
-              All
-            </button>
-            {(['foundations', 'algebra', 'geometry', 'data_analysis', 'logic'] as TopicFilter[]).map((t) => (
-              <button key={t} type="button" style={pillChip(topicFilter === t)} onClick={() => { setTopicFilter(t); resetIndex(); }}>
-                {TOPIC_LABELS[t]}
-              </button>
-            ))}
-          </div>
-
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
-            <span style={{ fontSize: 11, fontWeight: 700, opacity: 0.65, width: 68 }}>TYPE</span>
-            <button type="button" style={pillChip(typeFilter === 'all')} onClick={() => { setTypeFilter('all'); resetIndex(); }}>
-              All
-            </button>
-            <button type="button" style={pillChip(typeFilter === 'comparison')} onClick={() => { setTypeFilter('comparison'); resetIndex(); }}>
-              Comparison
-            </button>
-            <button type="button" style={pillChip(typeFilter === 'multiple_choice')} onClick={() => { setTypeFilter('multiple_choice'); resetIndex(); }}>
-              Multiple Choice
-            </button>
-            <button type="button" style={pillChip(typeFilter === 'graph_table')} onClick={() => { setTypeFilter('graph_table'); resetIndex(); }}>
-              Tables
-            </button>
+          <div className="fp-progress-track" aria-hidden="true">
+            <motion.span
+              className="fp-progress-fill"
+              initial={false}
+              animate={{ width: `${progressPct}%` }}
+              transition={{ type: 'spring', stiffness: 180, damping: 24 }}
+            />
           </div>
         </div>
+        <div className="fp-hero-stats">
+          <div className="fp-stat fp-stat-success">
+            <span className="fp-stat-value">{counts.correct}</span>
+            <span className="fp-stat-label">Solved</span>
+          </div>
+          <div className="fp-stat fp-stat-error">
+            <span className="fp-stat-value">{counts.wrong}</span>
+            <span className="fp-stat-label">Mistakes</span>
+          </div>
+          <div className="fp-stat fp-stat-neutral">
+            <span className="fp-stat-value">{counts.unsolved}</span>
+            <span className="fp-stat-label">Left</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Collapsible filter panel */}
+      {showFilters && (
+        <motion.div
+          className="fp-filters"
+          initial={{ opacity: 0, y: -6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.2 }}
+        >
+          <div className="fp-search-wrap">
+            <MaterialIcon name="search" size={18} />
+            <input
+              type="search"
+              placeholder="Search by ID (e.g. ALG-CMP-H-001) or question text…"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                resetIndex();
+              }}
+            />
+            {search && (
+              <button type="button" className="fp-icon-btn" aria-label="Clear search" onClick={() => { setSearch(''); resetIndex(); }}>
+                <MaterialIcon name="close" size={16} />
+              </button>
+            )}
+          </div>
+
+          <div className="fp-chip-row">
+            <span className="fp-chip-label">Status</span>
+            <div className="fp-chip-scroll">
+              <button type="button" className={`fp-chip${statusFilter === 'all' ? ' active' : ''}`} onClick={() => { setStatusFilter('all'); resetIndex(); }}>
+                All <small>{counts.all}</small>
+              </button>
+              <button type="button" className={`fp-chip${statusFilter === 'wrong' ? ' active' : ''}`} onClick={() => { setStatusFilter('wrong'); resetIndex(); }}>
+                Mistakes <small>{counts.wrong}</small>
+              </button>
+              <button type="button" className={`fp-chip${statusFilter === 'unsolved' ? ' active' : ''}`} onClick={() => { setStatusFilter('unsolved'); resetIndex(); }}>
+                Unsolved <small>{counts.unsolved}</small>
+              </button>
+              <button type="button" className={`fp-chip${statusFilter === 'correct' ? ' active' : ''}`} onClick={() => { setStatusFilter('correct'); resetIndex(); }}>
+                Solved <small>{counts.correct}</small>
+              </button>
+            </div>
+          </div>
+
+          <div className="fp-chip-row">
+            <span className="fp-chip-label">Level</span>
+            <div className="fp-chip-scroll">
+              {(['all', 'hard', 'medium', 'easy'] as DiffFilter[]).map((d) => (
+                <button key={d} type="button" className={`fp-chip${diffFilter === d ? ' active' : ''}`} onClick={() => { setDiffFilter(d); resetIndex(); }}>
+                  {d === 'all' ? 'All levels' : d[0].toUpperCase() + d.slice(1)}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="fp-chip-row">
+            <span className="fp-chip-label">Topic</span>
+            <div className="fp-chip-scroll">
+              <button type="button" className={`fp-chip${topicFilter === 'all' ? ' active' : ''}`} onClick={() => { setTopicFilter('all'); resetIndex(); }}>
+                All topics
+              </button>
+              {(['foundations', 'algebra', 'geometry', 'data_analysis', 'logic'] as TopicFilter[]).map((t) => (
+                <button key={t} type="button" className={`fp-chip${topicFilter === t ? ' active' : ''}`} onClick={() => { setTopicFilter(t); resetIndex(); }}>
+                  {TOPIC_LABELS[t]}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="fp-chip-row">
+            <span className="fp-chip-label">Format</span>
+            <div className="fp-chip-scroll">
+              <button type="button" className={`fp-chip${typeFilter === 'all' ? ' active' : ''}`} onClick={() => { setTypeFilter('all'); resetIndex(); }}>
+                All formats
+              </button>
+              <button type="button" className={`fp-chip${typeFilter === 'comparison' ? ' active' : ''}`} onClick={() => { setTypeFilter('comparison'); resetIndex(); }}>
+                Comparison
+              </button>
+              <button type="button" className={`fp-chip${typeFilter === 'multiple_choice' ? ' active' : ''}`} onClick={() => { setTypeFilter('multiple_choice'); resetIndex(); }}>
+                Multiple choice
+              </button>
+              <button type="button" className={`fp-chip${typeFilter === 'graph_table' ? ' active' : ''}`} onClick={() => { setTypeFilter('graph_table'); resetIndex(); }}>
+                Tables
+              </button>
+            </div>
+          </div>
+
+          {activeFilterCount > 0 && (
+            <button type="button" className="fp-clear-btn" onClick={clearFilters}>
+              <MaterialIcon name="close" size={15} /> Clear {activeFilterCount} filter{activeFilterCount === 1 ? '' : 's'}
+            </button>
+          )}
+        </motion.div>
       )}
 
-      {/* Single Active Question Card */}
+      {/* Active question card */}
       {!currentQ ? (
-        <div style={{ padding: 32, textAlign: 'center', opacity: 0.7 }}>
-          No questions match the selected filters.
+        <div className="fp-empty">
+          <span className="fp-empty-icon"><MaterialIcon name="search" size={28} /></span>
+          <strong>No questions match these filters</strong>
+          <span>Try a different status, level or topic.</span>
+          {activeFilterCount > 0 && (
+            <button type="button" className="fp-filter-btn active" onClick={clearFilters}>
+              Clear filters
+            </button>
+          )}
         </div>
       ) : (
-        <div
-          style={{
-            borderRadius: 24,
-            padding: 22,
-            border: isAnswered
-              ? isCorrect ? '2px solid #16a34a' : '2px solid #dc2626'
-              : `1.5px solid ${halo.border}`,
-            boxShadow: isAnswered
-              ? isCorrect
-                ? '0 0 0 4px rgba(34, 197, 94, 0.24), 0 8px 24px rgba(34, 197, 94, 0.16)'
-                : '0 0 0 4px rgba(239, 68, 68, 0.24), 0 8px 24px rgba(239, 68, 68, 0.16)'
-              : halo.shadow,
-            background: isAnswered
-              ? isCorrect ? 'rgba(34, 197, 94, 0.06)' : 'rgba(239, 68, 68, 0.06)'
-              : 'var(--md-sys-color-surface, transparent)',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 16,
-            transition: 'border-color 0.2s, box-shadow 0.2s, background 0.2s',
-          }}
+        <motion.div
+          key={currentQ.id}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.22, ease: [0.2, 0.9, 0.2, 1] }}
+          className={`fp-qcard${isAnswered ? (isCorrect ? ' is-correct' : ' is-wrong') : ''}`}
         >
+          <span className="fp-qcard-accent" style={{ background: isAnswered ? (isCorrect ? '#16a34a' : '#dc2626') : DIFF_COLOR[diff] ?? DIFF_COLOR.medium }} />
+
           {/* Meta row */}
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center', justifyContent: 'space-between' }}>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
-              <code style={{ fontSize: 12, fontWeight: 700, opacity: 0.75 }}>{currentQ.id}</code>
-              <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 10px', borderRadius: 999, background: halo.badgeBg, color: halo.badgeFg, textTransform: 'uppercase' }}>
+          <div className="fp-meta">
+            <div className="fp-meta-left">
+              <code className="fp-qid">{currentQ.id}</code>
+              <span className="fp-tag" style={{ color: DIFF_COLOR[diff] ?? DIFF_COLOR.medium, background: `${DIFF_COLOR[diff] ?? DIFF_COLOR.medium}1f` }}>
                 {diff}
               </span>
-              <span style={{ fontSize: 11, fontWeight: 600, padding: '3px 10px', borderRadius: 999, background: 'rgba(148,163,184,0.18)' }}>
-                {TOPIC_LABELS[currentQ.topic ?? ''] ?? currentQ.topic}
+              <span className="fp-tag fp-tag-neutral">
+                {TOPIC_LABELS[currentQ.topic ?? ''] ?? currentQ.topic ?? 'Quantitative'}
               </span>
-              {currentQ.type === 'comparison' && (
-                <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 10px', borderRadius: 999, background: 'rgba(20,184,166,0.15)', color: '#0f766e' }}>
-                  Comparison
-                </span>
-              )}
+              {currentQ.type === 'comparison' && <span className="fp-tag fp-tag-primary">Comparison</span>}
+              {currentQ.lessonTitle && <span className="fp-tag fp-tag-neutral">{currentQ.lessonTitle}</span>}
             </div>
             <span
+              className="fp-status-pill"
               style={{
-                fontSize: 11.5,
-                fontWeight: 700,
-                padding: '3px 10px',
-                borderRadius: 999,
                 background:
                   getStatus(currentQ) === 'wrong'
-                    ? 'rgba(239,68,68,0.15)'
+                    ? 'var(--md-sys-color-error-container)'
                     : getStatus(currentQ) === 'correct'
-                      ? 'rgba(34,197,94,0.15)'
-                      : 'rgba(148,163,184,0.15)',
-                color: getStatus(currentQ) === 'wrong' ? '#dc2626' : getStatus(currentQ) === 'correct' ? '#16a34a' : 'inherit',
+                      ? 'var(--md-sys-color-success-container)'
+                      : 'var(--md-sys-color-surface-container-high)',
+                color:
+                  getStatus(currentQ) === 'wrong'
+                    ? 'var(--md-sys-color-on-error-container)'
+                    : getStatus(currentQ) === 'correct'
+                      ? 'var(--md-sys-color-on-success-container)'
+                      : 'var(--md-sys-color-on-surface-variant)',
               }}
             >
               {getStatus(currentQ) === 'wrong' ? 'Mistake' : getStatus(currentQ) === 'correct' ? 'Solved' : 'Unsolved'}
             </span>
           </div>
 
-          {/* Prompt / Comparison Table */}
+          {/* Prompt */}
           {currentQ.type === 'comparison' && currentQ.comparisonValue1 && currentQ.comparisonValue2 ? (
             <ComparisonTable
               stem={currentQ.comparisonStem}
@@ -402,236 +416,162 @@ export function FreePracticeView({
               value2={currentQ.comparisonValue2}
             />
           ) : (
-            <div style={{ fontSize: 16, lineHeight: 1.6 }}>
+            <div className="fp-prompt">
               <MathText text={currentQ.promptHtml || currentQ.promptText} />
             </div>
           )}
 
           {currentQ.imageUrl && (
             <img
+              className="fp-diagram"
               src={currentQ.imageUrl}
               alt={`Diagram for ${currentQ.id}`}
               onClick={() => setZoomedImg(currentQ.imageUrl!)}
-              style={{
-                maxWidth: '100%',
-                maxHeight: 300,
-                objectFit: 'contain',
-                borderRadius: 12,
-                alignSelf: 'center',
-                cursor: 'zoom-in',
-                background: '#fff',
-                padding: 6,
-              }}
             />
           )}
 
           {/* Choices */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: 10 }}>
+          <div className="fp-choices">
             {currentQ.choices.map((c) => {
               const lbl = c.label.toLowerCase();
               const isSelected = selectedLabel === lbl;
               const isAns = lbl === currentQ.correctLabel.toLowerCase();
-              let bg = 'var(--md-sys-color-surface-container-low, rgba(148,163,184,0.06))';
-              let border = '1.5px solid var(--md-sys-color-outline-variant, rgba(148,163,184,0.32))';
-              if (isAnswered) {
-                if (isAns) {
-                  bg = 'rgba(34, 197, 94, 0.16)';
-                  border = '2px solid #16a34a';
-                } else if (isSelected) {
-                  bg = 'rgba(239, 68, 68, 0.16)';
-                  border = '2px solid #dc2626';
-                }
-              } else if (isSelected) {
-                bg = 'var(--md-sys-color-primary-container, rgba(20,184,166,0.18))';
-                border = '2px solid var(--md-sys-color-primary, #0f766e)';
-              }
+              const state = isAnswered
+                ? isAns
+                  ? 'correct'
+                  : isSelected
+                    ? 'wrong'
+                    : 'idle'
+                : isSelected
+                  ? 'selected'
+                  : 'idle';
               return (
-                <button
+                <motion.button
                   key={lbl}
                   type="button"
                   disabled={isAnswered}
+                  whileTap={isAnswered ? undefined : { scale: 0.985 }}
                   onClick={() => setDraftPick((prev) => ({ ...prev, [currentQ.id]: lbl }))}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 10,
-                    textAlign: 'left',
-                    padding: '13px 16px',
-                    borderRadius: 18,
-                    border,
-                    background: bg,
-                    color: 'inherit',
-                    cursor: isAnswered ? 'default' : 'pointer',
-                    fontSize: 14,
-                    transition: 'all 0.14s ease',
-                  }}
+                  className={`fp-choice${state !== 'idle' ? ` ${state}` : ''}`}
                 >
-                  <span
-                    style={{
-                      width: 28,
-                      height: 28,
-                      borderRadius: '50%',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      fontWeight: 800,
-                      fontSize: 12.5,
-                      textTransform: 'uppercase',
-                      flexShrink: 0,
-                      background:
-                        isAnswered && isAns
-                          ? '#16a34a'
-                          : isAnswered && isSelected
-                            ? '#dc2626'
-                            : isSelected
-                              ? 'var(--md-sys-color-primary, #0f766e)'
-                              : 'rgba(148,163,184,0.22)',
-                      color: isAnswered && (isAns || isSelected) ? '#fff' : isSelected ? '#fff' : 'inherit',
-                    }}
-                  >
-                    {lbl}
-                  </span>
-                  <span style={{ flex: 1 }}>
+                  <span className="fp-choice-badge">{lbl}</span>
+                  <span className="fp-choice-text">
                     <MathText text={c.text} />
                   </span>
-                </button>
+                  {isAnswered && isAns && <MaterialIcon name="check_circle" size={20} filled />}
+                  {isAnswered && !isAns && isSelected && <MaterialIcon name="close" size={20} />}
+                </motion.button>
               );
             })}
           </div>
 
-          {/* Material 3 Expressive Action Controls */}
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', justifyContent: 'space-between', paddingTop: 4 }}>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-              <button
-                type="button"
-                disabled={safeIdx === 0}
-                onClick={handlePrev}
-                style={{
-                  ...m3BtnBase,
-                  border: '1.5px solid var(--md-sys-color-outline-variant, rgba(148,163,184,0.4))',
-                  background: 'var(--md-sys-color-surface-container, transparent)',
-                  color: 'inherit',
-                  opacity: safeIdx === 0 ? 0.45 : 1,
-                }}
-              >
-                <MaterialIcon name="arrow_back" size={18} />
-                Previous
+          {/* Actions */}
+          <div className="fp-actions">
+            <div className="fp-actions-left">
+              <button type="button" className="fp-btn fp-btn-tonal" disabled={safeIdx === 0} onClick={handlePrev}>
+                <MaterialIcon name="chevron_left" size={18} /> Previous
               </button>
-              <button
-                type="button"
-                onClick={handleSkip}
-                disabled={safeIdx >= filtered.length - 1}
-                style={{
-                  ...m3BtnBase,
-                  border: 'none',
-                  background: 'var(--md-sys-color-secondary-container, rgba(148,163,184,0.2))',
-                  color: 'var(--md-sys-color-on-secondary-container, inherit)',
-                  opacity: safeIdx >= filtered.length - 1 ? 0.45 : 1,
-                }}
-              >
-                <MaterialIcon name="skip_next" size={18} />
-                Skip
+              <button type="button" className="fp-btn fp-btn-ghost" disabled={safeIdx >= filtered.length - 1} onClick={handleSkip}>
+                <MaterialIcon name="skip_next" size={18} /> Skip
               </button>
             </div>
-
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            <div className="fp-actions-right">
               {!isAnswered ? (
-                <button
+                <motion.button
                   type="button"
+                  className="fp-btn fp-btn-primary"
                   disabled={!draftPick[currentQ.id]}
+                  whileTap={draftPick[currentQ.id] ? { scale: 0.96 } : undefined}
                   onClick={handleSubmit}
-                  style={{
-                    ...m3BtnBase,
-                    border: 'none',
-                    background: 'var(--md-sys-color-primary, #0f766e)',
-                    color: 'var(--md-sys-color-on-primary, #fff)',
-                    boxShadow: draftPick[currentQ.id] ? '0 4px 16px rgba(15,118,110,0.32)' : 'none',
-                    opacity: draftPick[currentQ.id] ? 1 : 0.45,
-                  }}
                 >
-                  <MaterialIcon name="check_circle" size={18} filled />
-                  Submit Answer
-                </button>
+                  <MaterialIcon name="check_circle" size={18} filled /> Submit Answer
+                </motion.button>
               ) : (
-                <button
+                <motion.button
                   type="button"
+                  className="fp-btn fp-btn-primary"
                   disabled={safeIdx >= filtered.length - 1}
+                  whileTap={safeIdx < filtered.length - 1 ? { scale: 0.96 } : undefined}
                   onClick={handleNext}
-                  style={{
-                    ...m3BtnBase,
-                    border: 'none',
-                    background: 'var(--md-sys-color-primary, #0f766e)',
-                    color: 'var(--md-sys-color-on-primary, #fff)',
-                    opacity: safeIdx >= filtered.length - 1 ? 0.45 : 1,
-                  }}
                 >
-                  Next
-                  <MaterialIcon name="arrow_forward" size={18} />
-                </button>
+                  Next question <MaterialIcon name="chevron_right" size={18} />
+                </motion.button>
               )}
             </div>
           </div>
 
-          {/* Explanation */}
-          {currentQ.explanation && (isAnswered || showExplanation) && (
-            <div
-              style={{
-                marginTop: 4,
-                padding: 14,
-                borderRadius: 16,
-                background: 'var(--md-sys-color-surface-container-low, rgba(148,163,184,0.08))',
-                fontSize: 14,
-                lineHeight: 1.6,
-                overflowX: 'auto',
-              }}
+          {/* Result + explanation */}
+          {isAnswered && (
+            <motion.div
+              className={`fp-result${isCorrect ? ' correct' : ' wrong'}`}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.24 }}
             >
-              <strong style={{ display: 'block', marginBottom: 6, fontSize: 12.5, textTransform: 'uppercase', letterSpacing: '0.05em', opacity: 0.7 }}>
-                Explanation
-              </strong>
-              <MathText text={currentQ.explanation} />
-            </div>
+              <div className="fp-result-head">
+                <span className="fp-result-icon">
+                  <MaterialIcon name={isCorrect ? 'verified' : 'error'} size={22} filled />
+                </span>
+                <div>
+                  <strong>{isCorrect ? 'Correct!' : 'Not quite.'}</strong>
+                  <span>
+                    Correct answer: <b>{currentQ.correctLabel.toUpperCase()}</b>){' '}
+                    <MathText text={currentQ.choices.find((c) => c.label === currentQ.correctLabel)?.text ?? ''} />
+                  </span>
+                </div>
+              </div>
+
+              {solutionSteps.length > 0 && (
+                <div className="fp-steps">
+                  <span className="fp-steps-label">Step-by-step solution</span>
+                  {solutionSteps.map((s, i) => (
+                    <div key={i} className="fp-step">
+                      <span className="fp-step-num">{i + 1}</span>
+                      <div className="fp-step-text">
+                        <MathText text={s} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {currentQ.note && (
+                <div className="fp-note">
+                  <MaterialIcon name="lightbulb" size={15} /> <MathText text={currentQ.note} />
+                </div>
+              )}
+            </motion.div>
           )}
-        </div>
+        </motion.div>
       )}
 
-      {/* Question Navigator Grid Below */}
-      <div
-        style={{
-          padding: 16,
-          borderRadius: 20,
-          border: '1px solid var(--md-sys-color-outline-variant, rgba(148,163,184,0.3))',
-          background: 'var(--md-sys-color-surface-container-low, rgba(148,163,184,0.05))',
-        }}
-      >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-          <strong style={{ fontSize: 13 }}>All Questions ({filtered.length})</strong>
-          <span style={{ fontSize: 11.5, opacity: 0.68 }}>Green = Solved · Red = Mistake · Amber = Skipped</span>
+      {/* Navigator */}
+      <div className="fp-nav">
+        <div className="fp-nav-head">
+          <strong>Question navigator ({filtered.length})</strong>
+          <div className="fp-legend">
+            <span><i className="fp-dot fp-dot-correct" /> Solved</span>
+            <span><i className="fp-dot fp-dot-wrong" /> Mistake</span>
+            <span><i className="fp-dot fp-dot-skip" /> Skipped</span>
+            <span><i className="fp-dot fp-dot-hard" /> Hard</span>
+            <span><i className="fp-dot fp-dot-medium" /> Medium</span>
+            <span><i className="fp-dot fp-dot-easy" /> Easy</span>
+          </div>
         </div>
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(40px, 1fr))',
-            gap: 6,
-            maxHeight: 260,
-            overflowY: 'auto',
-            paddingRight: 2,
-          }}
-        >
+        <div className="fp-grid">
           {filtered.map((q, idx) => {
             const st = getStatus(q);
             const isCurrent = idx === safeIdx;
             const isSkipped = skippedIds.has(q.id) && !submittedAnswers[q.id];
             const d = (q.difficulty ?? 'medium').toLowerCase();
-            const bg =
-              st === 'correct'
-                ? 'rgba(34, 197, 94, 0.22)'
-                : st === 'wrong'
-                  ? 'rgba(239, 68, 68, 0.22)'
-                  : isSkipped
-                    ? 'rgba(245, 158, 11, 0.22)'
-                    : 'var(--md-sys-color-surface, rgba(148,163,184,0.1))';
-            const fg =
-              st === 'correct' ? '#16a34a' : st === 'wrong' ? '#dc2626' : isSkipped ? '#d97706' : 'inherit';
+            const tileClass =
+              st === 'correct' && !isCurrent
+                ? ' solved'
+                : st === 'wrong' && !isCurrent
+                  ? ' mistake'
+                  : isSkipped && !isCurrent
+                    ? ' skipped'
+                    : '';
             return (
               <button
                 key={q.id}
@@ -641,19 +581,12 @@ export function FreePracticeView({
                   setCurrentIdx(idx);
                   setShowExplanation(false);
                 }}
-                style={{
-                  height: 36,
-                  borderRadius: 12,
-                  border: isCurrent
-                    ? '2px solid var(--md-sys-color-primary, #0f766e)'
-                    : `1px solid ${(HALO_BY_DIFF[d] ?? HALO_BY_DIFF.medium).border}`,
-                  background: bg,
-                  color: fg,
-                  fontWeight: isCurrent ? 800 : 600,
-                  fontSize: 12,
-                  cursor: 'pointer',
-                  boxShadow: isCurrent ? '0 0 0 2px rgba(20,184,166,0.28)' : 'none',
-                }}
+                className={`fp-tile${tileClass}${isCurrent ? ' current' : ''}`}
+                style={
+                  isCurrent
+                    ? { borderColor: 'var(--md-sys-color-primary)', boxShadow: '0 0 0 3px color-mix(in srgb, var(--md-sys-color-primary) 26%, transparent)' }
+                    : { borderColor: `${DIFF_COLOR[d] ?? DIFF_COLOR.medium}80` }
+                }
               >
                 {idx + 1}
               </button>
@@ -663,21 +596,11 @@ export function FreePracticeView({
       </div>
 
       {zoomedImg && (
-        <div
-          onClick={() => setZoomedImg(null)}
-          style={{
-            position: 'fixed',
-            inset: 0,
-            background: 'rgba(0,0,0,0.82)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 9999,
-            padding: 20,
-            cursor: 'zoom-out',
-          }}
-        >
-          <img src={zoomedImg} alt="Zoomed diagram" style={{ maxWidth: '95%', maxHeight: '95%', borderRadius: 12, background: '#fff', padding: 8 }} />
+        <div className="fp-zoom" onClick={() => setZoomedImg(null)}>
+          <img src={zoomedImg} alt="Zoomed diagram" />
+          <button type="button" className="fp-zoom-close" aria-label="Close diagram">
+            <MaterialIcon name="close" size={20} />
+          </button>
         </div>
       )}
     </div>

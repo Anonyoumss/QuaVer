@@ -224,17 +224,39 @@ enum class ThemeMode { system, light, dark }
 @Serializable
 enum class ColorPalette { teal, ocean, slate }
 @Serializable
-enum class AiProvider { gemini, openai }
+enum class AiProvider { gemini, openai, anthropic, openrouter, groq, deepseek }
+
+/** One configured AI provider + model + key. Entries are tried in order for fallback. */
+@Serializable
+data class AiKeyEntry(
+    val id: String = "",
+    val provider: AiProvider = AiProvider.gemini,
+    val model: String = "",
+    val apiKey: String = "",
+    val label: String? = null,
+)
+
+/** One message in a persisted AI tutor chat. */
+@Serializable
+data class ChatMessage(
+    val role: String = "user",
+    val content: String = "",
+    val at: String = "",
+)
 
 @Serializable
 data class AppSettings(
     val theme: ThemeMode = ThemeMode.system,
     val palette: ColorPalette = ColorPalette.teal,
     val aiProvider: AiProvider = AiProvider.gemini,
-    val aiModel: String = "gemini-4-hydrogen",
+    val aiModel: String = "gemini-3.1-flash-lite",
     val aiApiKey: String = "",
+    /** Ordered fallback list of API keys/providers. First working entry is used. */
+    val aiKeys: List<AiKeyEntry> = emptyList(),
     val firebaseEnabled: Boolean = false,
     val timedMode: Boolean = true,
+    /** Auto-pause only stops the timer (default true) instead of leaving the quiz. */
+    val autoPauseEnabled: Boolean = true,
     val remindersEnabled: Boolean = false,
     val readerUnlocked: Boolean = false,
 )

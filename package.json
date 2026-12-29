@@ -3,7 +3,7 @@
   "description": "GAT Quantitative quiz studio with AI tutor, FSRS flashcards, whiteboard, and study planner",
   "author": "Anonyoumss",
   "private": true,
-  "version": "2.0.3",
+  "version": "2.0.4",
   "type": "module",
   "desktopName": "quaver",
   "main": "electron/main.cjs",

@@ -34,7 +34,8 @@ html,body{margin:0;padding:0;width:100%;min-height:100%;font-family:'Plus Jakart
 .katex{font-size:1.08em;}
 `;
 
-const BASE_STYLE_SNIPPET = `${BASE_STYLE_FULL}body{background:#0b1020;color:#f8fafc;}`;
+// Material 3 Expressive fallback surface (light teal tonal palette, never purple).
+const BASE_STYLE_SNIPPET = `${BASE_STYLE_FULL}body{background:#f6f9f9;color:#0f1d1e;}`;
 
 function extractVisualHtml(raw: string): string {
   let text = raw.trim();
@@ -147,7 +148,7 @@ export function buildVisualDoc(rawHtml: string): string {
   return `<!doctype html><html><head>${injection}</head><body>${serialized}</body></html>`;
 }
 
-/** Prompt that asks the model for a colourful, interactive, self-contained animated lesson. */
+/** Prompt that asks the model for a Material 3 Expressive, interactive, self-contained animated lesson. */
 export function buildVisualPrompt(question: Question): string {
   const correct = question.choices.find((c) => c.label === question.correctLabel);
   const choices = question.choices
@@ -158,42 +159,51 @@ export function buildVisualPrompt(question: Question): string {
     .map((s, i) => `${i + 1}. ${s}`)
     .join('\n');
 
-  return `You are a world-class math explainer and motion designer. Build ONE self-contained, interactive, step-by-step animated HTML lesson that visually teaches this exact GAT Quantitative problem. Match the quality and layout of a hand-crafted interactive solver page, not a tiny static diagram.
+  return `You are a world-class math teacher and Material 3 Expressive motion designer. Build ONE self-contained, interactive, step-by-step animated HTML lesson that teaches this exact GAT Quantitative problem in depth. Match a hand-crafted interactive solver page — not a toy diagram and not a purple AI template.
 
 HARD RULES
 - Output ONLY the HTML. Always output a full document starting with <!DOCTYPE html>. No markdown fences, no commentary.
 - No external resources: no CDN, no images, no web fonts, no iframes, no external scripts or stylesheets. Do NOT add your own KaTeX/MathJax script or link — the app injects KaTeX and its CSS automatically. Use inline CSS, vanilla JS and inline SVG only.
 - Math: write every formula in HTML content as LaTeX wrapped in $...$ (inline) or $$...$$ (display). KaTeX renders them automatically. Write single backslashes (\\frac, not \\\\frac) and do NOT escape the dollar signs. Never put plain words inside $...$. Inside SVG <text> use plain Unicode labels (60°, ×, −, ∠, =) because KaTeX does not run inside SVG.
-- Must feel alive: start on step 1 and auto-play the steps after load (about 2.5–3.5 s per step), with a working Pause. Include clearly styled clickable controls: Prev, Next Step, Auto-Play/Pause, Reset, and clickable numbered step pills/dots. Add at least one interactive sandbox (range slider, preset buttons, or clickable objects/tokens) that changes a value and updates the diagram and numbers instantly. No alert(), no top-level navigation, no links that leave the page.
-- Keep it under 700 lines. It must run inside a sandboxed iframe with scripts only: use addEventListener or element properties, avoid inline event handlers that rely on top/window navigation. Make it responsive and readable at 700×440 and fullscreen; allow vertical scrolling for long pages and never clip controls with overflow:hidden.
+- Keep it under 1000 lines. It must run inside a sandboxed iframe with scripts only: use addEventListener or element properties, avoid inline event handlers that rely on top/window navigation. No alert(), no top-level navigation, no links that leave the page.
 
-REFERENCE LOOK AND FEEL (follow this layout closely)
-- Dark slate theme: page background #0f172a (or #0f1117), cards/panels #1e293b (or #181c26), inner panels #263348/#0b1222, borders #334155/#2d3548, primary text #f1f5f9, muted text #94a3b8.
-- Accent colours: cyan/blue #38bdf8 or #4f8cff, green #34d399 or #4ade80, amber/gold #fbbf24 or #f5b041, rose/pink #fb7185 or #f472b6, violet #a78bfa. Use tinted backgrounds (rgba accent at 12–20% opacity), 1px accent borders and coloured left borders on rule boxes.
-- Structure: (1) header card with a bold accent title, short subtitle and a step pill row; (2) a main stage card with a large animated SVG/CSS scene/diagram and a highlighted token or formula line, plus a step indicator ("Step N of M") and progress dots/pills; (3) an explanation panel/card with a small "Step N of M" badge, bold step title, short body text and a highlighted "law/formula box" (or a dark inner box with a coloured left border); (4) a controls bar under the scene (Prev / Next / Auto-Play / Reset / step pills); (5) one compact interactive sandbox card (sliders/table or preset buttons); (6) a "Core Rule / Exam Shortcut" summary card at the bottom.
-- Motion: animate scene elements with CSS transitions/keyframes — fade, slide, pop-in, stroke draw, pulsing glow — and highlight the active step's tokens/objects in accent colours (for example common-factor tokens as chips, hidden "× 1" chips, coloured angle arcs, arrows showing flips). Update the diagram, active step pill, explanation and numbers together on every step.
-- Use a two-column responsive grid for scene + explanation when it fits (single column under 900px). Buttons: dark panel background with 1px border, 8–10px radius, bold 600 text; primary button uses the accent background. Never plain white, never grey wireframes, never unstyled buttons.
+MATERIAL 3 EXPRESSIVE DESIGN (MANDATORY)
+- Use Material 3 Expressive. NEVER use purple, violet, indigo or magenta page or panel backgrounds or gradients. These colours are forbidden anywhere in the page: #7c3aed, #8b5cf6, #a855f7, #6d28d9, #4c1d95, #4f46e5, #6366f1, #c084fc, #8b5cf6, #a78bfa (as a large background), #1e1b4b. No neon glow backgrounds and no dark navy/purple "AI" look.
+- Light M3 tonal palette (default): page background #f6f9f9, surface #edf3f3, surface container #e2ebeb, surface container high #d9e4e4, card #ffffff, on-surface #0f1d1e, on-surface-variant #45585a, outline-variant #dbe5e5, primary #00696d, on-primary #f3fafd, primary-container #bdecef, on-primary-container #004f53, secondary-container #cde7e8, on-secondary-container #0d3436, tertiary-container #f0dfae, on-tertiary-container #584500, success #146c43 on #c4eed7, error #a8363b on #f9dede. Optional dark mode via @media (prefers-color-scheme: dark): background #0c1415, surface #121d1e, surface-container #1a2a2c, surface-container-high #223436, on-surface #e2efef, on-surface-variant #9db4b5, primary #59d2d7, on-primary #00363a, primary-container #0f4a4e, tertiary-container #4a3a12.
+- Shape and components: large rounded corners (24–32px cards, 16–20px inner panels, 999px pills), tonal surfaces instead of hard borders, never grey wireframes or unstyled buttons. Highlight the active step with primary-container fill, a bold step chip and small expressive shapes/icons. Use colour for meaning only: teal primary, amber/gold for the formula/rule box, green for correct/final answer, red/rose for the common trap.
+- Typography: system sans (system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif), headings 700–800 weight, body 15–17px with 1.55 line-height, generous spacing. Buttons: pill shape (999px radius), at least 44px tall, solid primary for the main action, tonal surface-container for secondary actions, clear hover/active states.
+- Motion should feel M3 Expressive: springy easing cubic-bezier(0.2, 0.9, 0.2, 1) or cubic-bezier(0.34, 1.56, 0.64, 1), 180–420ms transitions, pop/overshoot when a step changes, staggered fade-slide-in for explanation lines, smooth SVG draw/morph and a gentle highlight pulse on the active object. Playful but readable.
+- Layout: single column max-width 980px. (1) Header card with title, subtitle and numbered step pills; (2) main stage card with the animated SVG/CSS scene, "Step N of M" badge and progress dots; (3) explanation card with step title, detailed body and a formula/law box with a coloured left border; (4) controls row (Prev, Next, Auto-Play/Pause, Reset, step pills) under the stage; (5) interactive sandbox card; (6) "Core Rule & Exam Shortcut" summary card; (7) final answer reveal with success animation. Two-column grid for scene + explanation above 880px, single column below. Must look right at 700px wide and on mobile, scroll vertically, never clip controls with overflow:hidden.
 
-CONTENT
-- Make it concrete: draw the actual objects from the question with SVG/CSS and animate them (cards/deck, cars on a road, coins in piles, bars comparing quantities, geometric shapes, angle arcs, shaded regions, number lines). Show the real numbers from the question on screen.
-- Walk through the solution in 4–6 synced steps: (1) show the given data visually, (2) the key idea or formula, (3) substitute the numbers, (4) compute step by step, (5) show the final answer $...$ highlighted with a cheerful success animation. Include the correct choice text and a short exam shortcut.
-- Do not include any visible text that explains these instructions. No placeholder text like "lorem".
+CONTENT DEPTH (NOT A TOY)
+- Draw the actual objects and the real numbers from this question with SVG/CSS and animate them (cards/deck, cars on a road, coins in piles, bars, geometric shapes, angle arcs, shaded regions, number lines, tables). The scene must change visibly on every step.
+- Use 6 to 8 detailed, synced steps. Each step has a short title, 2–3 full sentences explaining WHY (not just a formula), the key formula/law in a highlighted box, and a visible change in the diagram with active values highlighted. Cover: (1) understand the question and show the given data, (2) choose the concept/formula and explain why it fits, (3) set up the equation clearly, (4) carry out the computation line by line including cancellation/units, (5) verify or estimate to check reasonableness, (6) state the final answer with the full correct choice text and a cheerful success animation, (7) exam shortcut and the common trap/wrong choice to avoid.
+- Add a real interactive sandbox: sliders or preset buttons that change the numbers and instantly recompute the scene, live values and answer (for example change total, rate, ratio or side lengths). The sandbox must actually work and update the diagram and formulas.
+- Include worked context on screen: the question's given data, topic and difficulty, and the common trap. Use the reference explanation steps provided in the question data.
+- Auto-play the steps after load (about 3–3.5 seconds per step) with a working Pause; clicking a step pill jumps to that step and pauses autoplay.
+- Do not include any visible text about these instructions. No placeholder text like "lorem".
 
-QUESTION
+ANIMATION PERFORMANCE (REQUIRED)
+- Animate only transform and opacity (plus SVG stroke-dashoffset/fill) for smooth 60fps motion. Avoid animating width, height, top, left, box-shadow, filter or blur.
+- Use CSS transitions/keyframes where possible. Use requestAnimationFrame only when needed, cancel it on step change, and pause timers/animations when document.hidden is true. Set will-change only on the few moving elements.
+- Respect @media (prefers-reduced-motion: reduce) by disabling long/infinite animations while keeping the static diagram readable.
+- Keep DOM and SVG modest (under about 300 nodes), no infinite heavy loops, no setInterval faster than 50ms, clean up timers on step change.
+
+QUESTION CONTEXT
 - ID: ${question.id}
 - Topic: ${question.lessonTitle ?? question.topic ?? 'Quantitative'}
+- Chapter: ${question.moduleTitle ?? question.topic ?? 'Quantitative'}
 - Difficulty: ${question.difficulty ?? 'medium'}
 - Prompt: ${question.promptText}
 - Choices:
 ${choices}
 - Correct answer: ${question.correctLabel}) ${correct?.text ?? ''}
-${steps ? `- Reference solution steps:\n${steps}` : question.explanation ? `- Reference explanation: ${question.explanation}` : ''}
-`;
+${question.note ? `- Hint/note: ${question.note}\n` : ''}${steps ? `- Reference solution steps:\n${steps}\n` : ''}${question.explanation ? `- Reference explanation: ${question.explanation}\n` : ''}`;
 }
 
 /** Calls the AI (with key fallback) and returns cleaned, self-contained animation HTML. */
 export async function generateAnimatedVisual(settings: AppSettings, question: Question): Promise<string> {
-  const raw = await aiText(settings, buildVisualPrompt(question));
+  const raw = await aiText(settings, buildVisualPrompt(question), 8192);
   const html = extractVisualHtml(raw);
   if (html.length < 40 || !html.includes('<')) {
     throw new Error('The AI did not return a usable animation. Try again.');

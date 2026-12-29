@@ -38,10 +38,15 @@ import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import com.anonyoumss.gatver.ai.ChatTurn
 import com.anonyoumss.gatver.ai.MistakeStoryItem
+import com.anonyoumss.gatver.ai.buildVisualDoc
 import com.anonyoumss.gatver.ai.explainAnswer
+import com.anonyoumss.gatver.ai.generateAnimatedVisual
 import com.anonyoumss.gatver.ai.generateMistakeStory
 import com.anonyoumss.gatver.ai.getQuestionHint
+import com.anonyoumss.gatver.ai.hasAiKey
+import com.anonyoumss.gatver.ai.tutorChat
 import com.anonyoumss.gatver.data.*
 import com.anonyoumss.gatver.quiz.buildRetakeSession
 import com.anonyoumss.gatver.stats.computeQuestionStats
@@ -70,28 +75,31 @@ fun QuizScreen(app: GatAppState, qs: QuizRuntimeState) {
     DisposableEffect(lifecycleOwner) {
         val obs = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_STOP && !qs.finished && !qs.paused) {
-                app.pauseQuiz(qs)
+                // Auto-pause only stops the timer; progress is already saved and the quiz stays open.
+                qs.autoPaused = true
             }
         }
         lifecycleOwner.lifecycle.addObserver(obs)
         onDispose { lifecycleOwner.lifecycle.removeObserver(obs) }
     }
 
-    // timers
-    LaunchedEffect(qs.paused, qs.finished) {
-        while (!qs.paused && !qs.finished) {
+    // timers (stop on manual pause, auto-pause, or while the answer is revealed)
+    LaunchedEffect(qs.paused, qs.finished, qs.autoPaused, qs.revealed) {
+        while (!qs.paused && !qs.finished && !qs.autoPaused) {
             delay(1000)
-            qs.elapsedSeconds += 1
-            if (session.timed) {
-                perQuestionLeft -= 1
-                if (perQuestionLeft <= 0) {
-                    qs.currentIndex = min(qs.currentIndex + 1, session.questions.size - 1)
-                    perQuestionLeft = session.secondsPerQuestion
+            if (!qs.revealed) {
+                qs.elapsedSeconds += 1
+                if (session.timed) {
+                    perQuestionLeft -= 1
+                    if (perQuestionLeft <= 0) {
+                        qs.currentIndex = min(qs.currentIndex + 1, session.questions.size - 1)
+                        perQuestionLeft = session.secondsPerQuestion
+                    }
                 }
-            }
-            // idle detection
-            if ((System.currentTimeMillis() - lastInteraction) / 1000 > IDLE_PAUSE_SECONDS) {
-                app.pauseQuiz(qs)
+                // idle detection: pause only the timer
+                if ((System.currentTimeMillis() - lastInteraction) / 1000 > IDLE_PAUSE_SECONDS) {
+                    qs.autoPaused = true
+                }
             }
         }
     }
@@ -103,7 +111,10 @@ fun QuizScreen(app: GatAppState, qs: QuizRuntimeState) {
         }
     }
 
-    val touch = { lastInteraction = System.currentTimeMillis() }
+    val touch = {
+        lastInteraction = System.currentTimeMillis()
+        if (qs.autoPaused) qs.autoPaused = false
+    }
 
     Box(
         Modifier
@@ -168,6 +179,33 @@ fun QuizScreen(app: GatAppState, qs: QuizRuntimeState) {
                     progress = { (qs.currentIndex + 1).toFloat() / session.questions.size },
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                 )
+
+                if (qs.autoPaused && !qs.paused && !qs.finished) {
+                    Surface(
+                        color = MaterialTheme.colorScheme.tertiaryContainer,
+                        shape = RoundedCornerShape(16.dp),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+                    ) {
+                        Row(
+                            Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            MaterialIcon(Icons.Timer, sizeSp = 18,
+                                tint = MaterialTheme.colorScheme.onTertiaryContainer)
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                if (qs.revealed) "Timer paused while the answer is shown" else "Timer paused — your progress is saved",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onTertiaryContainer,
+                                modifier = Modifier.weight(1f),
+                            )
+                            TextButton(onClick = {
+                                qs.autoPaused = false
+                                lastInteraction = System.currentTimeMillis()
+                            }) { Text("Resume timer") }
+                        }
+                    }
+                }
 
                 if (question != null) {
                     AnimatedContent(
@@ -650,6 +688,7 @@ private fun QuestionBody(app: GatAppState, qs: QuizRuntimeState, q: Question, to
             var visualLoading by remember(q.id) { mutableStateOf(false) }
             var visualErr by remember(q.id) { mutableStateOf<String?>(null) }
             var visualOpen by remember(q.id) { mutableStateOf(false) }
+            var chatOpen by remember(q.id) { mutableStateOf(false) }
             if (steps.isNotEmpty()) {
                 var stepsOpen by remember(q.id) { mutableStateOf(false) }
                 var stepIdx by remember(q.id) { mutableIntStateOf(0) }
@@ -704,43 +743,39 @@ private fun QuestionBody(app: GatAppState, qs: QuizRuntimeState, q: Question, to
                                 }
                             }
 
-                            // AI-generated animated visual (HTML/SVG in a WebView)
-                            OutlinedButton(
-                                onClick = {
-                                    if (visualHtml != null) { visualOpen = true; return@OutlinedButton }
-                                    visualLoading = true; visualErr = null
-                                    scope.launch {
-                                        try {
-                                            val prompt = "You are a math visualization engine. Create a SINGLE self-contained HTML snippet that visually explains this problem step by step using inline SVG, CSS and/or JavaScript animation. Requirements:\n" +
-                                                "- Output ONLY the HTML code (starting with <div or <svg). No markdown fences, no explanation text.\n" +
-                                                "- Must be fully self-contained (inline styles/scripts only, no external resources).\n" +
-                                                "- Transparent or white background, max-width 100%.\n" +
-                                                "- Animate the key steps using CSS/JS animation.\n" +
-                                                "- Keep it under 400 lines.\n\n" +
-                                                "Problem: ${q.promptText}\n" +
-                                                "Correct answer: ${q.correctLabel}) ${q.choices.firstOrNull { it.label == q.correctLabel }?.text ?: ""}\n" +
-                                                "Explanation: ${q.explanation ?: ""}"
-                                            var html = com.anonyoumss.gatver.ai.callAi(
-                                                app.settings, prompt)
-                                            html = html.replace(Regex("```(?:html)?"), "").replace("```", "").trim()
-                                            val start = html.indexOf('<')
-                                            val end = html.lastIndexOf('>')
-                                            if (start >= 0 && end > start) html = html.substring(start, end + 1)
-                                            visualHtml = html
-                                            visualOpen = true
-                                        } catch (e: Exception) {
-                                            visualErr = e.message ?: "AI visual failed."
-                                        } finally { visualLoading = false }
-                                    }
-                                },
-                                enabled = !visualLoading && app.settings.aiApiKey.isNotBlank(),
-                            ) {
-                                if (visualLoading) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
-                                else MaterialIcon(Icons.byName("animation") ?: 0, sizeSp = 18)
-                                Spacer(Modifier.width(6.dp))
-                                Text(if (visualLoading) "Generating visual…" else if (visualHtml != null) "View AI visual" else "Ask AI for animated visual")
+                            // AI-generated animated visual (M3 Expressive HTML lesson in a WebView)
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                OutlinedButton(
+                                    onClick = {
+                                        if (visualHtml != null) { visualOpen = true; return@OutlinedButton }
+                                        visualLoading = true; visualErr = null
+                                        scope.launch {
+                                            try {
+                                                val html = generateAnimatedVisual(app.settings, q)
+                                                visualHtml = buildVisualDoc(html)
+                                                visualOpen = true
+                                            } catch (e: Exception) {
+                                                visualErr = e.message ?: "AI visual failed."
+                                            } finally { visualLoading = false }
+                                        }
+                                    },
+                                    enabled = !visualLoading && hasAiKey(app.settings),
+                                ) {
+                                    if (visualLoading) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                                    else MaterialIcon(Icons.byName("animation") ?: 0, sizeSp = 18)
+                                    Spacer(Modifier.width(6.dp))
+                                    Text(if (visualLoading) "Animating…" else if (visualHtml != null) "View animated visual" else "Animated Visual")
+                                }
+                                OutlinedButton(
+                                    onClick = { chatOpen = true },
+                                    enabled = hasAiKey(app.settings),
+                                ) {
+                                    MaterialIcon(Icons.byName("psychology") ?: 0, sizeSp = 18)
+                                    Spacer(Modifier.width(6.dp))
+                                    Text("Ask AI Tutor")
+                                }
                             }
-                            if (app.settings.aiApiKey.isBlank()) {
+                            if (!hasAiKey(app.settings)) {
                                 Text("Add an AI key in Settings", style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
@@ -753,20 +788,39 @@ private fun QuestionBody(app: GatAppState, qs: QuizRuntimeState, q: Question, to
                 }
             }
 
+            if (chatOpen) {
+                TutorChatDialog(app, q, onClose = { chatOpen = false })
+            }
+
             if (visualOpen && visualHtml != null) {
                 var showVisual by remember { mutableStateOf(true) }
                 if (showVisual) {
-                    AlertDialog(
-                        onDismissRequest = { showVisual = false },
-                        confirmButton = { TextButton(onClick = { showVisual = false }) { Text("Close") } },
-                        title = { Text("AI-GENERATED VISUAL") },
-                        text = {
-                            AndroidViewWeb(
-                                html = visualHtml!!,
-                                modifier = Modifier.fillMaxWidth().height(360.dp),
-                            )
-                        },
-                    )
+                    Dialog(onDismissRequest = { showVisual = false }) {
+                        Surface(
+                            shape = RoundedCornerShape(24.dp),
+                            color = MaterialTheme.colorScheme.surface,
+                            modifier = Modifier.fillMaxWidth().heightIn(max = 620.dp),
+                        ) {
+                            Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                                Row(
+                                    Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    MaterialIcon(Icons.byName("animation") ?: 0, sizeSp = 20,
+                                        tint = MaterialTheme.colorScheme.primary)
+                                    Spacer(Modifier.width(8.dp))
+                                    Text("Animated explanation", fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.weight(1f))
+                                    TextButton(onClick = { showVisual = false }) { Text("Close") }
+                                }
+                                AndroidViewWeb(
+                                    html = visualHtml!!,
+                                    modifier = Modifier.fillMaxWidth().height(500.dp)
+                                        .clip(RoundedCornerShape(16.dp)),
+                                )
+                            }
+                        }
+                    }
                 }
             }
             Spacer(Modifier.height(24.dp))
@@ -776,21 +830,180 @@ private fun QuestionBody(app: GatAppState, qs: QuizRuntimeState, q: Question, to
 }
 
 /** Renders self-contained HTML (AI visuals) in a sandboxed WebView. */
+@android.annotation.SuppressLint("SetJavaScriptEnabled")
 @Composable
 private fun AndroidViewWeb(html: String, modifier: Modifier = Modifier) {
-    val context = androidx.compose.ui.platform.LocalContext.current
     AndroidView(
         factory = { ctx ->
             android.webkit.WebView(ctx).apply {
                 settings.javaScriptEnabled = true
                 settings.domStorageEnabled = false
-                setBackgroundColor(android.graphics.Color.TRANSPARENT)
-                loadDataWithBaseURL(null, html, "text/html", "utf-8", null)
+                settings.allowFileAccess = false
+                settings.builtInZoomControls = false
+                setBackgroundColor(android.graphics.Color.parseColor("#F6F9F9"))
+                loadDataWithBaseURL("https://quaver.local/", html, "text/html", "utf-8", null)
             }
         },
         modifier = modifier,
-        update = { /* html captured at factory */ },
+        update = { view ->
+            if (view.tag != html) {
+                view.tag = html
+                view.loadDataWithBaseURL("https://quaver.local/", html, "text/html", "utf-8", null)
+            }
+        },
     )
+}
+
+/** Persistent multi-turn AI tutor chat for a question. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun TutorChatDialog(app: GatAppState, q: Question, onClose: () -> Unit) {
+    var messages by remember(q.id) {
+        mutableStateOf(app.store.aiChats[q.id] ?: emptyList())
+    }
+    var input by remember { mutableStateOf("") }
+    var sending by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+
+    fun persist(list: List<ChatMessage>) {
+        messages = list
+        val all = app.store.aiChats.toMutableMap()
+        all[q.id] = list
+        app.store.aiChats = all
+    }
+
+    fun send() {
+        val text = input.trim()
+        if (text.isBlank() || sending) return
+        val now = Instant.now().toString()
+        val afterUser = messages + ChatMessage("user", text, now)
+        persist(afterUser)
+        input = ""
+        error = null
+        sending = true
+        scope.launch {
+            try {
+                val history = afterUser.map { ChatTurn(it.role, it.content) }
+                val reply = tutorChat(app.settings, q, history)
+                persist(messages + ChatMessage("assistant", reply, Instant.now().toString()))
+            } catch (e: Exception) {
+                error = e.message ?: "AI request failed."
+            } finally {
+                sending = false
+            }
+        }
+    }
+
+    LaunchedEffect(messages.size) {
+        if (messages.isNotEmpty()) {
+            runCatching { listState.animateScrollToItem(messages.lastIndex) }
+        }
+    }
+
+    Dialog(onDismissRequest = onClose) {
+        Surface(
+            shape = RoundedCornerShape(24.dp),
+            color = MaterialTheme.colorScheme.surface,
+            modifier = Modifier.fillMaxWidth().heightIn(max = 620.dp),
+        ) {
+            Column(Modifier.fillMaxWidth().padding(14.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    MaterialIcon(Icons.byName("psychology") ?: 0, sizeSp = 20,
+                        tint = MaterialTheme.colorScheme.primary)
+                    Spacer(Modifier.width(8.dp))
+                    Text("AI Tutor", fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                    if (messages.isNotEmpty()) {
+                        TextButton(onClick = { persist(emptyList()); error = null }) { Text("Clear") }
+                    }
+                    TextButton(onClick = onClose) { Text("Close") }
+                }
+                Text(
+                    "Ask follow-up questions. The chat remembers this question and past messages.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(bottom = 8.dp),
+                )
+                if (messages.isEmpty()) {
+                    Text(
+                        "Try: \"Why does this formula work?\" or \"Show me a simpler example.\"",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(vertical = 16.dp),
+                    )
+                } else {
+                    androidx.compose.foundation.lazy.LazyColumn(
+                        state = listState,
+                        modifier = Modifier.fillMaxWidth().weight(1f, fill = false).heightIn(max = 380.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        items(messages) { m ->
+                            val isUser = m.role == "user"
+                            Row(
+                                Modifier.fillMaxWidth(),
+                                horizontalArrangement = if (isUser) Arrangement.End else Arrangement.Start,
+                            ) {
+                                Surface(
+                                    shape = RoundedCornerShape(18.dp),
+                                    color = if (isUser) MaterialTheme.colorScheme.primaryContainer
+                                    else MaterialTheme.colorScheme.surfaceContainerHigh,
+                                    modifier = Modifier.widthIn(max = 320.dp),
+                                ) {
+                                    if (isUser) {
+                                        Text(
+                                            m.content,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                            modifier = Modifier.padding(10.dp),
+                                        )
+                                    } else {
+                                        MathText(
+                                            m.content,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            modifier = Modifier.padding(10.dp),
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                if (sending) {
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 6.dp)) {
+                        CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp)
+                        Spacer(Modifier.width(8.dp))
+                        Text("Tutor is thinking…", style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                error?.let {
+                    Text(it, style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(vertical = 4.dp))
+                }
+                Row(
+                    Modifier.fillMaxWidth().padding(top = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    OutlinedTextField(
+                        value = input,
+                        onValueChange = { input = it },
+                        placeholder = { Text("Ask about this question…") },
+                        modifier = Modifier.weight(1f),
+                        maxLines = 3,
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    FilledIconButton(
+                        onClick = { send() },
+                        enabled = input.isNotBlank() && !sending,
+                    ) {
+                        MaterialIcon(Icons.Send, sizeSp = 20)
+                    }
+                }
+            }
+        }
+    }
 }
 
 /** Loads a question diagram from app assets and displays it. */

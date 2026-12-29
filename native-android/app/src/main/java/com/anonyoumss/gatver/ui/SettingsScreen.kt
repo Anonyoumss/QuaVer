@@ -7,8 +7,11 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -22,6 +25,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.anonyoumss.gatver.ai.defaultModelFor
+import com.anonyoumss.gatver.ai.hasAiKey
+import com.anonyoumss.gatver.ai.providerLabel
+import com.anonyoumss.gatver.ai.resolveAiEntries
+import com.anonyoumss.gatver.ai.suggestedModels
 import com.anonyoumss.gatver.ai.testAiConnection
 import com.anonyoumss.gatver.data.*
 import com.anonyoumss.gatver.reminder.Reminder
@@ -48,9 +56,12 @@ fun SettingsScreen(app: GatAppState) {
 
     // shared field state (survives section switches)
     var nameInput by remember { mutableStateOf(app.profile?.displayName ?: "") }
-    var aiKey by remember { mutableStateOf(settings.aiApiKey) }
-    var testResult by remember { mutableStateOf<String?>(null) }
-    var testing by remember { mutableStateOf(false) }
+    var aiKeys by remember { mutableStateOf(settings.aiKeys) }
+    var newProvider by remember { mutableStateOf(AiProvider.gemini) }
+    var newModel by remember { mutableStateOf(defaultModelFor(AiProvider.gemini)) }
+    var newKey by remember { mutableStateOf("") }
+    var aiMsg by remember { mutableStateOf<String?>(null) }
+    var testingId by remember { mutableStateOf<String?>(null) }
     var importMsg by remember { mutableStateOf<String?>(null) }
     var syncMsg by remember { mutableStateOf<String?>(null) }
     var syncLoading by remember { mutableStateOf(false) }
@@ -187,6 +198,18 @@ fun SettingsScreen(app: GatAppState) {
                                     settings = settings.copy(timedMode = it); persist()
                                 })
                             }
+                            Spacer(Modifier.height(12.dp))
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text("Auto-pause timer only", fontWeight = FontWeight.Medium)
+                                    Text("Stop the timer when idle or in the background, without leaving the quiz",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                Switch(checked = settings.autoPauseEnabled, onCheckedChange = {
+                                    settings = settings.copy(autoPauseEnabled = it); persist()
+                                })
+                            }
                         }
                     }
                 }
@@ -220,68 +243,189 @@ fun SettingsScreen(app: GatAppState) {
                 Section.Ai -> {
                     item {
                         DetailCard {
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                AiProvider.entries.forEach { p ->
-                                    FilterChip(selected = settings.aiProvider == p, onClick = {
-                                        settings = settings.copy(aiProvider = p,
-                                            aiModel = if (p == AiProvider.gemini) "gemini-4-hydrogen" else "gpt-4o-mini")
-                                        persist()
-                                    }, label = { Text(if (p == AiProvider.gemini) "Gemini" else "OpenAI") })
+                            Text("API keys and fallback order", fontWeight = FontWeight.SemiBold)
+                            Spacer(Modifier.height(4.dp))
+                            Text(
+                                "Add as many providers or keys as you like. QuaVer tries them from top to bottom: when a key reaches its limit or fails, the next key is used automatically. Keys are stored on this device only.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+
+                    if (aiKeys.isEmpty()) {
+                        item {
+                            Text(
+                                "No keys saved yet.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 4.dp),
+                            )
+                        }
+                    }
+
+                    itemsIndexed(aiKeys) { index, entry ->
+                        DetailCard {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Box(
+                                    Modifier.size(34.dp).clip(CircleShape)
+                                        .background(MaterialTheme.colorScheme.primaryContainer),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Text("${index + 1}", fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer)
+                                }
+                                Spacer(Modifier.width(10.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Text(providerLabel(entry.provider), fontWeight = FontWeight.SemiBold)
+                                    Text(
+                                        "${entry.model.ifBlank { defaultModelFor(entry.provider) }} · ${entry.apiKey.take(4)}…${entry.apiKey.takeLast(4)}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
                                 }
                             }
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                modifier = Modifier.padding(top = 8.dp),
+                            ) {
+                                OutlinedButton(
+                                    onClick = {
+                                        testingId = entry.id
+                                        aiMsg = null
+                                        scope.launch {
+                                            val err = testAiConnection(entry.provider, entry.model, entry.apiKey)
+                                            aiMsg = err ?: "Connection OK — ${providerLabel(entry.provider)}"
+                                            testingId = null
+                                        }
+                                    },
+                                    enabled = testingId != entry.id,
+                                ) {
+                                    if (testingId == entry.id) CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp)
+                                    else Text("Test")
+                                }
+                                if (index > 0) {
+                                    OutlinedButton(onClick = {
+                                        val next = aiKeys.toMutableList()
+                                        val moved = next.removeAt(index)
+                                        next.add(index - 1, moved)
+                                        aiKeys = next
+                                        val primary = next.firstOrNull { it.apiKey.isNotBlank() }
+                                        settings = settings.copy(
+                                            aiKeys = next,
+                                            aiProvider = primary?.provider ?: settings.aiProvider,
+                                            aiModel = primary?.model ?: settings.aiModel,
+                                            aiApiKey = primary?.apiKey ?: settings.aiApiKey,
+                                        )
+                                        persist()
+                                    }) { Text("Move up") }
+                                }
+                                OutlinedButton(onClick = {
+                                    val next = aiKeys.filter { it.id != entry.id }
+                                    aiKeys = next
+                                    val primary = next.firstOrNull { it.apiKey.isNotBlank() }
+                                    settings = settings.copy(
+                                        aiKeys = next,
+                                        aiProvider = primary?.provider ?: settings.aiProvider,
+                                        aiModel = primary?.model ?: settings.aiModel,
+                                        aiApiKey = primary?.apiKey ?: settings.aiApiKey,
+                                    )
+                                    persist()
+                                }) { Text("Delete") }
+                            }
+                        }
+                    }
+
+                    item {
+                        DetailCard {
+                            Text("Add a key", fontWeight = FontWeight.SemiBold)
                             Spacer(Modifier.height(8.dp))
-                            val models = if (settings.aiProvider == AiProvider.gemini) GEMINI_MODELS else OPENAI_MODELS
-                            var modelExpanded by remember { mutableStateOf(false) }
-                            ExposedDropdownMenuBox(expanded = modelExpanded, onExpandedChange = { modelExpanded = it }) {
-                                OutlinedTextField(
-                                    value = settings.aiModel,
-                                    onValueChange = {},
-                                    readOnly = true,
-                                    label = { Text("Model") },
-                                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(modelExpanded) },
-                                    modifier = Modifier.fillMaxWidth().menuAnchor(),
-                                )
-                                ExposedDropdownMenu(expanded = modelExpanded, onDismissRequest = { modelExpanded = false }) {
-                                    models.forEach { m ->
-                                        DropdownMenuItem(text = { Text(m) }, onClick = {
-                                            settings = settings.copy(aiModel = m); persist(); modelExpanded = false
-                                        })
-                                    }
+                            Row(
+                                Modifier.horizontalScroll(rememberScrollState()),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                AiProvider.entries.forEach { p ->
+                                    FilterChip(
+                                        selected = newProvider == p,
+                                        onClick = {
+                                            newProvider = p
+                                            newModel = defaultModelFor(p)
+                                        },
+                                        label = { Text(providerLabel(p).substringBefore(" ")) },
+                                    )
                                 }
                             }
                             Spacer(Modifier.height(8.dp))
                             OutlinedTextField(
-                                value = aiKey,
-                                onValueChange = { aiKey = it },
+                                value = newModel,
+                                onValueChange = { newModel = it },
+                                label = { Text("Model") },
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                            Row(
+                                Modifier.horizontalScroll(rememberScrollState()).padding(top = 6.dp),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                suggestedModels(newProvider).forEach { m ->
+                                    AssistChip(
+                                        onClick = { newModel = m },
+                                        label = { Text(m, style = MaterialTheme.typography.labelSmall) },
+                                    )
+                                }
+                            }
+                            Spacer(Modifier.height(8.dp))
+                            OutlinedTextField(
+                                value = newKey,
+                                onValueChange = { newKey = it },
                                 label = { Text("API key (stored locally only)") },
                                 visualTransformation = PasswordVisualTransformation(),
                                 singleLine = true,
                                 modifier = Modifier.fillMaxWidth(),
                             )
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
-                                Button(onClick = {
-                                    settings = settings.copy(aiApiKey = aiKey.trim()); persist()
-                                }) { Text("Save Key") }
-                                OutlinedButton(
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.padding(top = 8.dp),
+                            ) {
+                                Button(
+                                    enabled = newKey.isNotBlank(),
                                     onClick = {
-                                        testing = true; testResult = null
-                                        scope.launch {
-                                            testResult = testAiConnection(settings.copy(aiApiKey = aiKey.trim()))
-                                                ?: "Connection OK"
-                                            testing = false
-                                        }
+                                        val entry = AiKeyEntry(
+                                            id = "key-${System.currentTimeMillis()}",
+                                            provider = newProvider,
+                                            model = newModel.trim().ifBlank { defaultModelFor(newProvider) },
+                                            apiKey = newKey.trim(),
+                                        )
+                                        val next = aiKeys + entry
+                                        aiKeys = next
+                                        settings = settings.copy(
+                                            aiKeys = next,
+                                            aiProvider = next.first().provider,
+                                            aiModel = next.first().model,
+                                            aiApiKey = next.first().apiKey,
+                                        )
+                                        persist()
+                                        newKey = ""
+                                        aiMsg = "Key added. It is now in the fallback list."
                                     },
-                                    enabled = !testing && aiKey.isNotBlank(),
-                                ) {
-                                    if (testing) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
-                                    else Text("Test")
-                                }
+                                ) { Text("Add key") }
                             }
-                            testResult?.let {
-                                Text(it, style = MaterialTheme.typography.bodySmall,
-                                    color = if (it == "Connection OK") MaterialTheme.colorScheme.primary
+                            Spacer(Modifier.height(6.dp))
+                            Text(
+                                if (hasAiKey(settings)) "Fallback ready: ${resolveAiEntries(settings).size} key(s) configured."
+                                else "Add at least one key to use AI features.",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            aiMsg?.let {
+                                Text(
+                                    it,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = if (it.startsWith("Connection OK") || it.startsWith("Key added")) MaterialTheme.colorScheme.primary
                                     else MaterialTheme.colorScheme.error,
-                                    modifier = Modifier.padding(top = 6.dp))
+                                    modifier = Modifier.padding(top = 6.dp),
+                                )
                             }
                         }
                     }

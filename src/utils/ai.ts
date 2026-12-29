@@ -137,7 +137,8 @@ async function rawChat(
   model: string,
   apiKey: string,
   systemPrompt: string | undefined,
-  history: ChatTurn[]
+  history: ChatTurn[],
+  maxTokens = 4096
 ): Promise<string> {
   const key = apiKey.trim();
   if (!key) throw new Error('Missing API key.');
@@ -158,7 +159,7 @@ async function rawChat(
             role: m.role === 'assistant' ? 'model' : 'user',
             parts: [{ text: m.content }],
           })),
-          generationConfig: { temperature: 0.7, maxOutputTokens: 4096 },
+          generationConfig: { temperature: 0.7, maxOutputTokens: maxTokens },
         }),
       }
     );
@@ -189,7 +190,7 @@ async function rawChat(
       },
       body: JSON.stringify({
         model: selectedModel,
-        max_tokens: 4096,
+        max_tokens: maxTokens,
         ...(systemPrompt ? { system: systemPrompt } : {}),
         messages: history.map((m) => ({ role: m.role, content: m.content })),
       }),
@@ -315,9 +316,16 @@ export async function runAiWithFallback(
 }
 
 /** Prompt call with automatic provider/key fallback. */
-export function aiText(settings: AppSettings, prompt: string): Promise<string> {
+export function aiText(settings: AppSettings, prompt: string, maxTokens = 4096): Promise<string> {
   return runAiWithFallback(settings, (entry) =>
-    rawChat(entry.provider, entry.model, entry.apiKey, undefined, [{ role: 'user', content: prompt }])
+    rawChat(
+      entry.provider,
+      entry.model,
+      entry.apiKey,
+      undefined,
+      [{ role: 'user', content: prompt }],
+      maxTokens
+    )
   );
 }
 
