@@ -36,6 +36,8 @@ export interface Question {
   explanationSteps?: string[];
   /** Local path to a diagram image (e.g. /quant-images/xyz.png). */
   imageUrl?: string | null;
+  /** Local path to the original leaked/reference screenshot for this item. */
+  referenceImageUrl?: string | null;
   /** Quant chapter key (foundations|algebra|geometry|data_analysis|logic). */
   topic?: string;
   /** Normalized problem type tags (e.g. comparison, multiple_choice, graph_table). */

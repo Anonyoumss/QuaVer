@@ -2951,7 +2951,7 @@ ${body}
 
       <footer className="footer">
         <div className="footer-inner">
-          <span>QuaVer · GAT Quantitative Studio · 5 Chapters · 682 Questions</span>
+          <span>QuaVer · GAT Quantitative Studio · {gatBank.modules.length} Modules · {allQuestions.length.toLocaleString()} Questions</span>
           <div style={{ display: 'flex', gap: 12 }}>
             <button
               className="btn"

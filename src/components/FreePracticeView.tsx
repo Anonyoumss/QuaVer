@@ -430,6 +430,27 @@ export function FreePracticeView({
             />
           )}
 
+          {currentQ.referenceImageUrl && (
+            <button
+              type="button"
+              onClick={() => setZoomedImg(currentQ.referenceImageUrl!)}
+              style={{
+                display: 'inline-flex', alignItems: 'center', gap: 8, alignSelf: 'flex-start',
+                padding: '6px 12px 6px 8px', borderRadius: 12, marginBottom: 10, cursor: 'zoom-in',
+                border: '1px solid var(--md-sys-color-outline-variant)',
+                background: 'var(--md-sys-color-surface-container-low)',
+                color: 'var(--md-sys-color-on-surface-variant)', fontSize: '0.78rem', fontWeight: 600,
+              }}
+            >
+              <img
+                src={currentQ.referenceImageUrl}
+                alt="Original reference"
+                style={{ width: 44, height: 44, objectFit: 'cover', borderRadius: 8 }}
+              />
+              Original reference
+            </button>
+          )}
+
           {/* Choices */}
           <div className="fp-choices">
             {currentQ.choices.map((c) => {

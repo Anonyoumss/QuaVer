@@ -860,6 +860,29 @@ export function QuizRunner({
             </div>
           )}
 
+          {currentQ.referenceImageUrl && (
+            <div style={{ marginBottom: 14 }}>
+              <button
+                type="button"
+                onClick={() => setZoomedImage(currentQ.referenceImageUrl!)}
+                style={{
+                  display: 'inline-flex', alignItems: 'center', gap: 8,
+                  padding: '6px 12px 6px 8px', borderRadius: 12, cursor: 'zoom-in',
+                  border: '1px solid var(--md-sys-color-outline-variant)',
+                  background: 'var(--md-sys-color-surface-container-low)',
+                  color: 'var(--md-sys-color-on-surface-variant)', fontSize: '0.78rem', fontWeight: 600,
+                }}
+              >
+                <img
+                  src={currentQ.referenceImageUrl}
+                  alt="Original reference"
+                  style={{ width: 44, height: 44, objectFit: 'cover', borderRadius: 8 }}
+                />
+                Original reference
+              </button>
+            </div>
+          )}
+
           {isRevealed && (
             <motion.div
               initial={{ opacity: 0, y: -6 }}

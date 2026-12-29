@@ -4,16 +4,16 @@
 
 ### The GAT Quantitative prep app that started as “just a question bank” and got completely out of hand.
 
-**1,141 questions. 221 diagrams. 294 formula cards. 6 AI providers with automatic fallback. A spaced-repetition engine, an animated visual lab, a study planner, and three platforms — all wrapped in Material 3 Expressive.**
+**1,190 question entries (899 unique). 221 diagrams. 294 formula cards. 6 AI providers with automatic fallback. A spaced-repetition engine, an animated visual lab, a study planner, and three platforms — all wrapped in Material 3 Expressive.**
 
 [![Deploy](https://github.com/Anonyoumss/QuaVer/actions/workflows/deploy.yml/badge.svg)](https://github.com/Anonyoumss/QuaVer/actions/workflows/deploy.yml)
 [![Release](https://github.com/Anonyoumss/QuaVer/actions/workflows/release.yml/badge.svg)](https://github.com/Anonyoumss/QuaVer/actions/workflows/release.yml)
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)](https://react.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)](https://vite.dev)
-[![Version](https://img.shields.io/badge/version-2.0.4-00696d)](https://github.com/Anonyoumss/QuaVer/releases/latest)
+[![Version](https://img.shields.io/badge/version-2.1.0-00696d)](https://github.com/Anonyoumss/QuaVer/releases/latest)
 
-**[Open QuaVer](https://anonyoumss.github.io/QuaVer/)** · **[Download v2.0.4](https://github.com/Anonyoumss/QuaVer/releases/latest)** · **[Report a bug](https://github.com/Anonyoumss/QuaVer/issues)**
+**[Open QuaVer](https://anonyoumss.github.io/QuaVer/)** · **[Download v2.1.0](https://github.com/Anonyoumss/QuaVer/releases/latest)** · **[Report a bug](https://github.com/Anonyoumss/QuaVer/issues)**
 
 </div>
 
@@ -51,21 +51,22 @@ It is built for the student who opens the app at 11 PM with 20 minutes left, and
 
 | Thing | Count |
 |---|---:|
-| Modules | 7 |
-| Questions | 1,141 |
-| Topic mix | Arithmetic 129 · Algebra 360 · Geometry 264 · Data Analysis 155 · Logic 233 |
+| Modules | 8 |
+| Questions | 1,190 entries (899 unique) |
+| Topic mix | Arithmetic 143 · Algebra 372 · Geometry 277 · Data Analysis 161 · Logic 237 |
 | Worked diagrams | 221 |
 | Formula flashcards | 294 |
 | AI providers with fallback | 6 |
+| Expected Questions module | 49 curated leak items, 15 clean diagrams, 49 original reference images |
 | Platforms | Web (PWA), Linux AppImage, Android (Capacitor + native Compose) |
-| Current version | 2.0.4 |
+| Current version | 2.1.0 |
 
 ---
 
 ## The story, told in five acts
 
 ### Act I — The question bank
-It began with a simple goal: every question in one place, with correct LaTeX, clean choices, and no missing diagrams. The bank was assembled and normalised by scripts in `scripts/`, and 221 questions got their own diagrams. The result: a 1,141-question quantitative bank with topic tags, difficulty levels, comparison items, explanation steps, and exam-shaped splits.
+It began with a simple goal: every question in one place, with correct LaTeX, clean choices, and no missing diagrams. The bank was assembled and normalised by scripts in `scripts/`, and 221 questions got their own diagrams. The result: a 1,141-question quantitative bank (now 1,190 entries with the Expected Questions module) with topic tags, difficulty levels, comparison items, explanation steps, and exam-shaped splits.
 
 ### Act II — The engine grows teeth
 A question bank is a library. A quiz engine is a gym. QuaVer learned to build **22-question Qiyas-style sections** (25 minutes, official topic mix), **44-question full mocks** (50 minutes), a **diagnostic test** that samples every lesson, a **Free Practice** mode with instant feedback, **mistake quizzes**, and a **Test Night Review** that hunts your weakest and least-practiced items.
@@ -197,7 +198,7 @@ firestore.rules            # Firestore security rules (deploy manually)
 ### Use it now
 - **Web:** https://anonyoumss.github.io/QuaVer/
 - **Latest release:** https://github.com/Anonyoumss/QuaVer/releases/latest
-  - `QuaVer-2.0.4.AppImage` — Linux desktop
+  - `QuaVer-2.1.0.AppImage` — Linux desktop
   - `QuaVer-debug.apk` — Android (Capacitor web build)
   - `QuaVer-native-debug.apk` — Android (native Compose build)
 
