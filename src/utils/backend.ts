@@ -13,9 +13,14 @@ import {
   type User,
 } from 'firebase/auth';
 import {
+  collection,
   doc,
   getDoc,
+  getDocs,
   getFirestore,
+  limit,
+  orderBy,
+  query,
   setDoc,
   type Firestore,
 } from 'firebase/firestore';
@@ -26,6 +31,7 @@ import type {
   QuizAttempt,
   StudyPlan,
   UserProfile,
+  VisualVersion,
 } from '../types/gat';
 
 /** Firebase Auth (Google Sign-In + Email/Password) + Analytics + Cloud Firestore sync.
@@ -252,6 +258,67 @@ export function syncProfile(_settings: AppSettings, profile: UserProfile | null)
     { profile, updatedAt: new Date().toISOString() },
     { merge: true }
   ).catch(() => {});
+}
+
+/* ---------------- Shared AI animated visuals ---------------- */
+
+/**
+ * Shared library of AI-generated animated visuals.
+ * Path: quaver_visuals/{questionId}/versions/{versionId}
+ * Anyone can read; any signed-in user can publish a new version.
+ */
+export async function fetchSharedVisuals(questionId: string): Promise<VisualVersion[]> {
+  const fb = getFirebase();
+  if (!fb) return [];
+  try {
+    const q = query(
+      collection(fb.db, 'quaver_visuals', questionId, 'versions'),
+      orderBy('createdAt', 'desc'),
+      limit(30)
+    );
+    const snap = await getDocs(q);
+    return snap.docs
+      .map((d) => {
+        const data = d.data() as Partial<VisualVersion>;
+        return {
+          id: d.id,
+          questionId,
+          html: typeof data.html === 'string' ? data.html : '',
+          title: typeof data.title === 'string' ? data.title : undefined,
+          createdAt: typeof data.createdAt === 'string' ? data.createdAt : '',
+          authorName: typeof data.authorName === 'string' ? data.authorName : undefined,
+          authorUid: typeof data.authorUid === 'string' ? data.authorUid : undefined,
+        };
+      })
+      .filter((v) => v.html.length > 0);
+  } catch {
+    return [];
+  }
+}
+
+export function canPublishShared(): boolean {
+  return Boolean(currentUserUid() && firebaseConfigured());
+}
+
+/** Publishes a visual version so every user can pick it. Returns false if not signed in. */
+export async function publishSharedVisual(version: VisualVersion): Promise<boolean> {
+  const uid = currentUserUid();
+  const fb = getFirebase();
+  if (!uid || !fb) return false;
+  try {
+    await setDoc(doc(fb.db, 'quaver_visuals', version.questionId, 'versions', version.id), {
+      id: version.id,
+      questionId: version.questionId,
+      html: version.html,
+      title: version.title ?? '',
+      createdAt: version.createdAt,
+      authorName: version.authorName ?? '',
+      authorUid: uid,
+    });
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /* ---------------- analytics no-op hook ---------------- */

@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import type {
+  AiKeyEntry,
+  AiProvider,
   AppSettings,
   FsrsCard,
   ColorPalette,
@@ -101,7 +103,16 @@ import { MaterialIcon } from './components/common/MaterialIcon';
 import { HistoryPanel } from './components/HistoryPanel';
 import { BarChart, DonutChart, HBars, TrendChart } from './components/StatsCharts';
 import { ProgressRing } from './components/ProgressRing';
-import { GEMINI_MODELS, OPENAI_MODELS, DEFAULT_GEMINI_MODEL, DEFAULT_OPENAI_MODEL, testAiConnection, generateMistakeStory, callAi } from './utils/ai';
+import {
+  AI_PROVIDERS,
+  AI_PROVIDER_INFO,
+  DEFAULT_GEMINI_MODEL,
+  defaultModelFor,
+  testAiConnection,
+  aiMistakeStory,
+  aiText,
+  hasAiKey,
+} from './utils/ai';
 import { M3Select } from './components/common/M3Select';
 import { MathText } from './components/MathText';
 
@@ -364,6 +375,11 @@ export function App() {
     setResumeState(null);
   }
 
+  /** Keeps the quiz open and only saves progress to the paused list. */
+  function handleAutosaveQuiz(state: PausedQuizState) {
+    upsertPausedQuiz(state);
+  }
+
   function handleResumePaused(p: PausedQuizState) {
     setResumeState(p);
     setActiveSession(p.session);
@@ -466,6 +482,63 @@ export function App() {
     }
   }
 
+  function updateAiKeys(next: AiKeyEntry[]) {
+    setSettings((s) => {
+      const primary = next.find((k) => k.apiKey.trim()) ?? next[0];
+      return {
+        ...s,
+        aiKeys: next,
+        ...(primary
+          ? { aiProvider: primary.provider, aiModel: primary.model, aiApiKey: primary.apiKey }
+          : {}),
+      };
+    });
+  }
+
+  function patchAiKey(id: string, patch: Partial<AiKeyEntry>) {
+    updateAiKeys((settings.aiKeys ?? []).map((k) => (k.id === id ? { ...k, ...patch } : k)));
+  }
+
+  function addAiKey() {
+    updateAiKeys([
+      ...(settings.aiKeys ?? []),
+      {
+        id: `key-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+        provider: 'gemini',
+        model: DEFAULT_GEMINI_MODEL,
+        apiKey: '',
+      },
+    ]);
+  }
+
+  function moveAiKeyUp(id: string) {
+    const list = [...(settings.aiKeys ?? [])];
+    const i = list.findIndex((k) => k.id === id);
+    if (i <= 0) return;
+    [list[i - 1], list[i]] = [list[i], list[i - 1]];
+    updateAiKeys(list);
+  }
+
+  async function handleTestAi() {
+    const keys = (settings.aiKeys ?? []).filter((k) => k.apiKey.trim());
+    if (keys.length === 0) return;
+    setAiTesting(true);
+    setAiTestStatus('Testing…');
+    const errors: string[] = [];
+    let okMsg: string | null = null;
+    for (const k of keys) {
+      const err = await testAiConnection(k.provider, k.model, k.apiKey);
+      const label = AI_PROVIDER_INFO[k.provider]?.label ?? k.provider;
+      if (!err) {
+        okMsg = `Connected · ${label} / ${k.model} OK`;
+        break;
+      }
+      errors.push(`${label}: ${err}`);
+    }
+    setAiTestStatus(okMsg ?? `All keys failed — ${errors.join(' | ')}`);
+    setAiTesting(false);
+  }
+
   function handleToggleTask(taskId: string) {
     if (!plan) return;
     const nextPlan: StudyPlan = {
@@ -480,17 +553,15 @@ export function App() {
   }
 
   async function handleGenerateAiPlan() {
-    if (!settings.aiApiKey.trim()) {
-      setAiError('Add your Gemini or OpenAI API key in Settings first (saved locally only).');
+    if (!hasAiKey(settings)) {
+      setAiError('Add an AI API key in Settings first (saved locally only).');
       return;
     }
     setAiError(null);
     setAiLoading(true);
     try {
       const next = await generateAiStudyPlan(
-        settings.aiProvider,
-        settings.aiModel,
-        settings.aiApiKey.trim(),
+        settings,
         examDateInput,
         dailyHoursInput,
         attempts,
@@ -739,9 +810,7 @@ export function App() {
           misses: m.missCount,
         };
       });
-      setMistakeStory(
-        await generateMistakeStory(settings.aiProvider, settings.aiModel, settings.aiApiKey, items)
-      );
+      setMistakeStory(await aiMistakeStory(settings, items));
     } catch (err) {
       setMistakeStoryErr(err instanceof Error ? err.message : 'Could not generate story.');
     } finally {
@@ -755,7 +824,7 @@ export function App() {
     setMistakeHintLoading(questionId);
     try {
       const prompt = `You are tutoring a student preparing for the Saudi GAT Quantitative test. Explain this problem step by step, clearly and concisely, using plain text (LaTeX with $...$ is fine). Do not use markdown headers.\n\nQuestion: ${q.promptText}\nChoices: ${q.choices.map((c) => `${c.label}. ${c.text}`).join(' | ')}\nCorrect answer: ${q.correctLabel}`;
-      const out = await callAi(settings.aiProvider, settings.aiModel, settings.aiApiKey, prompt);
+      const out = await aiText(settings, prompt);
       setMistakeHints((prev) => ({ ...prev, [questionId]: out }));
     } catch (err) {
       setMistakeHints((prev) => ({ ...prev, [questionId]: `Error: ${err instanceof Error ? err.message : 'AI hint failed'}` }));
@@ -1099,7 +1168,15 @@ ${body}
             comparison={sessionComparison}
             questionStats={questionStats}
             onPause={handlePauseQuiz}
+            onAutosave={handleAutosaveQuiz}
             onFinish={handleQuizFinish}
+            studentName={profile.displayName}
+            onToggleAutoPause={() =>
+              setSettings((s) => ({
+                ...s,
+                autoPauseEnabled: !(s.autoPauseEnabled !== false),
+              }))
+            }
             onExit={() => {
               setActiveSession(null);
               setResumeState(null);
@@ -2371,7 +2448,7 @@ ${body}
                           ['appearance', 'palette', 'Appearance', 'Theme and color palette'],
                           ['quiz', 'timer', 'Quiz Defaults', 'Timed or untimed practice'],
                           ['profile', 'edit', 'Profile', 'Display name and device ID'],
-                          ['ai', 'auto_awesome', 'AI Features', 'Gemini / OpenAI hints and plans'],
+                          ['ai', 'auto_awesome', 'AI Features', 'Multiple keys, provider fallback, hints & plans'],
                           ['reminders', 'notifications', 'Reminders', 'Daily motivational study nudge'],
                           ['backup', 'download', 'Backup & Sync', 'Export, import, GitHub Gist'],
                           ['reader', 'lock', 'Reader Access', 'Code-locked interactive question reader'],
@@ -2489,21 +2566,43 @@ ${body}
 
                       {settingsAll && <h3 style={{ margin: '14px 0 0', paddingTop: 14, borderTop: '1px solid var(--md-sys-color-outline-variant)' }}>Quiz Defaults</h3>}
                       {(settingsSection === 'quiz' || settingsAll) && (
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                          <MaterialIcon name="timer" size={20} />
-                          <div style={{ flex: 1 }}>
-                            <strong>Timed mode</strong>
-                            <div style={{ fontSize: '0.82rem', color: 'var(--md-sys-color-on-surface-variant)' }}>
-                              1 minute per question, auto-pause when idle
+                        <>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                            <MaterialIcon name="timer" size={20} />
+                            <div style={{ flex: 1 }}>
+                              <strong>Timed mode</strong>
+                              <div style={{ fontSize: '0.82rem', color: 'var(--md-sys-color-on-surface-variant)' }}>
+                                1 minute per question
+                              </div>
                             </div>
+                            <button
+                              className={`btn ${timedMode ? 'btn-tonal' : ''}`}
+                              onClick={() => setTimedMode((t) => !t)}
+                            >
+                              {timedMode ? 'Timed (1m/Q)' : 'Untimed'}
+                            </button>
                           </div>
-                          <button
-                            className={`btn ${timedMode ? 'btn-tonal' : ''}`}
-                            onClick={() => setTimedMode((t) => !t)}
-                          >
-                            {timedMode ? 'Timed (1m/Q)' : 'Untimed'}
-                          </button>
-                        </div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                            <MaterialIcon name="pause_circle" size={20} />
+                            <div style={{ flex: 1 }}>
+                              <strong>Auto-pause</strong>
+                              <div style={{ fontSize: '0.82rem', color: 'var(--md-sys-color-on-surface-variant)' }}>
+                                Only stops the timer when you switch tabs or go idle. Your quiz stays open and progress saves automatically.
+                              </div>
+                            </div>
+                            <button
+                              className={`btn ${settings.autoPauseEnabled !== false ? 'btn-tonal' : ''}`}
+                              onClick={() =>
+                                setSettings((s) => ({
+                                  ...s,
+                                  autoPauseEnabled: !(s.autoPauseEnabled !== false),
+                                }))
+                              }
+                            >
+                              {settings.autoPauseEnabled !== false ? 'On' : 'Off'}
+                            </button>
+                          </div>
+                        </>
                       )}
 
                       {settingsAll && <h3 style={{ margin: '14px 0 0', paddingTop: 14, borderTop: '1px solid var(--md-sys-color-outline-variant)' }}>Profile</h3>}
@@ -2535,59 +2634,105 @@ ${body}
                       {(settingsSection === 'ai' || settingsAll) && (
                         <div>
                           <strong style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-                            <MaterialIcon name="auto_awesome" size={16} />AI Study Plan &amp; Hint Key (Saved Locally Only)
+                            <MaterialIcon name="vpn_key" size={16} />AI Keys &amp; Providers (Saved Locally Only)
                           </strong>
-                          <div style={{ display: 'flex', gap: 8, marginBottom: 8, flexWrap: 'wrap' }}>
-                            <M3Select
-                              value={settings.aiProvider}
-                              onChange={(v) => {
-                                const prov = v as 'gemini' | 'openai';
-                                setSettings((s) => ({
-                                  ...s,
-                                  aiProvider: prov,
-                                  aiModel: prov === 'gemini' ? DEFAULT_GEMINI_MODEL : DEFAULT_OPENAI_MODEL,
-                                }));
-                              }}
-                              options={[
-                                { value: 'gemini', label: 'Gemini' },
-                                { value: 'openai', label: 'OpenAI' },
-                              ]}
-                              ariaLabel="AI provider"
-                            />
-                            <M3Select
-                              value={settings.aiModel}
-                              onChange={(v) => setSettings((s) => ({ ...s, aiModel: v }))}
-                              options={[
-                                ...(settings.aiProvider === 'gemini' ? GEMINI_MODELS : OPENAI_MODELS).map((m) => ({ value: m.id, label: m.label })),
-                                ...(!(GEMINI_MODELS.concat(OPENAI_MODELS).some((m) => m.id === settings.aiModel))
-                                  ? [{ value: settings.aiModel, label: settings.aiModel }]
-                                  : []),
-                              ]}
-                              ariaLabel="AI model"
-                            />
-                            <input
-                              type="password"
-                              placeholder="Paste API key (localStorage only)"
-                              value={settings.aiApiKey}
-                              onChange={(e) =>
-                                setSettings((s) => ({ ...s, aiApiKey: e.target.value }))
+                          <p style={{ margin: '0 0 8px', fontSize: '0.8rem', color: 'var(--md-sys-color-on-surface-variant)' }}>
+                            Add one or more keys. Keys are tried from top to bottom; if a key hits its limit or fails, QuaVer switches to the next one automatically.
+                          </p>
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                            {(settings.aiKeys ?? []).length === 0 && (
+                              <div style={{ fontSize: '0.82rem', color: 'var(--md-sys-color-on-surface-variant)' }}>
+                                No AI keys yet. Add one to use AI Explain, animated visuals, hints and the AI study plan.
+                              </div>
+                            )}
+                            {(settings.aiKeys ?? []).map((k, idx) => {
+                              const info = AI_PROVIDER_INFO[k.provider] ?? AI_PROVIDER_INFO.gemini;
+                              const modelOptions = info.models.map((m) => ({ value: m.id, label: m.label }));
+                              if (!info.models.some((m) => m.id === k.model)) {
+                                modelOptions.push({ value: k.model, label: k.model || 'Custom model' });
                               }
-                              style={{ flex: 1, minWidth: 180, padding: '8px 10px', borderRadius: 8, border: '1px solid var(--md-sys-color-outline)', background: 'var(--md-sys-color-background)', color: 'var(--md-sys-color-on-surface)' }}
-                            />
+                              return (
+                                <div
+                                  key={k.id}
+                                  style={{
+                                    display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center',
+                                    padding: '10px', borderRadius: 14,
+                                    backgroundColor: 'var(--md-sys-color-surface-container-low)',
+                                  }}
+                                >
+                                  <span className="chip chip-primary" style={{ minWidth: 58, justifyContent: 'center' }}>
+                                    {idx === 0 ? 'Try 1st' : `Try #${idx + 1}`}
+                                  </span>
+                                  <M3Select
+                                    value={k.provider}
+                                    onChange={(v) => {
+                                      const prov = v as AiProvider;
+                                      patchAiKey(k.id, { provider: prov, model: defaultModelFor(prov) });
+                                    }}
+                                    options={AI_PROVIDERS.map((p) => ({ value: p.id, label: p.label }))}
+                                    ariaLabel="AI provider"
+                                  />
+                                  {info.modelEditable ? (
+                                    <>
+                                      <input
+                                        type="text"
+                                        list={`ai-models-${k.id}`}
+                                        value={k.model}
+                                        onChange={(e) => patchAiKey(k.id, { model: e.target.value })}
+                                        placeholder={info.defaultModel}
+                                        aria-label="AI model"
+                                        style={{ width: 200, padding: '8px 10px', borderRadius: 8, border: '1px solid var(--md-sys-color-outline)', background: 'var(--md-sys-color-background)', color: 'var(--md-sys-color-on-surface)' }}
+                                      />
+                                      <datalist id={`ai-models-${k.id}`}>
+                                        {info.models.map((m) => (
+                                          <option key={m.id} value={m.id}>{m.label}</option>
+                                        ))}
+                                      </datalist>
+                                    </>
+                                  ) : (
+                                    <M3Select
+                                      value={k.model}
+                                      onChange={(v) => patchAiKey(k.id, { model: v })}
+                                      options={modelOptions}
+                                      ariaLabel="AI model"
+                                    />
+                                  )}
+                                  <input
+                                    type="password"
+                                    placeholder={`${info.label} API key (${info.keyHint})`}
+                                    value={k.apiKey}
+                                    onChange={(e) => patchAiKey(k.id, { apiKey: e.target.value })}
+                                    autoComplete="off"
+                                    style={{ flex: 1, minWidth: 190, padding: '8px 10px', borderRadius: 8, border: '1px solid var(--md-sys-color-outline)', background: 'var(--md-sys-color-background)', color: 'var(--md-sys-color-on-surface)' }}
+                                  />
+                                  {idx > 0 && (
+                                    <button
+                                      className="btn btn-ghost"
+                                      title="Try this key earlier"
+                                      onClick={() => moveAiKeyUp(k.id)}
+                                    >
+                                      <MaterialIcon name="keyboard_arrow_up" size={16} />
+                                    </button>
+                                  )}
+                                  <button
+                                    className="btn btn-ghost"
+                                    title="Remove key"
+                                    onClick={() => updateAiKeys((settings.aiKeys ?? []).filter((x) => x.id !== k.id))}
+                                  >
+                                    <MaterialIcon name="delete" size={16} />
+                                  </button>
+                                </div>
+                              );
+                            })}
+                          </div>
+                          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
+                            <button className="btn btn-tonal" onClick={addAiKey}>
+                              <MaterialIcon name="add" size={16} /> Add key / provider
+                            </button>
                             <button
-                              className="btn btn-tonal"
-                              disabled={aiTesting}
-                              onClick={async () => {
-                                setAiTesting(true);
-                                setAiTestStatus('Testing…');
-                                const err = await testAiConnection(
-                                  settings.aiProvider,
-                                  settings.aiModel,
-                                  settings.aiApiKey
-                                );
-                                setAiTestStatus(err ?? `Connected · ${settings.aiModel} OK`);
-                                setAiTesting(false);
-                              }}
+                              className="btn"
+                              disabled={aiTesting || !hasAiKey(settings)}
+                              onClick={() => void handleTestAi()}
                             >
                               {aiTesting ? 'Testing…' : 'Test Connection'}
                             </button>
@@ -2598,7 +2743,7 @@ ${body}
                             </div>
                           )}
                           <p style={{ margin: '8px 0 0', fontSize: '0.8rem', color: 'var(--md-sys-color-on-surface-variant)' }}>
-                            Free-tier quota is per model — if one model is rate-limited, switch models above.
+                            Supported: Google Gemini, OpenAI, Anthropic Claude, OpenRouter, Groq and DeepSeek. Keys stay in this browser only.
                           </p>
                         </div>
                       )}

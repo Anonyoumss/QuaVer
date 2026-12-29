@@ -138,6 +138,15 @@ export interface PausedQuizState {
   flagged: Record<string, boolean>;
   elapsedSeconds: number;
   pausedAt: string;
+  /** Questions whose answer was revealed before saving. */
+  revealed?: Record<string, boolean>;
+}
+
+/** One message in an AI tutor chat thread. */
+export interface ChatMessage {
+  role: 'user' | 'assistant';
+  content: string;
+  at: string;
 }
 
 export interface QuizAttempt {
@@ -238,14 +247,40 @@ export interface FlashcardDeck {
 export type ThemeMode = 'system' | 'light' | 'dark';
 export type ColorPalette = 'teal' | 'ocean' | 'slate';
 
+export type AiProvider = 'gemini' | 'openai' | 'anthropic' | 'openrouter' | 'groq' | 'deepseek';
+
+/** One configured AI provider + model + key. Entries are tried in order for fallback. */
+export interface AiKeyEntry {
+  id: string;
+  provider: AiProvider;
+  model: string;
+  apiKey: string;
+  label?: string;
+}
+
+/** One saved AI-generated animated visual for a question. */
+export interface VisualVersion {
+  id: string;
+  questionId: string;
+  html: string;
+  title?: string;
+  createdAt: string;
+  authorName?: string;
+  authorUid?: string;
+}
+
 export interface AppSettings {
   theme: ThemeMode;
   palette: ColorPalette;
-  aiProvider: 'gemini' | 'openai';
+  aiProvider: AiProvider;
   aiModel: string;
   aiApiKey: string;
+  /** Ordered fallback list of API keys/providers. First working entry is used. */
+  aiKeys?: AiKeyEntry[];
   firebaseEnabled?: boolean;
   remindersEnabled?: boolean;
+  /** Auto-pause only stops the timer (default true) instead of leaving the quiz. */
+  autoPauseEnabled?: boolean;
   /** Unlocked by entering the reader code in Settings. */
   readerUnlocked?: boolean;
 }

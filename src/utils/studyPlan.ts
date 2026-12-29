@@ -1,5 +1,6 @@
 import { gatBank } from './quizGenerator';
 import type {
+  AppSettings,
   MistakeRecord,
   QuizAttempt,
   StudyPlan,
@@ -130,7 +131,7 @@ export function generateStudyPlan(
   };
 }
 
-import { callAi } from './ai';
+import { aiText } from './ai';
 
 /**
  * Robustly extracts a JSON array from an LLM response. Models sometimes wrap
@@ -175,9 +176,7 @@ function extractJsonArray(raw: string): unknown[] | null {
 }
 
 export async function generateAiStudyPlan(
-  provider: 'gemini' | 'openai',
-  model: string,
-  apiKey: string,
+  settings: AppSettings,
   examDateISO: string,
   dailyHours: number,
   attempts: QuizAttempt[],
@@ -224,7 +223,7 @@ Create a COMPLETE study plan covering EVERY day from the start date to the exam 
 
 Distribute chapters across early days, interleave official sections and mocks through the middle, schedule flashcard reviews weekly, and reserve the final days for mocks and mistake review. Return ONLY a valid JSON array, no markdown, no commentary.`;
 
-  const rawText = await callAi(provider, model, apiKey, prompt);
+  const rawText = await aiText(settings, prompt);
 
   const parsed = extractJsonArray(rawText) as Array<{
     dayIndex: number;

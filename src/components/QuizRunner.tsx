@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import type { AppSettings, PausedQuizState, QuizAttempt, QuizSession } from '../types/gat';
 import { TYPE_LABELS } from '../utils/quizGenerator';
 import { getRandomMotivation } from '../data/motivation';
-import { getQuestionHint, callAi, generateMistakeStory } from '../utils/ai';
+import { aiHint, aiMistakeStory } from '../utils/ai';
 import { ProgressRing } from './ProgressRing';
 import { MaterialIcon } from './common/MaterialIcon';
 import { MathText } from './MathText';
@@ -17,6 +17,7 @@ import {
 } from '../utils/feedback';
 import { Whiteboard } from './Whiteboard';
 import { ExplanationPanel } from './ExplanationPanel';
+import { AiTutorChat } from './AiTutorChat';
 
 interface QuizRunnerProps {
   session: QuizSession;
@@ -25,8 +26,12 @@ interface QuizRunnerProps {
   comparison?: QuizComparison | null;
   questionStats?: Map<string, { seen: number; correct: number }>;
   onPause: (state: PausedQuizState) => void;
+  /** Saves progress without leaving the quiz. */
+  onAutosave?: (state: PausedQuizState) => void;
   onFinish: (attempt: QuizAttempt) => void;
   onExit: () => void;
+  studentName?: string;
+  onToggleAutoPause?: () => void;
 }
 
 export interface QuizComparison {
@@ -44,8 +49,11 @@ export function QuizRunner({
   comparison,
   questionStats,
   onPause,
+  onAutosave,
   onFinish,
   onExit,
+  studentName,
+  onToggleAutoPause,
 }: QuizRunnerProps) {
   const [currentIdx, setCurrentIdx] = useState(initialPausedState?.currentIdx ?? 0);
   const [answers, setAnswers] = useState<Record<string, string>>(
@@ -59,13 +67,15 @@ export function QuizRunner({
   );
   const [isPaused, setIsPaused] = useState(false);
   const [pauseReason, setPauseReason] = useState<'manual' | 'idle' | 'tab'>('manual');
+  const [autoPaused, setAutoPaused] = useState(false);
+  const [autoPauseReason, setAutoPauseReason] = useState<'idle' | 'tab'>('tab');
   const [quote, setQuote] = useState(() => getRandomMotivation());
   const [submittedAttempt, setSubmittedAttempt] = useState<QuizAttempt | null>(null);
   const [hintText, setHintText] = useState<string | null>(null);
   const [hintLoading, setHintLoading] = useState(false);
-  const [revealed, setRevealed] = useState<Record<string, boolean>>({});
-  const [explainText, setExplainText] = useState<string | null>(null);
-  const [explainLoading, setExplainLoading] = useState(false);
+  const [revealed, setRevealed] = useState<Record<string, boolean>>(
+    initialPausedState?.revealed ?? {}
+  );
   const [storyText, setStoryText] = useState<string | null>(null);
   const [storyLoading, setStoryLoading] = useState(false);
   const [storyError, setStoryError] = useState<string | null>(null);
@@ -73,8 +83,20 @@ export function QuizRunner({
   const [zoomedImage, setZoomedImage] = useState<string | null>(null);
 
   const lastActivityRef = useRef<number>(Date.now());
-  const liveStateRef = useRef({ currentIdx, answers, flagged, elapsedSeconds });
-  liveStateRef.current = { currentIdx, answers, flagged, elapsedSeconds };
+  const liveStateRef = useRef({ currentIdx, answers, flagged, elapsedSeconds, revealed });
+  liveStateRef.current = { currentIdx, answers, flagged, elapsedSeconds, revealed };
+  const autoPausedRef = useRef(autoPaused);
+  autoPausedRef.current = autoPaused;
+  const autoPauseReasonRef = useRef<'idle' | 'tab'>(autoPauseReason);
+  autoPauseReasonRef.current = autoPauseReason;
+  const revealedRef = useRef(revealed);
+  revealedRef.current = revealed;
+  const autoPauseEnabled = settings.autoPauseEnabled !== false;
+
+  // Turning auto-pause off while currently auto-paused must release the timer.
+  useEffect(() => {
+    if (!autoPauseEnabled) setAutoPaused(false);
+  }, [autoPauseEnabled]);
 
   const totalSeconds = session.timed
     ? session.questions.length * session.secondsPerQuestion
@@ -84,6 +106,9 @@ export function QuizRunner({
   useEffect(() => {
     const markActive = () => {
       lastActivityRef.current = Date.now();
+      if (autoPausedRef.current && autoPauseReasonRef.current === 'idle') {
+        setAutoPaused(false);
+      }
     };
     window.addEventListener('mousemove', markActive);
     window.addEventListener('keydown', markActive);
@@ -95,62 +120,125 @@ export function QuizRunner({
     };
   }, []);
 
-  // Auto-pause when tab becomes hidden or the window loses focus
+  const buildPausedState = (): PausedQuizState => {
+    const s = liveStateRef.current;
+    return {
+      session,
+      currentIdx: s.currentIdx,
+      answers: s.answers,
+      flagged: s.flagged,
+      elapsedSeconds: s.elapsedSeconds,
+      revealed: s.revealed,
+      pausedAt: new Date().toISOString(),
+    };
+  };
+
+  // Auto-pause only stops the timer (it never leaves the quiz). Progress always saves.
   useEffect(() => {
-    const autoPause = (reason: 'tab' | 'idle') => {
-      if (submittedAttempt || isPaused) return;
-      setPauseReason(reason);
-      setQuote(getRandomMotivation());
-      setIsPaused(true);
-      // Persist immediately so the test survives an app kill / tab close.
-      const s = liveStateRef.current;
-      onPause({
-        session,
-        currentIdx: s.currentIdx,
-        answers: s.answers,
-        flagged: s.flagged,
-        elapsedSeconds: s.elapsedSeconds,
-        pausedAt: new Date().toISOString(),
-      });
+    if (submittedAttempt) return;
+    const saveNow = () => onAutosave?.(buildPausedState());
+    const pauseTimer = (reason: 'tab' | 'idle') => {
+      if (!autoPauseEnabled) return;
+      autoPauseReasonRef.current = reason;
+      setAutoPauseReason(reason);
+      setAutoPaused(true);
+    };
+    const resumeTimer = () => {
+      if (!autoPauseEnabled) return;
+      if (autoPauseReasonRef.current === 'tab') setAutoPaused(false);
+      lastActivityRef.current = Date.now();
     };
     const onVisibility = () => {
-      if (document.hidden) autoPause('tab');
+      if (document.hidden) {
+        pauseTimer('tab');
+        saveNow();
+      } else {
+        resumeTimer();
+      }
     };
-    const onBlur = () => autoPause('tab');
-    const onPageHide = () => autoPause('tab');
+    const onBlur = () => {
+      // Clicking inside an embedded AI animation (iframe) moves focus into the
+      // iframe and fires a window blur. That is not leaving the quiz.
+      window.setTimeout(() => {
+        const ae = document.activeElement;
+        if (ae && ae.tagName === 'IFRAME') {
+          lastActivityRef.current = Date.now();
+          return;
+        }
+        pauseTimer('tab');
+      }, 0);
+    };
+    const onFocus = () => resumeTimer();
+    const onVisualActivity = (e: MessageEvent) => {
+      if (!e.data || (e.data as { type?: string }).type !== 'quaver-visual-activity') return;
+      lastActivityRef.current = Date.now();
+      if (autoPausedRef.current) {
+        setAutoPaused(false);
+      }
+    };
+    const onPageHide = () => {
+      pauseTimer('tab');
+      saveNow();
+    };
     document.addEventListener('visibilitychange', onVisibility);
     window.addEventListener('blur', onBlur);
+    window.addEventListener('focus', onFocus);
+    window.addEventListener('message', onVisualActivity);
     window.addEventListener('pagehide', onPageHide);
     return () => {
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('blur', onBlur);
+      window.removeEventListener('focus', onFocus);
+      window.removeEventListener('message', onVisualActivity);
       window.removeEventListener('pagehide', onPageHide);
     };
-  }, [submittedAttempt, isPaused]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [submittedAttempt, autoPauseEnabled, session]);
 
-  // Main timer + 45s idle detector
+  // Main timer. Freezes while an answer is revealed, while auto-paused,
+  // and after 30s of inactivity when auto-pause is enabled.
   useEffect(() => {
     if (submittedAttempt || isPaused) return;
     const timer = window.setInterval(() => {
-      if (Date.now() - lastActivityRef.current >= IDLE_TIMEOUT_MS) {
-        setPauseReason('idle');
-        setQuote(getRandomMotivation());
-        setIsPaused(true);
-        const s = liveStateRef.current;
-        onPause({
-          session,
-          currentIdx: s.currentIdx,
-          answers: s.answers,
-          flagged: s.flagged,
-          elapsedSeconds: s.elapsedSeconds,
-          pausedAt: new Date().toISOString(),
-        });
+      const activeQ = session.questions[liveStateRef.current.currentIdx];
+      if (activeQ && revealedRef.current[activeQ.id]) return; // reviewing answer
+      if (autoPauseEnabled && autoPausedRef.current) return;
+      if (autoPauseEnabled && Date.now() - lastActivityRef.current >= IDLE_TIMEOUT_MS) {
+        autoPauseReasonRef.current = 'idle';
+        setAutoPauseReason('idle');
+        setAutoPaused(true);
         return;
       }
       setElapsedSeconds((prev) => prev + 1);
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [submittedAttempt, isPaused]);
+  }, [submittedAttempt, isPaused, autoPauseEnabled, session.questions]);
+
+  // Periodic progress autosave so a refresh, crash, or app kill never loses work.
+  useEffect(() => {
+    if (submittedAttempt) return;
+    const id = window.setInterval(() => onAutosave?.(buildPausedState()), 3000);
+    return () => window.clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [submittedAttempt, session]);
+
+  // Also autosave shortly after any answer, flag, reveal, or navigation change.
+  const hydratedRef = useRef(false);
+  useEffect(() => {
+    if (!hydratedRef.current) {
+      hydratedRef.current = true;
+      return;
+    }
+    if (submittedAttempt) return;
+    const t = window.setTimeout(() => onAutosave?.(buildPausedState()), 500);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [answers, flagged, revealed, currentIdx, submittedAttempt]);
+
+  // Moving to another question restarts the idle clock.
+  useEffect(() => {
+    lastActivityRef.current = Date.now();
+  }, [currentIdx]);
 
   useEffect(() => {
     if (
@@ -160,7 +248,7 @@ export function QuizRunner({
       elapsedSeconds >= totalSeconds &&
       totalSeconds > 0
     ) {
-      handleSubmit();
+      handleSubmit(true);
     }
   }, [elapsedSeconds, session.timed, totalSeconds, submittedAttempt, isPaused]);
 
@@ -169,42 +257,22 @@ export function QuizRunner({
 
   useEffect(() => {
     setHintText(null);
-    setExplainText(null);
   }, [currentIdx]);
 
   const isRevealed = currentQ ? Boolean(revealed[currentQ.id]) : false;
+  const timerFrozen = isRevealed || autoPaused;
 
   function handleReveal() {
     if (!currentQ || submittedAttempt || isPaused) return;
-    setRevealed((prev) => ({ ...prev, [currentQ.id]: true }));
-    // Auto-select the correct answer so the user sees the full state.
-    setAnswers((prev) => ({ ...prev, [currentQ.id]: currentQ.correctLabel }));
-  }
-
-  async function handleExplain() {
-    if (!currentQ) return;
-    setExplainLoading(true);
-    try {
-      const prompt = `You are a GAT Quantitative tutor. Give a short 2-4 sentence explanation of WHY "${currentQ.correctLabel}) ${currentQ.choices.find(c=>c.label===currentQ.correctLabel)?.text ?? ''}" is correct. Show the key formula or calculation step. Question: ${currentQ.promptText}\nChoices:\n${currentQ.choices.map((c) => `${c.label}) ${c.text}`).join('\n')}`;
-      const text = await callAi(settings.aiProvider, settings.aiModel, settings.aiApiKey, prompt);
-      setExplainText(text);
-    } catch (err) {
-      setExplainText(err instanceof Error ? err.message : 'Could not fetch explanation.');
-    } finally {
-      setExplainLoading(false);
-    }
+    lastActivityRef.current = Date.now();
+    setRevealed((prev) => (prev[currentQ.id] ? prev : { ...prev, [currentQ.id]: true }));
   }
 
   async function handleGetHint() {
     if (!currentQ) return;
     setHintLoading(true);
     try {
-      const text = await getQuestionHint(
-        settings.aiProvider,
-        settings.aiModel,
-        settings.aiApiKey,
-        currentQ
-      );
+      const text = await aiHint(settings, currentQ);
       setHintText(text);
     } catch (err) {
       setHintText(err instanceof Error ? err.message : 'Could not fetch AI hint.');
@@ -230,9 +298,7 @@ export function QuizRunner({
         setStoryText('Perfect score — nothing to explain this time.');
         return;
       }
-      setStoryText(
-        await generateMistakeStory(settings.aiProvider, settings.aiModel, settings.aiApiKey, items)
-      );
+      setStoryText(await aiMistakeStory(settings, items));
     } catch (err) {
       setStoryError(err instanceof Error ? err.message : 'Could not generate story.');
     } finally {
@@ -249,19 +315,21 @@ export function QuizRunner({
       }
       const key = e.key.toUpperCase();
       const map: Record<string, string> = {
-        '1': 'A',
-        '2': 'B',
-        '3': 'C',
-        '4': 'D',
-        A: 'A',
-        B: 'B',
-        C: 'C',
-        D: 'D',
+        '1': 'a',
+        '2': 'b',
+        '3': 'c',
+        '4': 'd',
+        A: 'a',
+        B: 'b',
+        C: 'c',
+        D: 'd',
       };
-      if (map[key]) {
-        const hasChoice = currentQ.choices.some((c) => c.label === map[key]);
+      const currentRevealed = Boolean(revealed[currentQ.id]);
+      if (map[key] && !currentRevealed) {
+        const label = map[key];
+        const hasChoice = currentQ.choices.some((c) => c.label.toLowerCase() === label);
         if (hasChoice) {
-          setAnswers((prev) => ({ ...prev, [currentQ.id]: map[key] }));
+          setAnswers((prev) => ({ ...prev, [currentQ.id]: label }));
         }
       } else if (e.key === 'ArrowRight') {
         setCurrentIdx((i) => Math.min(session.questions.length - 1, i + 1));
@@ -269,6 +337,9 @@ export function QuizRunner({
         setCurrentIdx((i) => Math.max(0, i - 1));
       } else if (key === 'F') {
         setFlagged((prev) => ({ ...prev, [currentQ.id]: !prev[currentQ.id] }));
+      } else if (key === 'R' && !currentRevealed) {
+        lastActivityRef.current = Date.now();
+        setRevealed((prev) => ({ ...prev, [currentQ.id]: true }));
       } else if (key === 'P') {
         setPauseReason('manual');
         setQuote(getRandomMotivation());
@@ -277,12 +348,12 @@ export function QuizRunner({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [submittedAttempt, isPaused, currentQ, session.questions.length]);
+  }, [submittedAttempt, isPaused, currentQ, session.questions.length, revealed]);
 
   const answeredCount = useMemo(() => Object.keys(answers).length, [answers]);
 
   function handleSelect(label: string) {
-    if (submittedAttempt || isPaused || !currentQ) return;
+    if (submittedAttempt || isPaused || !currentQ || revealed[currentQ.id]) return;
     const norm = label.toLowerCase();
     const isFirstPick = answers[currentQ.id] === undefined;
     if (norm === currentQ.correctLabel.toLowerCase()) playCorrectSound();
@@ -298,11 +369,23 @@ export function QuizRunner({
       answers,
       flagged,
       elapsedSeconds,
+      revealed,
       pausedAt: new Date().toISOString(),
     });
   }
 
-  function handleSubmit() {
+  function handleSubmit(auto = false) {
+    if (!auto) {
+      const unanswered = session.questions.length - Object.keys(answers).length;
+      if (
+        unanswered > 0 &&
+        !window.confirm(
+          `You have ${unanswered} unanswered question${unanswered === 1 ? '' : 's'}. Submit anyway?`
+        )
+      ) {
+        return;
+      }
+    }
     let correct = 0;
     for (const q of session.questions) {
       if ((answers[q.id] ?? '').toLowerCase() === q.correctLabel.toLowerCase()) {
@@ -451,7 +534,7 @@ export function QuizRunner({
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             {session.questions.map((q, idx) => {
               const userAns = submittedAttempt.answers[q.id];
-              const isCorrect = userAns === q.correctLabel;
+              const isCorrect = (userAns ?? '').toLowerCase() === q.correctLabel.toLowerCase();
               return (
                 <div
                   key={q.id}
@@ -594,12 +677,15 @@ export function QuizRunner({
           gap: 12,
         }}
       >
-        <div>
+        <div style={{ flex: 1, minWidth: 220 }}>
           <h2 style={{ margin: 0, fontSize: '1.15rem' }}>{session.title}</h2>
           <span style={{ fontSize: '0.85rem', color: 'var(--md-sys-color-on-surface-variant)' }}>
             Question {currentIdx + 1} of {session.questions.length} · Answered {answeredCount}/
-            {session.questions.length}
+            {session.questions.length} · <span style={{ color: 'var(--md-sys-color-success)' }}>✓ Progress autosaved</span>
           </span>
+          <div style={{ height: 6, borderRadius: 3, backgroundColor: 'var(--md-sys-color-surface-container-high)', overflow: 'hidden', marginTop: 8 }}>
+            <div style={{ width: `${session.questions.length ? (answeredCount / session.questions.length) * 100 : 0}%`, height: '100%', backgroundColor: 'var(--md-sys-color-primary)', transition: 'width 0.25s ease' }} />
+          </div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
           <span className="chip">
@@ -608,6 +694,26 @@ export function QuizRunner({
               ? `Left: ${formatTime(remainingSeconds)}`
               : `Active: ${formatTime(elapsedSeconds)}`}
           </span>
+          {timerFrozen && (
+            <span className="chip chip-primary">
+              <MaterialIcon name="pause_circle" size={14} filled />
+              {isRevealed
+                ? 'Timer paused — reviewing answer'
+                : autoPauseReason === 'idle'
+                  ? 'Auto-paused (idle)'
+                  : 'Auto-paused'}
+            </span>
+          )}
+          {onToggleAutoPause && (
+            <button
+              className={`btn ${autoPauseEnabled ? 'btn-tonal' : ''}`}
+              onClick={onToggleAutoPause}
+              data-tip="Auto-pause only stops the timer when the tab is hidden or you go idle"
+            >
+              <MaterialIcon name="pause_circle" size={14} filled={autoPauseEnabled} />
+              Auto-pause: {autoPauseEnabled ? 'On' : 'Off'}
+            </button>
+          )}
           <button
             className="btn"
             onClick={() => {
@@ -618,7 +724,7 @@ export function QuizRunner({
           >
             <MaterialIcon name="pause" size={14} filled /> Pause
           </button>
-          <button className="btn btn-primary" onClick={handleSubmit}>
+          <button className="btn btn-primary" onClick={() => handleSubmit()}>
             <MaterialIcon name="assignment_turned_in" size={15} /> Submit Quiz
           </button>
         </div>
@@ -665,6 +771,11 @@ export function QuizRunner({
           >
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               <span className="chip">{TYPE_LABELS[currentQ.type]}</span>
+              <span className="chip" data-tip="Question difficulty">
+                {currentQ.difficulty
+                  ? currentQ.difficulty.charAt(0).toUpperCase() + currentQ.difficulty.slice(1)
+                  : 'Medium'}
+              </span>
               <span className="chip">
                 Module {currentQ.moduleNumber}: {currentQ.moduleTitle}
               </span>
@@ -713,7 +824,7 @@ export function QuizRunner({
                 marginBottom: 14,
               }}
             >
-              <strong>Hint:</strong> {hintText}
+              <strong>Hint:</strong> <MathText text={hintText} markdown />
             </div>
           )}
 
@@ -766,9 +877,7 @@ export function QuizRunner({
                   Answer revealed: {currentQ.correctLabel}){' '}
                   <MathText text={currentQ.choices.find((c) => c.label === currentQ.correctLabel)?.text ?? ''} />
                 </strong>
-                <button className="btn btn-tonal" onClick={handleExplain} disabled={explainLoading} data-tip="Ask AI why this is correct">
-                  <MaterialIcon name="psychology" size={15} />{explainLoading ? ' Thinking…' : ' AI Explain'}
-                </button>
+                <AiTutorChat key={currentQ.id} question={currentQ} settings={settings} studentName={studentName} />
               </div>
               {currentQ.answerSource === 'inferred_fallback' && (
                 <div style={{ fontSize: '0.78rem', marginTop: 4, opacity: 0.8 }}>(Auto-verified key)</div>
@@ -776,19 +885,14 @@ export function QuizRunner({
               {currentQ.note && (
                 <div style={{ fontSize: '0.8rem', marginTop: 4, opacity: 0.85 }}>Note: {currentQ.note}</div>
               )}
-              {explainText && (
-                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ marginTop: 8, fontSize: '0.88rem' }}>
-                  {explainText}
-                </motion.div>
-              )}
             </motion.div>
           )}
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             {currentQ.choices.map((ch) => {
-              const selected = answers[currentQ.id] === ch.label;
-              const isCorrectChoice = ch.label === currentQ.correctLabel;
-              const showCorrect = isRevealed && isCorrectChoice;
+              const selected = (answers[currentQ.id] ?? '').toLowerCase() === ch.label.toLowerCase();
+              const isCorrectChoice = ch.label.toLowerCase() === currentQ.correctLabel.toLowerCase();
+              const showCorrect = (isRevealed && isCorrectChoice) || (!isRevealed && selected && isCorrectChoice);
               const showWrong = isRevealed && selected && !isCorrectChoice;
               return (
                 <motion.button
@@ -851,7 +955,7 @@ export function QuizRunner({
             })}
           </div>
 
-          <ExplanationPanel question={currentQ} settings={settings} />
+          <ExplanationPanel question={currentQ} settings={settings} studentName={studentName} />
 
           <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 20, gap: 8, flexWrap: 'wrap' }}>
             <button
@@ -898,44 +1002,120 @@ export function QuizRunner({
       )}
 
       <div className="card">
-        <div style={{ fontSize: '0.85rem', fontWeight: 600, marginBottom: 10 }}>
-          Question Navigator (Keys: A-D to answer, Arrows to move, F to flag, P to pause)
+        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 10 }}>
+          <div style={{ fontSize: '0.85rem', fontWeight: 600 }}>
+            Question Navigator (Keys: A-D answer, Arrows move, F flag, R reveal, P pause)
+          </div>
+          <button
+            className="btn btn-tonal"
+            style={{ padding: '4px 10px', fontSize: '0.78rem' }}
+            onClick={() => {
+              const n = session.questions.length;
+              for (let step = 1; step <= n; step++) {
+                const idx = (currentIdx + step) % n;
+                if (!answers[session.questions[idx].id]) {
+                  setCurrentIdx(idx);
+                  return;
+                }
+              }
+            }}
+          >
+            <MaterialIcon name="skip_next" size={14} /> Next unanswered
+          </button>
         </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
           {session.questions.map((q, idx) => {
             const isCurrent = idx === currentIdx;
-            const isAnswered = Boolean(answers[q.id]);
-            const isFlagged = Boolean(flagged[q.id]);
+            const picked = answers[q.id];
+            const isCorrect = (picked ?? '').toLowerCase() === q.correctLabel.toLowerCase();
+            const qRevealed = Boolean(revealed[q.id]);
+            const diff = (q.difficulty ?? 'medium').toLowerCase();
+            let bg = 'var(--md-sys-color-tertiary-container)';
+            let fg = 'var(--md-sys-color-on-tertiary-container)';
+            let bd = '1px solid #b98a19';
+            if (qRevealed) {
+              if (isCorrect) {
+                bg = '#177a45'; fg = '#ffffff'; bd = '1px solid #0d5630';
+              } else {
+                bg = '#5c1a1f'; fg = '#ffd9dc'; bd = '1px solid #8f2b32';
+              }
+            } else if (picked && isCorrect) {
+              bg = '#177a45'; fg = '#ffffff'; bd = '1px solid #0d5630';
+            } else if (diff === 'easy') {
+              bg = 'var(--md-sys-color-success-container)';
+              fg = 'var(--md-sys-color-on-success-container)';
+              bd = '1px solid var(--md-sys-color-success)';
+            } else if (diff === 'hard') {
+              bg = '#6b1f25'; fg = '#ffe2e4'; bd = '1px solid #8f2b32';
+            }
             return (
               <button
                 key={q.id}
                 onClick={() => setCurrentIdx(idx)}
+                title={`Question ${idx + 1} · ${diff}${qRevealed ? (isCorrect ? ' · correct' : ' · wrong') : picked && isCorrect ? ' · correct' : ''}`}
                 style={{
                   width: 34,
                   height: 34,
                   borderRadius: 8,
-                  border: isCurrent
-                    ? '2px solid var(--md-sys-color-primary)'
-                    : '1px solid var(--md-sys-color-outline)',
-                  backgroundColor: isFlagged
-                    ? 'var(--md-sys-color-error-container)'
-                    : isAnswered
-                    ? 'var(--md-sys-color-primary-container)'
-                    : 'var(--md-sys-color-surface-card)',
-                  color: 'var(--md-sys-color-on-surface)',
-                  fontWeight: 600,
+                  border: isCurrent ? '2px solid var(--md-sys-color-primary)' : bd,
+                  backgroundColor: bg,
+                  color: fg,
+                  fontWeight: 700,
                   fontSize: '0.82rem',
                   cursor: 'pointer',
+                  position: 'relative',
+                  boxShadow: isCurrent
+                    ? '0 0 0 2px var(--md-sys-color-surface-card), 0 0 0 4px var(--md-sys-color-primary)'
+                    : 'none',
                 }}
               >
                 {idx + 1}
+                {flagged[q.id] && (
+                  <span
+                    style={{
+                      position: 'absolute',
+                      top: -3,
+                      right: -3,
+                      width: 10,
+                      height: 10,
+                      borderRadius: '50%',
+                      background: 'var(--md-sys-color-error)',
+                    }}
+                  />
+                )}
               </button>
             );
           })}
         </div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 10, fontSize: '0.74rem', color: 'var(--md-sys-color-on-surface-variant)' }}>
+          <LegendItem color="var(--md-sys-color-success-container)" label="Easy" border="1px solid var(--md-sys-color-success)" />
+          <LegendItem color="var(--md-sys-color-tertiary-container)" label="Medium" />
+          <LegendItem color="#6b1f25" label="Hard" />
+          <LegendItem color="#177a45" label="Correct" />
+          <LegendItem color="#5c1a1f" label="Wrong after reveal" />
+          <span>· Colours show difficulty until you reveal. Correct answers turn green, wrong ones dark red. Flagged gets a red dot.</span>
+        </div>
       </div>
 
     </motion.div>
+  );
+}
+
+function LegendItem({ color, label, border }: { color: string; label: string; border?: string }) {
+  return (
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+      <span
+        style={{
+          width: 12,
+          height: 12,
+          borderRadius: 3,
+          background: color,
+          border: border ?? '1px solid rgba(127,127,127,0.35)',
+          display: 'inline-block',
+        }}
+      />
+      {label}
+    </span>
   );
 }
 
