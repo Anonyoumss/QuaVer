@@ -84,8 +84,29 @@ function prerenderMath(doc: Document): void {
   }
 }
 
+/**
+ * Older builds injected the math runtime with a string replace that expanded
+ * `$'` into the rest of the page. That duplicated the body and leaked script
+ * text into the iframe. Rebuild clean head + final body from such files.
+ */
+function repairLegacyVisual(rawHtml: string): string {
+  if (!/onload="try\{renderMathInElement/.test(rawHtml)) return rawHtml;
+  const runtimeStart = rawHtml.search(
+    /<style>@font-face\{font-family:KaTeX_AMS|<link[^>]+katex(?:\.min)?\.css/i
+  );
+  const bodyIdx = rawHtml.lastIndexOf('<body');
+  if (runtimeStart < 0 || bodyIdx <= runtimeStart) return rawHtml;
+  const lower = rawHtml.toLowerCase();
+  const bodyEnd = lower.lastIndexOf('</html>');
+  const head = rawHtml.slice(0, runtimeStart).replace(/<\/head>\s*$/i, '');
+  const tail = rawHtml.slice(bodyIdx, bodyEnd > bodyIdx ? bodyEnd + 7 : undefined);
+  if (!/^<body[\s>]/i.test(tail) || !/<\/html>/i.test(tail)) return rawHtml;
+  return `${head}</head>${tail}`;
+}
+
 /** Builds the sandboxed iframe document for a stored animation (injects KaTeX + base styles). */
 export function buildVisualDoc(rawHtml: string): string {
+  rawHtml = repairLegacyVisual(rawHtml);
   const isFullDoc = /<!doctype\s+html|<html[\s>]/i.test(rawHtml);
   const source = isFullDoc
     ? rawHtml
@@ -137,17 +158,26 @@ export function buildVisualPrompt(question: Question): string {
     .map((s, i) => `${i + 1}. ${s}`)
     .join('\n');
 
-  return `You are a world-class math explainer and motion designer. Build ONE self-contained, interactive, animated HTML page that visually teaches this exact GAT Quantitative problem. Think of a vivid educational animation (like a 3Blue1Brown short made with CSS/SVG), not a static diagram.
+  return `You are a world-class math explainer and motion designer. Build ONE self-contained, interactive, step-by-step animated HTML lesson that visually teaches this exact GAT Quantitative problem. Match the quality and layout of a hand-crafted interactive solver page, not a tiny static diagram.
 
 HARD RULES
-- Output ONLY the HTML. A full document starting with <!doctype html> is preferred (a snippet starting with <div> or <svg> also works). No markdown fences, no commentary.
-- No external resources: no CDN, no images, no fonts, no iframes. Use inline CSS, vanilla JS and inline SVG only.
-- Math: write every formula in LaTeX wrapped in $...$ or $$...$$. KaTeX renders them automatically. Write single backslashes (\\frac, not \\\\frac) and do NOT escape the dollar signs. Never put plain words inside $...$.
-- Must feel alive: the animation starts automatically on load; include clearly styled, clickable controls: Play/Pause, Replay, and a step control (Back / Next or clickable numbered step dots). Also make key objects clickable/hoverable (for example flip a card, nudge a car, click a coin) with visual feedback. No alert() and no top-level navigation.
-- Visual design: rich, saturated colour palette (violet #7c3aed, indigo #4f46e5, cyan #06b6d4, amber #f59e0b, emerald #10b981, rose #f43f5e), gradients, glow, soft shadows, rounded cards, bold typography, good contrast. The stage should fill the viewport (min-height:100vh, responsive) and look great both in a small 16:9 frame and fullscreen. Never a plain white page, never grey wireframes, never unstyled buttons.
-- Make it concrete: draw the actual objects from the question with SVG/CSS and animate them. Examples of the expected style: cards flipping and being drawn from a deck with probability shown; cars driving along a road with speed/distance labels; coins stacking into piles; bars growing to compare quantities; geometric shapes rotating/being cut. Use the real numbers from the question on screen.
-- Walk through the solution in 4-6 synced scenes: (1) show the given data visually, (2) the key idea or formula, (3) substitute the numbers, (4) compute step by step, (5) show the final answer $...$ highlighted with a cheerful success animation. Scene captions and formulas change together with the animation. Include at least one worked numeric example if it helps understanding.
-- Keep it under 500 lines. Make sure all text and equations fit without overlapping at 700px width and 420px height, and scale up nicely in fullscreen.
+- Output ONLY the HTML. Always output a full document starting with <!DOCTYPE html>. No markdown fences, no commentary.
+- No external resources: no CDN, no images, no web fonts, no iframes, no external scripts or stylesheets. Do NOT add your own KaTeX/MathJax script or link — the app injects KaTeX and its CSS automatically. Use inline CSS, vanilla JS and inline SVG only.
+- Math: write every formula in HTML content as LaTeX wrapped in $...$ (inline) or $$...$$ (display). KaTeX renders them automatically. Write single backslashes (\\frac, not \\\\frac) and do NOT escape the dollar signs. Never put plain words inside $...$. Inside SVG <text> use plain Unicode labels (60°, ×, −, ∠, =) because KaTeX does not run inside SVG.
+- Must feel alive: start on step 1 and auto-play the steps after load (about 2.5–3.5 s per step), with a working Pause. Include clearly styled clickable controls: Prev, Next Step, Auto-Play/Pause, Reset, and clickable numbered step pills/dots. Add at least one interactive sandbox (range slider, preset buttons, or clickable objects/tokens) that changes a value and updates the diagram and numbers instantly. No alert(), no top-level navigation, no links that leave the page.
+- Keep it under 700 lines. It must run inside a sandboxed iframe with scripts only: use addEventListener or element properties, avoid inline event handlers that rely on top/window navigation. Make it responsive and readable at 700×440 and fullscreen; allow vertical scrolling for long pages and never clip controls with overflow:hidden.
+
+REFERENCE LOOK AND FEEL (follow this layout closely)
+- Dark slate theme: page background #0f172a (or #0f1117), cards/panels #1e293b (or #181c26), inner panels #263348/#0b1222, borders #334155/#2d3548, primary text #f1f5f9, muted text #94a3b8.
+- Accent colours: cyan/blue #38bdf8 or #4f8cff, green #34d399 or #4ade80, amber/gold #fbbf24 or #f5b041, rose/pink #fb7185 or #f472b6, violet #a78bfa. Use tinted backgrounds (rgba accent at 12–20% opacity), 1px accent borders and coloured left borders on rule boxes.
+- Structure: (1) header card with a bold accent title, short subtitle and a step pill row; (2) a main stage card with a large animated SVG/CSS scene/diagram and a highlighted token or formula line, plus a step indicator ("Step N of M") and progress dots/pills; (3) an explanation panel/card with a small "Step N of M" badge, bold step title, short body text and a highlighted "law/formula box" (or a dark inner box with a coloured left border); (4) a controls bar under the scene (Prev / Next / Auto-Play / Reset / step pills); (5) one compact interactive sandbox card (sliders/table or preset buttons); (6) a "Core Rule / Exam Shortcut" summary card at the bottom.
+- Motion: animate scene elements with CSS transitions/keyframes — fade, slide, pop-in, stroke draw, pulsing glow — and highlight the active step's tokens/objects in accent colours (for example common-factor tokens as chips, hidden "× 1" chips, coloured angle arcs, arrows showing flips). Update the diagram, active step pill, explanation and numbers together on every step.
+- Use a two-column responsive grid for scene + explanation when it fits (single column under 900px). Buttons: dark panel background with 1px border, 8–10px radius, bold 600 text; primary button uses the accent background. Never plain white, never grey wireframes, never unstyled buttons.
+
+CONTENT
+- Make it concrete: draw the actual objects from the question with SVG/CSS and animate them (cards/deck, cars on a road, coins in piles, bars comparing quantities, geometric shapes, angle arcs, shaded regions, number lines). Show the real numbers from the question on screen.
+- Walk through the solution in 4–6 synced steps: (1) show the given data visually, (2) the key idea or formula, (3) substitute the numbers, (4) compute step by step, (5) show the final answer $...$ highlighted with a cheerful success animation. Include the correct choice text and a short exam shortcut.
+- Do not include any visible text that explains these instructions. No placeholder text like "lorem".
 
 QUESTION
 - ID: ${question.id}
