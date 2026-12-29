@@ -112,8 +112,10 @@ export function buildVisualDoc(rawHtml: string): string {
 
   const baseStyle = isFullDoc ? BASE_STYLE_FULL : BASE_STYLE_SNIPPET;
   const injection = `<style>${KATEX_INLINE_CSS}${baseStyle}</style>${MATH_RUNTIME}`;
+  // Use replacer functions: the injection contains "$'" (KaTeX delimiters),
+  // which a string replacement would treat as a special replacement pattern.
   if (/<\/head>/i.test(serialized)) {
-    return serialized.replace(/<\/head>/i, `${injection}</head>`);
+    return serialized.replace(/<\/head>/i, (m) => `${m}${injection}`);
   }
   if (/<head[^>]*>/i.test(serialized)) {
     return serialized.replace(/<head[^>]*>/i, (m) => `${m}${injection}`);

@@ -42,7 +42,7 @@ export function AnimatedVisual({ question, settings, studentName }: AnimatedVisu
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
-  const [fullscreen, setFullscreen] = useState(false);
+  const [embedOpen, setEmbedOpen] = useState(true);
   const [replayKey, setReplayKey] = useState(0);
 
   const canUseAi = hasAiKey(settings);
@@ -54,7 +54,7 @@ export function AnimatedVisual({ question, settings, studentName }: AnimatedVisu
     setSelectedId(local[0]?.id ?? null);
     setError(null);
     setNote(null);
-    setFullscreen(false);
+    setEmbedOpen(true);
     void loadVisualLibrary(question.id).then((list) => {
       if (!alive) return;
       setVersions(list);
@@ -70,6 +70,35 @@ export function AnimatedVisual({ question, settings, studentName }: AnimatedVisu
     [versions, selectedId]
   );
   const doc = useMemo(() => (selected ? buildVisualDoc(selected.html) : ''), [selected]);
+
+  // Blob URL for the "Open in new tab" link (real anchor = no popup blocker).
+  const newTabUrl = useMemo(() => {
+    if (!doc) return '';
+    try {
+      return URL.createObjectURL(new Blob([doc], { type: 'text/html' }));
+    } catch {
+      return '';
+    }
+  }, [doc]);
+  useEffect(() => {
+    if (!newTabUrl) return;
+    const t = window.setTimeout(() => URL.revokeObjectURL(newTabUrl), 120_000);
+    return () => window.clearTimeout(t);
+  }, [newTabUrl]);
+
+  function newTabLinkProps() {
+    return {
+      href: newTabUrl || undefined,
+      target: '_blank',
+      rel: 'noopener noreferrer',
+      onClick: (e: React.MouseEvent<HTMLAnchorElement>) => {
+        if (!newTabUrl) {
+          e.preventDefault();
+          setError('Could not prepare the new tab. Regenerate the animation and try again.');
+        }
+      },
+    };
+  }
 
   async function handleGenerate() {
     if (loading) return;
@@ -102,7 +131,7 @@ export function AnimatedVisual({ question, settings, studentName }: AnimatedVisu
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 8, width: '100%' }}>
+    <div style={{ display: 'contents' }}>
       <motion.button
         type="button"
         className="visual-launch-btn"
@@ -144,20 +173,21 @@ export function AnimatedVisual({ question, settings, studentName }: AnimatedVisu
                   <>
                     <button
                       type="button"
-                      className="btn visual-small-btn"
-                      onClick={() => setReplayKey((k) => k + 1)}
-                      data-tip="Restart the animation"
+                      className={`btn visual-small-btn${embedOpen ? ' btn-tonal' : ''}`}
+                      onClick={() => setEmbedOpen((v) => !v)}
+                      data-tip="Show or hide the embedded animation"
                     >
-                      <MaterialIcon name="refresh" size={15} /> Replay
+                      <MaterialIcon name={embedOpen ? 'visibility' : 'visibility_off'} size={15} />
+                      {embedOpen ? 'Embed' : 'Show embed'}
                     </button>
-                    <button
-                      type="button"
+                    <a
                       className="btn visual-small-btn"
-                      onClick={() => setFullscreen(true)}
-                      data-tip="Open in fullscreen"
+                      {...newTabLinkProps()}
+                      data-tip="Open the animation as a full page in a new tab"
+                      style={{ textDecoration: 'none' }}
                     >
-                      <MaterialIcon name="open_in_new" size={15} />
-                    </button>
+                      <MaterialIcon name="open_in_new" size={15} /> New tab
+                    </a>
                   </>
                 )}
                 <motion.button
@@ -269,58 +299,57 @@ export function AnimatedVisual({ question, settings, studentName }: AnimatedVisu
                 </div>
               )}
 
-              {!loading && selected && (
-                <div className="visual-frame-wrap">
-                  <iframe
-                    key={`${selected.id}-${replayKey}`}
-                    title={`Animated visual for question ${question.id}`}
-                    sandbox="allow-scripts"
-                    srcDoc={doc}
-                    className="visual-frame"
-                  />
+              {!loading && selected && embedOpen && (
+                <div>
+                  <div className="visual-frame-bar">
+                    <span className="visual-frame-label">Embedded view</span>
+                    <span style={{ flex: 1 }} />
+                    <button
+                      type="button"
+                      className="btn visual-small-btn"
+                      onClick={() => setReplayKey((k) => k + 1)}
+                      data-tip="Restart the animation"
+                    >
+                      <MaterialIcon name="refresh" size={15} /> Replay
+                    </button>
+                    <a
+                      className="btn visual-small-btn"
+                      {...newTabLinkProps()}
+                      data-tip="Open the animation as a full page in a new tab"
+                      style={{ textDecoration: 'none' }}
+                    >
+                      <MaterialIcon name="open_in_new" size={15} /> Open full page
+                    </a>
+                  </div>
+                  <div className="visual-frame-wrap">
+                    <iframe
+                      key={`${selected.id}-${replayKey}`}
+                      title={`Animated visual for question ${question.id}`}
+                      sandbox="allow-scripts"
+                      srcDoc={doc}
+                      className="visual-frame"
+                    />
+                  </div>
+                </div>
+              )}
+
+              {!loading && selected && !embedOpen && (
+                <div className="visual-embed-off">
+                  <MaterialIcon name="visibility_off" size={18} />
+                  Embedded view is hidden.
+                  <button type="button" className="btn visual-small-btn btn-tonal" onClick={() => setEmbedOpen(true)}>
+                    Show embed
+                  </button>
+                  <a
+                    className="btn visual-small-btn"
+                    {...newTabLinkProps()}
+                    style={{ textDecoration: 'none' }}
+                  >
+                    <MaterialIcon name="open_in_new" size={15} /> Open in new tab
+                  </a>
                 </div>
               )}
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <AnimatePresence>
-        {fullscreen && selected && (
-          <motion.div
-            className="visual-fullscreen"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setFullscreen(false)}
-          >
-            <motion.div
-              className="visual-fullscreen-inner"
-              initial={{ scale: 0.94, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.94, opacity: 0 }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="visual-fullscreen-bar">
-                <span className="visual-panel-title">
-                  <MaterialIcon name="auto_awesome" size={18} filled /> Animated Visual
-                </span>
-                <span style={{ flex: 1 }} />
-                <button type="button" className="btn visual-small-btn" onClick={() => setReplayKey((k) => k + 1)}>
-                  <MaterialIcon name="refresh" size={15} /> Replay
-                </button>
-                <button type="button" className="btn visual-small-btn" onClick={() => setFullscreen(false)}>
-                  <MaterialIcon name="close" size={16} />
-                </button>
-              </div>
-              <iframe
-                key={`${selected.id}-fs-${replayKey}`}
-                title={`Animated visual fullscreen for question ${question.id}`}
-                sandbox="allow-scripts"
-                srcDoc={doc}
-                className="visual-frame visual-frame-full"
-              />
-            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>

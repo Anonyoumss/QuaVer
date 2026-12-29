@@ -30,14 +30,12 @@ export function ExplanationPanel({ question, settings, studentName }: Props) {
   const [auto, setAuto] = useState(false);
 
   return (
-    <div style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>
+    <div style={{ marginTop: 10, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
       {steps.length > 0 && (
-        <div>
-          <button className="btn btn-tonal" style={{ fontSize: '0.85rem' }} onClick={() => { setOpen((v) => !v); setStepIdx(0); setAuto(false); }}>
-            <MaterialIcon name="auto_stories" size={16} />
-            {open ? ' Hide Steps' : ' Step-by-Step'}
-          </button>
-        </div>
+        <button className="btn btn-tonal" style={{ fontSize: '0.85rem' }} onClick={() => { setOpen((v) => !v); setStepIdx(0); setAuto(false); }}>
+          <MaterialIcon name="auto_stories" size={16} />
+          {open ? ' Hide Steps' : ' Step-by-Step'}
+        </button>
       )}
 
       <AnimatedVisual question={question} settings={settings} studentName={studentName} />
@@ -48,7 +46,7 @@ export function ExplanationPanel({ question, settings, studentName }: Props) {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            style={{ overflow: 'hidden' }}
+            style={{ overflow: 'hidden', width: '100%' }}
           >
             <div className="card" style={{ marginTop: 10, padding: '14px 16px', backgroundColor: 'var(--md-sys-color-surface-container-low)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
