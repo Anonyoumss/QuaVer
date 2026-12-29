@@ -177,6 +177,22 @@ fun FreePracticeScreen(app: GatAppState) {
                         MathText(q.promptHtml.ifBlank { q.promptText }, style = MaterialTheme.typography.bodyLarge)
                     }
 
+                    q.imageUrl?.let { img ->
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = CardDefaults.cardColors(containerColor = Color.White),
+                            shape = RoundedCornerShape(12.dp),
+                        ) {
+                            QuestionImage(
+                                img,
+                                Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(max = 260.dp)
+                                    .padding(6.dp),
+                            )
+                        }
+                    }
+
                     q.choices.forEach { c ->
                         val lbl = c.label.lowercase()
                         val selected = (sub ?: draftPicks[q.id]) == lbl

@@ -24,7 +24,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HTML_DIR = '/home/nothingos/Desktop/ScholarPrep Mistakes notebook'
 BANK_PATH = os.path.join(ROOT, 'src/data/quantBank.json')
 PROG_PATH = os.path.join(ROOT, 'src/data/initialProgress.json')
+IMG_DIR = os.path.join(ROOT, 'public/quant-images')
 ANDROID_ASSETS = os.path.join(ROOT, 'native-android/app/src/main/assets')
+ANDROID_IMG_DIR = os.path.join(ANDROID_ASSETS, 'quant-images')
 
 CAT_TO_TOPIC = {
     'arithmetic': 'foundations',
@@ -128,6 +130,23 @@ def main():
             existing_ids.add(q['id'])
             existing_texts.add(norm_ws(q.get('promptText', '')))
 
+    # Ensure ALL existing imageUrls are relative (no leading slash) so base:'./' works
+    # on GitHub Pages, Electron AppImage (file://), Firebase Hosting, and Android.
+    fixed_rel = 0
+    for mod in bank['modules']:
+        for q in mod['questions']:
+            u = q.get('imageUrl')
+            if u and u.startswith('/'):
+                q['imageUrl'] = u.lstrip('/')
+                fixed_rel += 1
+    print(f'Normalized {fixed_rel} existing imageUrls to relative paths (quant-images/...).')
+
+    # Clean previous SP-* SVGs so re-runs are idempotent
+    os.makedirs(IMG_DIR, exist_ok=True)
+    for fname in os.listdir(IMG_DIR):
+        if fname.startswith('SP-') and fname.endswith('.svg'):
+            os.remove(os.path.join(IMG_DIR, fname))
+
     # First remove any previous SP-* import so script is idempotent
     for mod in bank['modules']:
         mod['questions'] = [q for q in mod['questions'] if not q['id'].startswith('SP-')]
@@ -138,6 +157,7 @@ def main():
     counters = Counter()
     added_questions = []
     skipped_verbal = 0
+    svg_saved = 0
 
     for f in files:
         soup = BeautifulSoup(open(f, encoding='utf-8', errors='replace').read(), 'html.parser')
@@ -183,6 +203,21 @@ def main():
                     mod_idx = TOPIC_MOD_INDEX.get(topic, 4)
                 mod = bank['modules'][mod_idx]
 
+                # Extract inline <svg> diagram if present inside this ScholarPrep card
+                local_img = None
+                svg_el = el.find('svg')
+                if svg_el is not None:
+                    if not svg_el.get('xmlns'):
+                        svg_el['xmlns'] = 'http://www.w3.org/2000/svg'
+                    # Ensure dark-stroke SVGs stay legible on white card backgrounds
+                    svg_str = str(svg_el)
+                    svg_name = f'{new_id}.svg'
+                    svg_path = os.path.join(IMG_DIR, svg_name)
+                    with open(svg_path, 'w', encoding='utf-8') as sf:
+                        sf.write(svg_str)
+                    local_img = f'quant-images/{svg_name}'
+                    svg_saved += 1
+
                 q_obj = {
                     'id': new_id,
                     'number': len(mod['questions']) + 1,
@@ -203,7 +238,7 @@ def main():
                     'note': 'Imported from ScholarPrep Mistake Notebook (note: original HTML omits distractors).',
                     'explanation': expl,
                     'explanationSteps': [expl] if expl else [],
-                    'imageUrl': None,
+                    'imageUrl': local_img,
                     'topic': topic,
                     'lesson': 'comparisons' if is_comp else 'scholarprep-mistakes',
                     'lessonTitle': 'Quantitative Comparisons' if is_comp else 'ScholarPrep Mistakes',
@@ -240,7 +275,15 @@ def main():
     if os.path.isdir(ANDROID_ASSETS):
         shutil.copy2(BANK_PATH, os.path.join(ANDROID_ASSETS, 'quantBank.json'))
         shutil.copy2(PROG_PATH, os.path.join(ANDROID_ASSETS, 'initialProgress.json'))
+        os.makedirs(ANDROID_IMG_DIR, exist_ok=True)
+        for fname in os.listdir(ANDROID_IMG_DIR):
+            if fname.startswith('SP-') and fname.endswith('.svg'):
+                os.remove(os.path.join(ANDROID_IMG_DIR, fname))
+        for fname in os.listdir(IMG_DIR):
+            if fname.startswith('SP-') and fname.endswith('.svg'):
+                shutil.copy2(os.path.join(IMG_DIR, fname), os.path.join(ANDROID_IMG_DIR, fname))
 
+    print(f'Extracted & attached {svg_saved} inline SVG diagrams from ScholarPrep notebooks.')
     print(f'Imported {len(added_questions)} unique ScholarPrep Quantitative mistakes (skipped {skipped_verbal} Verbal cards).')
     print(f'Total unique questions now: {bank["totalUnique"]}')
     print(f'Total mistakes in initialProgress.json: {prog["wrongCount"]} (72 acedit + {len(added_questions)} ScholarPrep)')
