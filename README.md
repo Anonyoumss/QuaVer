@@ -4,7 +4,7 @@
 
 ### The GAT Quantitative prep app that started as “just a question bank” and got completely out of hand.
 
-**1,190 question entries (899 unique). 236 diagrams. 294 formula cards. 6 AI providers with automatic fallback. A spaced-repetition engine, an animated visual lab, a study planner, and three platforms — all wrapped in Material 3 Expressive.**
+**1,207 question entries (916 unique). 245 diagrams. 294 formula cards. 6 AI providers with automatic fallback. A spaced-repetition engine, an animated visual lab, a study planner, and three platforms — all wrapped in Material 3 Expressive.**
 
 [![Deploy](https://github.com/Anonyoumss/QuaVer/actions/workflows/deploy.yml/badge.svg)](https://github.com/Anonyoumss/QuaVer/actions/workflows/deploy.yml)
 [![Release](https://github.com/Anonyoumss/QuaVer/actions/workflows/release.yml/badge.svg)](https://github.com/Anonyoumss/QuaVer/actions/workflows/release.yml)
@@ -52,7 +52,7 @@ It is built for the student who opens the app at 11 PM with 20 minutes left, and
 | Thing | Count |
 |---|---:|
 | Modules | 8 |
-| Questions | 1,190 entries (899 unique) |
+| Questions | 1,207 entries (916 unique) |
 | Topic mix | Arithmetic 143 · Algebra 372 · Geometry 277 · Data Analysis 161 · Logic 237 |
 | Worked diagrams | 221 |
 | Formula flashcards | 294 |

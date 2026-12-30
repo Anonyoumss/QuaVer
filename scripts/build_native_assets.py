@@ -21,6 +21,8 @@ NATIVE_BANK = os.path.join(ROOT, 'native-android', 'app', 'src', 'main', 'assets
 NATIVE_IMG = os.path.join(ROOT, 'native-android', 'app', 'src', 'main', 'assets', 'quant-images')
 SVG_DIR = os.path.join(ROOT, 'public', 'expected-images')
 REF_DIR = os.path.join(ROOT, 'public', 'expected-reference')
+DEC_SVG_DIR = os.path.join(ROOT, 'public', 'december-images')
+DEC_REF_DIR = os.path.join(ROOT, 'public', 'december-reference')
 PNG_WIDTH = 900
 
 
@@ -47,24 +49,32 @@ def main():
     os.makedirs(NATIVE_IMG, exist_ok=True)
     made_png, made_ref = 0, 0
     for mod in bank['modules']:
-        if mod['id'] != 'mod-q8':
+        if mod['id'] == 'mod-q8':
+            prefix, svg_dir, ref_dir, svg_prefix = 'EXP', SVG_DIR, REF_DIR, 'expected-images'
+            ref_prefix = 'EXP-REF-'
+            ref_strip = len('EXP-')
+        elif mod['id'] == 'mod-q9':
+            prefix, svg_dir, ref_dir, svg_prefix = 'DEC', DEC_SVG_DIR, DEC_REF_DIR, 'december-images'
+            ref_prefix = 'DEC-REF-'
+            ref_strip = len('DEC-')
+        else:
             continue
         for q in mod['questions']:
             img = q.get('imageUrl')
-            if img and img.startswith('expected-images/'):
+            if img and img.startswith(svg_prefix + '/'):
                 name = img.split('/', 1)[1]
                 if name.endswith('.svg'):
-                    png_name = 'EXP-' + name[:-4] + '.png'
+                    png_name = prefix + '-' + name[:-4] + '.png'
                     out = os.path.join(NATIVE_IMG, png_name)
-                    if not os.path.exists(out) or os.path.getmtime(out) < os.path.getmtime(os.path.join(SVG_DIR, name)):
-                        svg_to_png(os.path.join(SVG_DIR, name), out)
+                    if not os.path.exists(out) or os.path.getmtime(out) < os.path.getmtime(os.path.join(svg_dir, name)):
+                        svg_to_png(os.path.join(svg_dir, name), out)
                     made_png += 1
                     q['imageUrl'] = 'quant-images/' + png_name
             ref = q.get('referenceImageUrl')
-            if ref and ref.startswith('expected-reference/'):
+            if ref and ref.startswith(ref_dir.split('/')[-1] if False else ('expected-reference/' if mod['id']=='mod-q8' else 'december-reference/')):
                 src_name = ref.split('/', 1)[1]
-                dst_name = 'EXP-REF-' + src_name[len('EXP-'):]
-                shutil.copyfile(os.path.join(REF_DIR, src_name), os.path.join(NATIVE_IMG, dst_name))
+                dst_name = ref_prefix + src_name[len(prefix + '-'):]
+                shutil.copyfile(os.path.join(ref_dir, src_name), os.path.join(NATIVE_IMG, dst_name))
                 made_ref += 1
                 q['referenceImageUrl'] = 'quant-images/' + dst_name
     with open(NATIVE_BANK, 'w', encoding='utf-8') as f:
